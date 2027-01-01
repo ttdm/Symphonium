@@ -1,0 +1,15 @@
+FluidSynth 2.6.4 (https://www.fluidsynth.org), LGPL 2.1 or later: see its LICENSE in libs/external/fluidsynth.
+
+Downloaded by scripts/get-dependencies.sh, which only keeps the synthesizer. The audio and MIDI drivers, the sequencer, the shell, the DLS
+loader and the "signalsmith" reverb and limiter were left out. Nothing is installed and no
+library is needed: ../fluidsynth.pri builds it with Symphonium.
+
+Changes made for Symphonium (those of the existing files are in ../symphonium.patch):
+- config.h, nodrivers.c and vorbis.c are new,
+- fluidsynth.h and fluidsynth/version.h are the files that CMake generates
+  for a static library,
+- src/sfloader/fluid_sffile.c reads the .sf3 banks with stb_vorbis (see "STB_VORBIS_SUPPORT"
+  there) instead of libsndfile,
+- src/utils/fluid_locked_atomics.h uses real atomic operations instead of a mutex.
+
+libs/external/gcem (Apache 2.0) is the library that FluidSynth uses to compute its tables.

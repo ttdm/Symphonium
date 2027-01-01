@@ -24,7 +24,7 @@ jobs:
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 \
+          sudo apt-get install -y libasound2-dev libpipewire-0.3-dev pkg-config libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 \
             libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
             libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 xvfb
       - uses: jurplel/install-qt-action@v4
@@ -32,6 +32,9 @@ jobs:
           version: ${{ env.QT }}
           arch: linux_gcc_64
           cache: true
+      - name: Libraries and sound bank
+        shell: bash
+        run: scripts/get-dependencies.sh
       - name: Tests
         env:
           QT_QPA_PLATFORM: offscreen
@@ -39,7 +42,7 @@ jobs:
           mkdir build-tests && cd build-tests
           qmake ../tests/tests.pro
           make -j"$(nproc)"
-          make check
+          make -k check
       - name: Build
         run: |
           qmake PREFIX=/usr Symphonium.pro
@@ -84,12 +87,17 @@ jobs:
           tools: "tools_mingw1310,qt.tools.win64_mingw1310"
           add-tools-to-path: true
           cache: true
+      - name: Libraries and sound bank
+        shell: bash
+        run: scripts/get-dependencies.sh
       - name: Tests
+        env:
+          QT_FORCE_STDERR_LOGGING: "1"   # without a console, Qt would hide the results
         run: |
           mkdir build-tests | Out-Null; cd build-tests
           qmake ../tests/tests.pro; if ($LASTEXITCODE) { exit 1 }
           mingw32-make -j4; if ($LASTEXITCODE) { exit 1 }
-          mingw32-make check; if ($LASTEXITCODE) { exit 1 }
+          mingw32-make -k check; if ($LASTEXITCODE) { exit 1 }
       - name: Build
         run: |
           qmake Symphonium.pro; if ($LASTEXITCODE) { exit 1 }
@@ -98,6 +106,7 @@ jobs:
         run: |
           mkdir out, pkg/Symphonium | Out-Null
           cp release/Symphonium.exe pkg/Symphonium/
+          cp -Recurse soundbanks pkg/Symphonium/
           windeployqt --release --compiler-runtime pkg/Symphonium/Symphonium.exe; if ($LASTEXITCODE) { exit 1 }
           Compress-Archive pkg/Symphonium out/Symphonium-windows-x64.zip
       - name: Launch the packaged app
@@ -127,12 +136,15 @@ jobs:
           version: ${{ env.QT }}
           arch: clang_64
           cache: true
+      - name: Libraries and sound bank
+        shell: bash
+        run: scripts/get-dependencies.sh
       - name: Tests
         run: |
           mkdir build-tests && cd build-tests
           qmake ../tests/tests.pro
           make -j"$(sysctl -n hw.ncpu)"
-          make check
+          make -k check
       - name: Build (Intel + Apple Silicon)
         run: |
           qmake Symphonium.pro QMAKE_APPLE_DEVICE_ARCHS="x86_64 arm64"

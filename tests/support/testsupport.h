@@ -64,13 +64,13 @@ inline void load(GameManager &m, const QString &path)
     m.createRTMIDIobjects();
     m.isMIDIDeviceReady = true;
     m.selectMIDIFile(path);
-    m.midiout->sent.clear();
+    RtMidiOut::clearSent();
     m.isMIDIPlaying = true;
 }
 inline void play(GameManager &m, double seconds) { for (int i = 0; i < std::lround(seconds / 0.004); i++) m.advance(0.004); }
 
-inline void press(GameManager &m, int note) { m.midiin->queue.push_back({144, (unsigned char)note, 80}); m.readMIDIin(); }
-inline void release(GameManager &m, int note) { m.midiin->queue.push_back({128, (unsigned char)note, 0}); m.readMIDIin(); }
+inline void press(GameManager &m, int note) { m.midiin->receive({144, (unsigned char)note, 80}); m.readMIDIin(); }
+inline void release(GameManager &m, int note) { m.midiin->receive({128, (unsigned char)note, 0}); m.readMIDIin(); }
 
 inline bool isNoteOn(const MidiMsg &m) { return m.size() == 3 && (m[0] & 0xf0) == 0x90 && m[2] > 0; }
 inline bool isNoteOff(const MidiMsg &m) { return m.size() == 3 && ((m[0] & 0xf0) == 0x80 || ((m[0] & 0xf0) == 0x90 && m[2] == 0)); }

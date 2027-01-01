@@ -1,0 +1,222 @@
+diff --git a/src/sfloader/fluid_sffile.c b/src/sfloader/fluid_sffile.c
+index 7843069..d77415d 100644
+--- a/src/sfloader/fluid_sffile.c
++++ b/src/sfloader/fluid_sffile.c
+@@ -30,6 +30,12 @@
+ #include <sndfile.h>
+ #endif
+ 
++#if STB_VORBIS_SUPPORT
++#define STB_VORBIS_HEADER_ONLY
++#include "stb_vorbis.c"
++#undef STB_VORBIS_HEADER_ONLY
++#endif
++
+ /*=================================sfload.c========================
+   Borrowed from Smurf SoundFont Editor by Josh Green
+   =================================================================*/
+@@ -709,7 +715,7 @@ static int process_info(SFData *sf, int size)
+ 
+             if(sf->version.major == 3)
+             {
+-#if !LIBSNDFILE_SUPPORT
++#if !LIBSNDFILE_SUPPORT && !STB_VORBIS_SUPPORT
+                 FLUID_LOG(FLUID_WARN,
+                           "Sound font version is %d.%d but fluidsynth was compiled without"
+                           " support for (v3.x)",
+@@ -2828,6 +2834,71 @@ error_exit:
+     sf_close(sndfile);
+     return -1;
+ }
++#elif STB_VORBIS_SUPPORT
++/* Symphonium: same as above, with stb_vorbis instead of libsndfile */
++static int fluid_sffile_read_vorbis(SFData *sf, unsigned int start_byte, unsigned int end_byte, short **data)
++{
++    unsigned char *ogg;
++    short *decoded = NULL;
++    int size, channels = 0, rate = 0, frames;
++
++    *data = NULL;
++
++    if(start_byte > sf->samplesize || end_byte > sf->samplesize || end_byte < start_byte
++            || end_byte - start_byte >= INT_MAX - 1)
++    {
++        FLUID_LOG(FLUID_ERR, "Ogg Vorbis data offsets exceed sample data chunk");
++        return -1;
++    }
++
++    size = (int)(end_byte - start_byte) + 1;
++
++    /* The last byte may be the end of the chunk */
++    if(end_byte == sf->samplesize)
++    {
++        size--;
++    }
++
++    if(size == 0)
++    {
++        return 0;
++    }
++
++    ogg = FLUID_ARRAY(unsigned char, size);
++
++    if(!ogg)
++    {
++        FLUID_LOG(FLUID_PANIC, "Out of memory");
++        return -1;
++    }
++
++    fluid_rec_mutex_lock(sf->mtx);
++
++    if(sf->fcbs->fseek(sf->sffd, sf->samplepos + start_byte, SEEK_SET) == FLUID_FAILED
++            || sf->fcbs->fread(ogg, size, sf->sffd) == FLUID_FAILED)
++    {
++        fluid_rec_mutex_unlock(sf->mtx);
++        FLUID_FREE(ogg);
++        FLUID_LOG(FLUID_ERR, "Failed to read compressed sample data");
++        return -1;
++    }
++
++    fluid_rec_mutex_unlock(sf->mtx);
++
++    frames = stb_vorbis_decode_memory(ogg, size, &channels, &rate, &decoded);
++    FLUID_FREE(ogg);
++
++    if(frames <= 0 || channels != 1)
++    {
++        free(decoded);
++        FLUID_LOG(FLUID_ERR, "Failed to decompress a sample");
++        return -1;
++    }
++
++    /* The caller frees it with fluid_free(), which is free() */
++    *data = decoded;
++    return frames;
++}
+ #else
+ static int fluid_sffile_read_vorbis(SFData *sf, unsigned int start_byte, unsigned int end_byte, short **data)
+ {
+diff --git a/src/utils/fluid_locked_atomics.h b/src/utils/fluid_locked_atomics.h
+index 796de38..2ebd841 100644
+--- a/src/utils/fluid_locked_atomics.h
++++ b/src/utils/fluid_locked_atomics.h
+@@ -21,8 +21,8 @@
+ /*
+  * @file fluid_locked_atomics.h
+  *
+- * This header contains generic mutex based atomic operations. The atomic
+- * variables are protected by a central extern fluid_mutex_t _atomic_lock.
++ * Symphonium: these operations were protected by a mutex shared by all the synthesizers, so loading a
++ * bank could make the thread of the sound wait. GCC, MinGW and Clang have real atomic operations.
+  */
+ 
+ #ifndef _FLUID_LOCKED_ATOMICS_H
+@@ -31,99 +31,36 @@
+ extern fluid_mutex_t _atomic_lock;
+ 
+ #define fluid_atomic_int_inc(_pi) fluid_atomic_int_add(_pi, 1)
+-#define fluid_atomic_int_get(_pi) fluid_atomic_int_add(_pi, 0)
+-
+-#define fluid_atomic_int_set(_pi, _val) \
+-    _fluid_atomic_int_set((fluid_atomic_int_t *)_pi, _val)
+-#define fluid_atomic_int_dec_and_test(_pi) \
+-    _fluid_atomic_int_dec_and_test((fluid_atomic_int_t *)_pi)
++#define fluid_atomic_int_get(_pi) __atomic_load_n((fluid_atomic_int_t *)(_pi), __ATOMIC_SEQ_CST)
++#define fluid_atomic_int_set(_pi, _val) __atomic_store_n((fluid_atomic_int_t *)(_pi), _val, __ATOMIC_SEQ_CST)
++#define fluid_atomic_int_dec_and_test(_pi) (__atomic_sub_fetch((fluid_atomic_int_t *)(_pi), 1, __ATOMIC_SEQ_CST) == 0)
+ #define fluid_atomic_int_compare_and_exchange(_pi, _old, _new) \
+-    _fluid_atomic_int_compare_and_exchange((fluid_atomic_int_t *)_pi, _old, _new)
+-#define fluid_atomic_int_add(_pi, _add) \
+-    _fluid_atomic_int_add((fluid_atomic_int_t *)_pi, _add)
++    _fluid_atomic_int_compare_and_exchange((fluid_atomic_int_t *)(_pi), _old, _new)
++#define fluid_atomic_int_add(_pi, _add) __atomic_fetch_add((fluid_atomic_int_t *)(_pi), _add, __ATOMIC_SEQ_CST)
+ #define fluid_atomic_int_exchange_and_add fluid_atomic_int_add
+ 
+-#define FLUID_ATOMIC_WRAPPER(op) \
+-    fluid_mutex_lock(_atomic_lock); \
+-    op; \
+-    fluid_mutex_unlock(_atomic_lock);
+-
+-static FLUID_INLINE void
+-_fluid_atomic_int_set(fluid_atomic_int_t *pi, int val)
+-{
+-    FLUID_ATOMIC_WRAPPER(*pi = val)
+-}
+-
+-static FLUID_INLINE bool
+-_fluid_atomic_int_dec_and_test(fluid_atomic_int_t *pi)
+-{
+-    bool result;
+-    FLUID_ATOMIC_WRAPPER(result = --(*pi) == 0)
+-    return result;
+-}
+-
+ static FLUID_INLINE bool
+ _fluid_atomic_int_compare_and_exchange(fluid_atomic_int_t *pi, int old, int _new)
+ {
+-    bool result;
+-    FLUID_ATOMIC_WRAPPER(
+-        if (*pi != old)
+-        {
+-            result = false;
+-        }
+-        else
+-        {
+-            *pi = _new;
+-            result = true;
+-        }
+-    )
+-
+-    return result;
+-}
+-
+-static FLUID_INLINE int
+-_fluid_atomic_int_add(fluid_atomic_int_t *pi, int add)
+-{
+-    int previous;
+-    FLUID_ATOMIC_WRAPPER(
+-        previous = *pi;
+-        *pi += add;
+-    )
+-
+-    return previous;
++    return __atomic_compare_exchange_n(pi, &old, _new, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+ }
+ 
+ static FLUID_INLINE bool
+ fluid_atomic_pointer_compare_and_exchange(void *pp, void *old, void *_new)
+ {
+-    bool result;
+-    FLUID_ATOMIC_WRAPPER(
+-        if (*((void **)pp) != old)
+-        {
+-            result = false;
+-        }
+-        else
+-        {
+-            *((void **)pp) = _new;
+-            result = true;
+-        }
+-    )
+-
+-    return result;
++    return __atomic_compare_exchange_n((void **)pp, &old, _new, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+ }
+ 
+ static FLUID_INLINE void *
+ fluid_atomic_pointer_get(void *pp)
+ {
+-    void *result;
+-    FLUID_ATOMIC_WRAPPER(result = *((void **)pp))
+-    return result;
++    return __atomic_load_n((void **)pp, __ATOMIC_SEQ_CST);
+ }
+ 
+ static FLUID_INLINE void
+ fluid_atomic_pointer_set(void *pp, void *val)
+ {
+-    FLUID_ATOMIC_WRAPPER(*((void **)pp) = val);
++    __atomic_store_n((void **)pp, val, __ATOMIC_SEQ_CST);
+ }
+ 
+ #endif /* _FLUID_LOCKED_ATOMICS_H */

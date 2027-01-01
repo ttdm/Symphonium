@@ -14,3 +14,7 @@ AppDir/
 
 # Qt Creator
 *.pro.user*
+
+# Downloaded by scripts/get-dependencies.sh
+/libs/external/
+/soundbanks/

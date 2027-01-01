@@ -15,7 +15,7 @@ class TestLearn : public QObject
     {
         load(m, song(notes, tracks));
         m.gameMode = 1;
-        m.songTime = 0;
+        m.seek(0);
     }
 
 private slots:
@@ -30,13 +30,13 @@ private slots:
         load(m, song(notes, 2));
         m.gameMode = 1;
         m.selectedTrack = 1;
-        m.songTime = 0;
+        m.seek(0);
         play(m, 3);
         QVERIFY(m.songTime < 1.001); // waiting for the player
-        for (const auto &c : notesOn(m.midiout->sent)) QCOMPARE(c.second, 1);
+        for (const auto &c : notesOn(RtMidiOut::sent())) QCOMPARE(c.second, 1);
         press(m, 60);
         play(m, 0.8);
-        const auto count = notesOn(m.midiout->sent);
+        const auto count = notesOn(RtMidiOut::sent());
         QCOMPARE(count.size(), size_t(11));
         for (const auto &c : count) QCOMPARE(c.second, 1);
     }
@@ -47,9 +47,28 @@ private slots:
         load(m, song({{0, 0.5, 1, 120}, {0, 2, 3, 60}}));
         m.gameMode = 1;
         m.transpose = 50;
-        m.songTime = 0;
+        m.seek(0);
         play(m, 1);
         QVERIFY(m.songTime > 0.9);
+    }
+
+    void percussionIsExpectedOnlyIfItsTrackIsChosen()
+    {
+        const QString path = song({{0, 2, 3, 60}}, 2, [](smf::MidiFile &file) {
+            file.addNoteOn(1, 1000, 9, 36, 80);
+            file.addNoteOff(1, 1100, 9, 36, 0);
+        });
+        for (int track : {0, 2})
+        {
+            GameManager m;
+            load(m, path);
+            m.gameMode = 1;
+            m.selectedTrack = track;
+            m.seek(0);
+            play(m, 3);
+            const double expected = track == 0 ? 2 : 1; // waits for the piano note, or for the drum
+            QVERIFY2(std::abs(m.songTime - expected) < 0.01, qPrintable(QString::number(m.songTime)));
+        }
     }
 
     void repeatedNoteNeedsANewPress()
@@ -67,6 +86,18 @@ private slots:
         press(m, 60);
         play(m, 0.5);
         QVERIFY(m.songTime > 2.4);
+    }
+
+    void keySentOnTwoChannelsIsOnePress()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 1.2, 1.4, 60}});
+        play(m, 0.9);
+        for (const MidiMsg &message : {MidiMsg{0x90, 60, 80}, MidiMsg{0x91, 60, 80}}) m.midiin->receive(message); // a keyboard that plays two sounds at once
+        m.readMIDIin();
+        play(m, 1);
+        QVERIFY(m.songTime > 1.1 && m.songTime < 1.21); // the second note waits for another press
+        QVERIFY(m.wrongNotes.empty());
     }
 
     void wrongNoteHeldDoesNotCountLater()
@@ -87,7 +118,7 @@ private slots:
         play(m, 0.9);
         press(m, 60);
         m.silence(); // called by every jump
-        m.songTime = 0;
+        m.seek(0);
         play(m, 2);
         QVERIFY(m.songTime < 1.01);
     }
@@ -148,10 +179,16 @@ private slots:
         QVERIFY(m.songTime > 1.4);
     }
 
+    void goodPlayerIsNeverBlocked_data()
+    {
+        QTest::addColumn<QString>("folder");
+        for (const char *folder : {"0 Beginner", "1 Intermediate 1"}) QTest::newRow(folder) << folder;
+    }
     void goodPlayerIsNeverBlocked()
     {
+        QFETCH(QString, folder);
         int files = 0;
-        QDirIterator it(QFINDTESTDATA("../../MIDIlibrary/1 Intermediate 1"), {"*.mid"}, QDir::Files);
+        QDirIterator it(QFINDTESTDATA("../../MIDIlibrary/" + folder), {"*.mid"}, QDir::Files);
         while (it.hasNext())
         {
             const QString path = it.next();
@@ -170,7 +207,7 @@ private slots:
                 last[note.second] = note.first;
                 presses.insert({note.first - 0.05, note.second});
             }
-            m.songTime = -0.1;
+            m.seek(-0.1);
             while (m.songTime < m.songDuration)
             {
                 while (!presses.empty() && presses.begin()->first <= m.songTime)
