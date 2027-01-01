@@ -63,6 +63,24 @@ class TestMainWindow : public QObject
     void refresh() { QVERIFY(QMetaObject::invokeMethod(window.data(), "update", Qt::DirectConnection)); }
     void pressKey(int note) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, 80}); refresh(); }
     void releaseKey(int note) { RtMidiIn::instance->queue.push_back({128, (unsigned char)note, 0}); refresh(); }
+    bool isAKeyColored(std::function<bool(const QColor &)> expected)
+    {
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        int count = 0;
+        for (int y = image.height() * 0.9; y < image.height(); y++)
+            for (int x = 0; x < image.width(); x++) if (expected(image.pixelColor(x, y))) count++;
+        return count > 20;
+    }
+    static bool isGray(const QColor &c) { return c.red() > 90 && c.red() < 200 && std::abs(c.red() - c.blue()) < 10 && std::abs(c.red() - c.green()) < 10; }
+    int displayedMeasures() // horizontal lines on the right of the display, where there is no note
+    {
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        const int x = image.width() - 3;
+        const QRgb background = image.pixel(x, 1);
+        int lines = 0;
+        for (int y = 2; y < image.height() * 0.7; y++) if (image.pixel(x, y) != background && image.pixel(x, y - 1) == background) lines++;
+        return lines;
+    }
     bool isAKeyRed(double height = 0.9) // look at the piano from this height (0 = top of the display) to the bottom
     {
         const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
@@ -237,6 +255,76 @@ private slots:
         trigger("actionPlay_Pause"); // listen
         pressKey(62);
         QVERIFY(!isAKeyRed());
+    }
+
+    // ---- Tracks ----
+
+    void tracksAreListedByName()
+    {
+        launch({song({{1, 0, 1, 60}, {3, 0, 1, 40}}, 4, [](smf::MidiFile &f) {
+            f.addTrackName(0, 0, "Title of the song");
+            f.addTrackName(1, 0, "Piano right");
+        })});
+        QStringList tracks;
+        for (QComboBox *combo : window->findChildren<QComboBox *>())
+            if (combo->itemText(0) == "All Tracks") for (int i = 1; i < combo->count(); i++) tracks << combo->itemText(i);
+        QCOMPARE(tracks, QStringList({"1: Piano right", "Track 3"})); // those without notes are hidden
+
+        choose("All Tracks", 2); // track 3
+        trigger("actionPlay_Pause");
+        QTRY_VERIFY(notesOn(sent()).count(40));
+        QVERIFY(!notesOn(sent()).count(60));
+    }
+
+    void keysHaveTheColorOfTheirTrack()
+    {
+        launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
+        trigger("actionPlay_Pause");
+        QTest::qWait(50);
+        const auto like = [](QColor track) { // the color is slightly transparent, over a white key
+            return [track](const QColor &c) { return std::abs(c.hsvHue() - track.hsvHue()) < 8 && c.hsvSaturation() > 60; };
+        };
+        const GameOptions options;
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[0])));
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[1])));
+    }
+
+    void keysOfInactiveTracksAreGray()
+    {
+        launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
+        trigger("actionPlay_Pause");
+        QTest::qWait(50);
+        QVERIFY(!isAKeyColored(isGray));
+        choose("All Tracks", 1);
+        refresh();
+        QVERIFY(isAKeyColored(isGray));
+    }
+
+    void activeTrackWinsWhenBothPlayTheSameKey()
+    {
+        launch({song({{0, 0, 5, 60}, {1, 0, 5, 60}}, 2)});
+        trigger("actionPlay_Pause");
+        QTest::qWait(50);
+        for (int track : {1, 2})
+        {
+            choose("All Tracks", track);
+            refresh();
+            QVERIFY(!isAKeyColored(isGray));
+        }
+    }
+
+    // ---- Measures ----
+
+    void measuresCanBeHidden()
+    {
+        QList<Note> notes;
+        for (int i = 0; i < 20; i++) notes << Note{0, double(i), i + 0.5, 60};
+        launch({song(notes, 1, [](smf::MidiFile &f) { f.addTimeSignature(0, 0, 2, 4); })});
+        refresh();
+        QVERIFY(displayedMeasures() >= 2); // one every 2 s, 5 s displayed
+        trigger("actionShow_Measures");
+        refresh();
+        QCOMPARE(displayedMeasures(), 0);
     }
 
     // ---- Interval ----

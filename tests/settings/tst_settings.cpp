@@ -57,6 +57,14 @@ private slots:
         QCOMPARE(loaded.MIDINoteColors[2], QColor(7, 8, 9, 120));
     }
 
+    void defaultTrackColorsAreDifferent()
+    {
+        const GameOptions options;
+        std::set<QRgb> colors;
+        for (const QColor &color : options.MIDINoteColors) colors.insert(color.rgb());
+        QCOMPARE(colors.size(), size_t(9));
+    }
+
     void tooManyColorsAreIgnored()
     {
         GameOptions saved;
