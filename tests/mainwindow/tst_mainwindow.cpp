@@ -18,6 +18,7 @@
 #include <QTimeEdit>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QWheelEvent>
 
 #include "librarypanel.h"
 #include "symphonium.h"
@@ -458,6 +459,25 @@ private slots:
         instrument->setCurrentIndex(instrument->findData("piano"));
         emit instrument->activated(instrument->currentIndex());
         QVERIFY(!child<QCheckBox>("separateChannels")->isChecked()); // the window is still open
+    }
+
+    void wheelScrollsThePreferencesWithoutChangingThem()
+    {
+        launch();
+        window->show();
+        trigger("actionPreferences");
+        for (const char *name : {"midiInput", "midiOutput", "language"})
+        {
+            QComboBox *combo = child<QComboBox>(name);
+            combo->setCurrentIndex(0);
+            QSignalSpy chosen(combo, &QComboBox::activated);
+            const QPointF center = combo->rect().center();
+            QWheelEvent wheel(center, combo->mapToGlobal(center), QPoint(), QPoint(0, -120), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(combo, &wheel);
+            QCOMPARE(combo->currentIndex(), 0);
+            QCOMPARE(chosen.count(), 0);
+            QVERIFY(!wheel.isAccepted()); // left to the page, that scrolls
+        }
     }
 
     void backgroundIsNeverTransparent()
