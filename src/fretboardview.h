@@ -31,6 +31,7 @@ private:
     void paintUnreachableNotes();
     void paintText(const QPointF &center, const QString &text, qreal size, const QColor &color);
 
+    QColor stringColor(int string) const;
     qreal scaleAt(double delay) const; // of what will be on the neck in this number of seconds
     QPointF project(const QPointF &onNeck, double delay) const;
     qreal fretLeft(int fret) const { return left + (fret - firstFret) * fretWidth; }

@@ -77,7 +77,7 @@ private slots:
         QFETCH(double, timing);
         QFETCH(QColor, color);
         const bool isPlayed = NoteKind(kind) == NoteKind::Correct || NoteKind(kind) == NoteKind::WrongPitch;
-        const QImage before = draw(qPrintable(instrument));
+        const QImage before = draw(qPrintable(instrument), review({}));
         const QImage after = draw(qPrintable(instrument), review({result(NoteKind(kind), 0, isPlayed ? 0 : -1, timing)}, {played(1.1, 37)}));
         for (const QColor &each : {onTime, late, early, mistake, uncertain})
         {
@@ -89,12 +89,19 @@ private slots:
 
     void notesWithoutResultAreDrawnAsUsual() // another track, outside of the loop...
     {
-        for (const char *instrument : {"piano", "bass4"})
+        QVERIFY(draw("piano", review({})) == draw("piano"));
+        for (const char *instrument : {"piano", "bass4"}) QVERIFY(draw(instrument, review({result(NoteKind::Missed, 1)})) != draw(instrument, review({})));
+    }
+
+    void stringsHaveNoColorInAReview() // late and early look like two of them
+    {
+        const QImage usual = draw("bass4"), reviewed = draw("bass4", review({}));
+        for (const Instrument::String &string : Instrument::find("bass4").strings)
         {
-            const QImage usual = draw(instrument);
-            QVERIFY(draw(instrument, review({})) == usual);
-            QVERIFY(draw(instrument, review({result(NoteKind::Missed, 1)})) != usual);
+            QVERIFY(countColor(usual, string.color) > 500);
+            QVERIFY(countColor(reviewed, string.color) < 20);
         }
+        QVERIFY(draw("bass4") == usual); // they come back
     }
 
     void playedTimeIsInSecondsOfTheSong() // the timing is in real seconds: only its text and its color are used
@@ -115,14 +122,14 @@ private slots:
         const QImage low = draw("bass4", review({result(NoteKind::Extra, -1, 0)}, {played(1.5, 29)}));
         const QImage high = draw("bass4", review({result(NoteKind::Extra, -1, 0)}, {played(1.5, 41)}));
         QVERIFY(low == high);
-        QVERIFY(low != draw("bass4"));
+        QVERIFY(low != draw("bass4", review({})));
         QVERIFY(draw("piano", review({result(NoteKind::Extra, -1, 0)}, {played(1.5, 37)})) != draw("piano", review({result(NoteKind::Extra, -1, 0)}, {played(1.5, 41)})));
     }
 
     void wrongIndexesAreIgnored()
     {
         const SharedReview wrong = review({result(NoteKind::Correct, 99, 0, 0.2), result(NoteKind::Missed, -1), result(NoteKind::Extra, -1, 7), result(NoteKind::Extra, -1)}, {played(1.2, 36)});
-        for (const char *instrument : {"piano", "bass4"}) QVERIFY(draw(instrument, wrong) == draw(instrument));
+        for (const char *instrument : {"piano", "bass4"}) QVERIFY(draw(instrument, wrong) == draw(instrument, review({})));
         QVERIFY(!draw("bass4", review({result(NoteKind::WrongPitch, 0, 42), result(NoteKind::WrongPitch, 1)})).isNull());
     }
 

@@ -103,6 +103,12 @@ QRectF FretboardView::noteRect(const Place &place) const
 
 // ---- Drawing ----
 
+//in a review, only the results have a color: late and early would look like two of the strings
+QColor FretboardView::stringColor(int string) const
+{
+    return scene->review ? QColor(150, 148, 142) : instrument.strings[string].color;
+}
+
 void FretboardView::paintText(const QPointF &center, const QString &text, qreal size, const QColor &color)
 {
     QFont font = painter->font();
@@ -167,10 +173,9 @@ void FretboardView::paintNeck()
     }
     for (int i = 0; i < instrument.strings.size(); i++)
     {
-        const Instrument::String &string = instrument.strings[i];
         const qreal thickness = 5 - i * 3. / instrument.strings.size();
-        painter->fillRect(QRectF(namesWidth, stringY(i) - thickness / 2, right - namesWidth, thickness), string.color);
-        paintText({namesWidth / 2, stringY(i)}, noteName(tuning[i]), 17, string.color);
+        painter->fillRect(QRectF(namesWidth, stringY(i) - thickness / 2, right - namesWidth, thickness), stringColor(i));
+        paintText({namesWidth / 2, stringY(i)}, noteName(tuning[i]), 17, stringColor(i));
     }
 }
 
@@ -195,7 +200,7 @@ void FretboardView::paintNotes()
         if (!scene->isInLoop(note)) continue;
         const double closeness = 1 - (note.start - scene->time) / (scene->visibleTime * 0.4);
         const bool isNext = note.start <= next + 0.001;
-        if (closeness > 0 || isNext) paintFrame(places[i], instrument.strings[places[i].string].color, isNext ? 1 : 0.6 * std::min(1., closeness), isNext ? 4 : 2);
+        if (closeness > 0 || isNext) paintFrame(places[i], stringColor(places[i].string), isNext ? 1 : 0.6 * std::min(1., closeness), isNext ? 4 : 2);
     }
     for (size_t i : visible) paintNote((*scene->notes)[i], places[i], resultOf(i));
 }
@@ -213,7 +218,7 @@ void FretboardView::paintFrame(const Place &place, const QColor &color, qreal op
 void FretboardView::paintNote(const SongNote &note, const Place &place, const NoteResult *result)
 {
     const bool isOpen = place.fret == 0, isInactive = !result && !scene->isInLoop(note);
-    const QColor color = isInactive ? QColor(Qt::gray) : instrument.strings[place.string].color;
+    const QColor color = isInactive ? QColor(Qt::gray) : stringColor(place.string);
     const double delay = std::max(0., note.start - scene->time);
     const double endDelay = std::min(scene->visibleTime, note.end - scene->time);
     const qreal scale = scaleAt(delay);
