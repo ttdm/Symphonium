@@ -229,17 +229,20 @@ private slots:
     void U3_learnDoesNotRepeatTheOtherHandWhileWaiting()
     {
         GameManager m;
-        load(m, midi({{0, 1, 2, 60}, {1, 0.998, 2, 40}, {1, 1.5, 2, 41}}, 2));
+        QList<Note> notes = {{0, 1, 2, 60}, {1, 1.5, 2, 39}};
+        for (int i = 0; i < 10; i++) notes << Note{1, 0.99 + i * 0.001, 2, 40 + i}; // some are played just before waiting
+        load(m, midi(notes, 2));
         m.gameMode = 1;
         m.selectedTrack = 1;
         m.songTime = 0;
         play(m, 3);
         QVERIFY(m.songTime < 1.001); // waiting for the player
-        QCOMPARE(notesOn(m.midiout->sent)[40], 1);
+        for (const auto &c : notesOn(m.midiout->sent)) QCOMPARE(c.second, 1);
         m.currPressedNotes.insert(60);
-        play(m, 1);
-        QCOMPARE(notesOn(m.midiout->sent)[40], 1);
-        QCOMPARE(notesOn(m.midiout->sent)[41], 1);
+        play(m, 0.8);
+        const auto count = notesOn(m.midiout->sent);
+        QCOMPARE(count.size(), size_t(11));
+        for (const auto &c : count) QCOMPARE(c.second, 1);
     }
 
     void U5_intervalOnly_data()
@@ -278,7 +281,7 @@ private slots:
         GameManager m;
         m.options.timeB4Restart = 0;
         load(m, midi({{0, 0, 0.5, 60}, {0, 0.5, 1, 62}}));
-        play(m, 1.5);
+        play(m, 1.3);
         auto count = notesOn(m.midiout->sent);
         QVERIFY(count[60] >= 1);
         QCOMPARE(count[62], 1);
