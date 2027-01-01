@@ -16,8 +16,13 @@ qt_texts.prefix = /i18n
 RESOURCES += qt_texts
 
 # qmake forgets that the resources need the .qm files when they do not exist yet: a parallel build could fail
+COMPILED_FOLDER = .qm
+debug_and_release { # Windows
+    CONFIG(debug, debug|release): COMPILED_FOLDER = debug
+    else: COMPILED_FOLDER = release
+}
 ALL_TRANSLATIONS = $$TRANSLATIONS $$EXTRA_TRANSLATIONS
 for (translation, ALL_TRANSLATIONS) {
     translation = $$basename(translation)
-    rcc.depends += .qm/$$replace(translation, \\.ts$, .qm)
+    rcc.depends += $$COMPILED_FOLDER/$$replace(translation, \\.ts$, .qm)
 }
