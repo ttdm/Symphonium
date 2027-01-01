@@ -30,6 +30,9 @@ Compilation options, directly by editing the Symphonium.pro file :
 - By default, it will select ALSA for linux (and link it); and WindowsMM for windows. You can also, if you want, switch to JACK when using linux. 
 - Here is the list of all possibilities and the constants to define : Linux (ALSA & JACK), Macintosh OS X (CoreMIDI & JACK), and Windows (Multimedia Library) using the following constant : WINDOWS_MM, MACOSX_CORE, LINUX_ALSA, UNIX_JACK. 
 
+On Linux, install the development files of PipeWire (`libpipewire-0.3-dev` or `pipewire-devel`, already in `pipewire` on Arch) for the fastest
+built-in sound. Without them it goes through PulseAudio or ALSA. The application does not need PipeWire to start.
+
 It does compile using the 3 default options, I never tested it with JACK.  
 
 -----------------------------------------------
@@ -113,6 +116,7 @@ The following libraries are used in the soft :
 - RTMIDI
 - MIDIFile
 - FluidSynth 2.6.4 (LGPL 2.1 or later), the built-in synthesizer, with GCE-Math (Apache 2.0). What was left out and changed is in `libs/fluidsynth/symphonium/README`.
+- miniaudio (MIT-0 or public domain), to open the audio output of the 3 systems
 - stb_vorbis (MIT or public domain), for the compressed sound banks
 
 Now that an alpha version is available, I'm totally open to contributions !

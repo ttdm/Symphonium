@@ -96,7 +96,8 @@ HEADERS += \
 FORMS += \
     src/symphonium.ui
 
-include(libs/fluidsynth/fluidsynth.pri)
+include(src/audio.pri)
+include(src/audiodevice.pri)
 include(translations/translations.pri)
 
 linux-g++ {

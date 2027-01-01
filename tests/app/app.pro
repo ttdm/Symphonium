@@ -14,4 +14,7 @@ HEADERS += $$APP/src/displayarea.h $$APP/src/fingering.h $$APP/src/fretboardview
     $$APP/src/gamemanager.h $$APP/src/midiengine.h $$APP/src/midiportoutput.h $$APP/src/soundoutput.h $$APP/src/gameoptions.h $$APP/src/symphonium.h \
     $$APP/src/librarypanel.h $$APP/src/preferences.h $$APP/src/language.h $$APP/src/theme.h $$APP/src/widgets.h
 FORMS += $$APP/src/symphonium.ui
-include($$APP/libs/fluidsynth/fluidsynth.pri)
+# Everything about the sound, except the real audio device
+include($$APP/src/audio.pri)
+SOURCES += $$PWD/../support/fakeaudio.cpp
+HEADERS += $$PWD/../support/fakeaudio.h
