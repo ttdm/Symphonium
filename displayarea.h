@@ -56,7 +56,7 @@ private:
     smf::MidiFile *midifile = nullptr;
     int whiteKeySize, blackKeySize;
     QVector<int> midiCurrentNotes;
-    std::set<int> currPressedNotes;
+    std::set<int> currPressedNotes, wrongNotes;
 
     double songTime;
     int selectedTrack;

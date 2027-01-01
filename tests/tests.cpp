@@ -462,6 +462,45 @@ private slots:
         QVERIFY(w.manager.songTime > 3.4);
     }
 
+    void learn_goodPlayerIsNeverBlocked()
+    {
+        int files = 0;
+        QDirIterator it(QFINDTESTDATA("../MIDIlibrary/1 Intermediate 1"), {"*.mid"}, QDir::Files);
+        while (it.hasNext())
+        {
+            const QString path = it.next();
+            GameManager m;
+            load(m, path);
+            m.gameMode = 1;
+            //each note is pressed 0.05 s early; notes of the same pitch in unison are pressed once
+            std::set<std::pair<double, int>> presses;
+            std::map<int, double> last;
+            for (const auto &note : m.notesToLearn(-1, 1e9))
+            {
+                if (last.count(note.second) && note.first - last[note.second] < 0.03) continue;
+                last[note.second] = note.first;
+                presses.insert({note.first - 0.05, note.second});
+            }
+            m.songTime = -0.1;
+            while (m.songTime < m.songDuration)
+            {
+                while (!presses.empty() && presses.begin()->first <= m.songTime)
+                {
+                    const int note = presses.begin()->second;
+                    presses.erase(presses.begin());
+                    release(m, note);
+                    press(m, note);
+                    QVERIFY2(m.wrongNotes.empty(), qPrintable(QString("%1: red at %2 s").arg(path).arg(m.songTime)));
+                }
+                const double before = m.songTime;
+                m.advance(0.01);
+                QVERIFY2(m.songTime > before, qPrintable(QString("%1: blocked at %2 s").arg(path).arg(before)));
+            }
+            files++;
+        }
+        QVERIFY(files > 0);
+    }
+
     void learn_noRedInOtherSituations()
     {
         Symphonium w;
