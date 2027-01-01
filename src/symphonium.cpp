@@ -636,8 +636,8 @@ void Symphonium::on_actionPlay_Pause_triggered()
 
 void Symphonium::on_actionStop_triggered()
 {
-    manager.songTime = (manager.isIntervalOn ? manager.intInitTime : 0) - manager.options.timeB4Restart/2.0;
     manager.isMIDIPlaying = false;
+    manager.seek((manager.isIntervalOn ? manager.intInitTime : 0) - manager.options.timeB4Restart/2.0);
 
     // Send a all notes off midi signal.
     manager.sendStopMessage();
@@ -646,23 +646,19 @@ void Symphonium::on_actionStop_triggered()
 void Symphonium::on_actionSkip_Fwd_triggered()
 {
     if (!manager.isMidiSelectedFileValid) return;
-    manager.silence();
-    manager.songTime += manager.songDuration/10.0;
+    manager.seek(manager.songTime + manager.songDuration/10.0);
 }
 
 void Symphonium::on_actionSkip_Back_triggered()
 {
     if (!manager.isMidiSelectedFileValid) return;
-    manager.silence();
-    manager.songTime = std::max(manager.songTime - manager.songDuration/10.0, -manager.options.timeB4Restart/2.0);
+    manager.seek(std::max(manager.songTime - manager.songDuration/10.0, -manager.options.timeB4Restart/2.0));
 }
 
 void Symphonium::moveTo(int position)
 {
     if (!manager.isMidiSelectedFileValid) return;
-    manager.silence();
-    manager.songTime = position/1000.0*manager.songDuration;
-    if (position == 0) manager.songTime = -manager.options.timeB4Restart/2.0;
+    manager.seek(position == 0 ? -manager.options.timeB4Restart/2.0 : position/1000.0*manager.songDuration);
 }
 
 void Symphonium::setLoop()
@@ -684,6 +680,7 @@ void Symphonium::setLoop()
 
 void Symphonium::connectDevices()
 {
+    manager.startEngine();
     if (!manager.createRTMIDIobjects())
     { //cannot create RTmidi objects, software issue that a user cannot solve
         QMessageBox Msgbox;

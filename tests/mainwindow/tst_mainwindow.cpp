@@ -18,6 +18,7 @@
 #include <QTimeEdit>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QWheelEvent>
 
 #include "librarypanel.h"
 #include "symphonium.h"
@@ -99,8 +100,10 @@ class TestMainWindow : public QObject
     void transpose(int semitones) { child<QSpinBox>("transpose")->setValue(semitones); }
     QStringList messages() { return window->findChild<MessageBar *>()->messages(); }
     void refresh() { QVERIFY(QMetaObject::invokeMethod(window.data(), "update", Qt::DirectConnection)); }
-    void pressKey(int note, int velocity = 80) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, (unsigned char)velocity}); refresh(); }
-    void releaseKey(int note) { RtMidiIn::instance->queue.push_back({128, (unsigned char)note, 0}); refresh(); }
+    void waitForTheEngine() { static_cast<MidiEngine *>(RtMidiIn::instance->callbackData)->sync([]() {}); } // everything that came before is done
+    void receive(const MidiMsg &message) { RtMidiIn::instance->receive(message); waitForTheEngine(); refresh(); }
+    void pressKey(int note, int velocity = 80) { receive({144, (unsigned char)note, (unsigned char)velocity}); }
+    void releaseKey(int note) { receive({128, (unsigned char)note, 0}); }
     template <class T> T *dialogChild() // in the dialogs opened by the menus
     {
         for (QWidget *widget : QApplication::topLevelWidgets())
@@ -148,7 +151,8 @@ class TestMainWindow : public QObject
             }
         return red > 20;
     }
-    static const std::vector<MidiMsg> &sent() { return RtMidiOut::instance->sent; }
+    static int count(const MidiMsg &message) { const auto messages = sent(); return std::count(messages.begin(), messages.end(), message); }
+    static std::vector<MidiMsg> sent() { return RtMidiOut::sent(); }
 
 private slots:
     void initTestCase()
@@ -236,7 +240,7 @@ private slots:
         trigger("actionPlay_Pause");
         QTRY_COMPARE(sounding(sent()).size(), size_t(2));
 
-        // no event loop from here: the song cannot go on before the check
+        const size_t before = sent().size();
         if (action == "pause") trigger("actionPlay_Pause");
         if (action == "stop") trigger("actionStop");
         if (action == "forward") trigger("actionSkip_Fwd");
@@ -247,6 +251,22 @@ private slots:
         if (action == "mode") chooseMode("Learn");
         if (action == "other song") selectSong("other");
         if (action == "song removed") removeSelectedSong();
+        const auto released = [&](int note) { // the song may already play it again
+            const std::vector<MidiMsg> messages = sent();
+            return std::any_of(messages.begin() + before, messages.end(), [note](const MidiMsg &m) { return isNoteOff(m) && m[1] == note; });
+        };
+        QTRY_VERIFY(released(60) && released(64));
+    }
+
+    void noNoteIsStuckAfterClosing()
+    {
+        launch({song({{0, 0.01, 9, 60}})});
+        child<QCheckBox>("forwardKeyboard")->setChecked(true);
+        refresh();
+        pressKey(70);
+        trigger("actionPlay_Pause");
+        QTRY_COMPARE(sounding(sent()), std::set<int>({60, 70}));
+        window.reset();
         QVERIFY(sounding(sent()).empty());
     }
 
@@ -255,9 +275,9 @@ private slots:
         const MidiMsg pedalDown = {0xB5, 64, 127}, pedalUp = {0xB5, 64, 0};
         launch({song({{0, 9, 10, 60}}, 1, [](smf::MidiFile &f) { f.addController(0, 10, 5, 64, 127); })});
         trigger("actionPlay_Pause");
-        QTRY_VERIFY(std::count(sent().begin(), sent().end(), pedalDown) == 1);
+        QTRY_VERIFY(count(pedalDown) == 1);
         trigger("actionPlay_Pause");
-        QVERIFY(sent().back() == pedalUp);
+        QTRY_VERIFY(sent().back() == pedalUp);
     }
 
     void removingTheSongStopsIt()
@@ -268,6 +288,7 @@ private slots:
         trigger("actionPlay_Pause");
         QTRY_VERIFY(notesOn(sent())[60] > 3);
         removeSelectedSong();
+        waitForTheEngine();
         const int count = notesOn(sent())[60];
         QTest::qWait(150);
         QCOMPARE(notesOn(sent())[60], count);
@@ -423,14 +444,15 @@ private slots:
             f.addNoteOff(0, 20000, 3, 60);
         })});
         trigger("actionPlay_Pause");
-        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({60})); // on the first channel
+        QTRY_COMPARE(sounding(RtMidiOut::sent()), std::set<int>({60})); // on the first channel
         trigger("actionPreferences");
         child<QCheckBox>("separateChannels")->setChecked(true);
-        QVERIFY(sounding(RtMidiOut::instance->sent).empty()); // the note is not stuck on the previous channel
+        QTRY_VERIFY(sounding(RtMidiOut::sent()).empty()); // the note is not stuck on the previous channel
         slider()->setValue(0);
         trigger("actionStop");
+        waitForTheEngine(); // the note may just have been played again
         trigger("actionPlay_Pause");
-        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({3 * 128 + 60}));
+        QTRY_COMPARE(sounding(RtMidiOut::sent()), std::set<int>({3 * 128 + 60}));
         relaunch();
         trigger("actionPreferences");
         QVERIFY(child<QCheckBox>("separateChannels")->isChecked());
@@ -444,20 +466,40 @@ private slots:
             f.addNoteOff(0, 20000, 3, 40);
         })});
         trigger("actionPlay_Pause");
-        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({40}));
+        QTRY_COMPARE(sounding(RtMidiOut::sent()), std::set<int>({40}));
         QComboBox *instrument = child<QComboBox>("instrument");
         instrument->setCurrentIndex(instrument->findData("bass4"));
         emit instrument->activated(instrument->currentIndex());
-        QVERIFY(sounding(RtMidiOut::instance->sent).empty()); // the note is not stuck on the previous channel
+        QTRY_VERIFY(sounding(RtMidiOut::sent()).empty()); // the note is not stuck on the previous channel
         slider()->setValue(0);
         trigger("actionStop");
+        waitForTheEngine(); // the note may just have been played again
         trigger("actionPlay_Pause");
-        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({3 * 128 + 40}));
+        QTRY_COMPARE(sounding(RtMidiOut::sent()), std::set<int>({3 * 128 + 40}));
         trigger("actionPreferences");
         QVERIFY(child<QCheckBox>("separateChannels")->isChecked());
         instrument->setCurrentIndex(instrument->findData("piano"));
         emit instrument->activated(instrument->currentIndex());
         QVERIFY(!child<QCheckBox>("separateChannels")->isChecked()); // the window is still open
+    }
+
+    void wheelScrollsThePreferencesWithoutChangingThem()
+    {
+        launch();
+        window->show();
+        trigger("actionPreferences");
+        for (const char *name : {"midiInput", "midiOutput", "language"})
+        {
+            QComboBox *combo = child<QComboBox>(name);
+            combo->setCurrentIndex(0);
+            QSignalSpy chosen(combo, &QComboBox::activated);
+            const QPointF center = combo->rect().center();
+            QWheelEvent wheel(center, combo->mapToGlobal(center), QPoint(), QPoint(0, -120), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(combo, &wheel);
+            QCOMPARE(combo->currentIndex(), 0);
+            QCOMPARE(chosen.count(), 0);
+            QVERIFY(!wheel.isAccepted()); // left to the page, that scrolls
+        }
     }
 
     void backgroundIsNeverTransparent()
@@ -591,7 +633,7 @@ private slots:
         window.reset();
         RtMidiIn::ports = RtMidiOut::ports = {"Other"};
         window.reset(new Symphonium);
-        QCOMPARE(RtMidiOut::instance->openedPort, 0);
+        QCOMPARE(RtMidiOut::instance.load()->openedPort.load(), 0);
         QCOMPARE(messages().size(), 1);
         window->close(); // saves the settings
         window.reset();
@@ -714,22 +756,26 @@ private slots:
     {
         launch({song({{0, 5, 9, 60}})});
         QSlider *volume = child<QSlider>("volumeSlider");
+        waitForTheEngine(); // the messages of the new song
         const size_t before = sent().size();
-        int refreshes = 0;
-        for (int value = 100; value >= 20; value--, refreshes++) // dragged quickly
+        QElapsedTimer timer;
+        timer.start();
+        for (int value = 100; value >= 20; value--) // dragged quickly
         {
             volume->setValue(value);
             refresh();
         }
-        QVERIFY(sent().size() - before <= size_t(refreshes)); // the notes have to go through the same cable
-        QCOMPARE(sent().back()[1], (unsigned char)7);
-        for (int i = 0; i < 20; i++) refresh();
-        std::map<int, int> last; // volume of each channel
-        for (const MidiMsg &m : sent()) if ((m[0] & 0xf0) == 0xb0 && m[1] == 7) last[m[0] & 0x0f] = m[2];
-        QCOMPARE(last.size(), size_t(16));
-        for (const auto &channel : last) QCOMPARE(channel.second, 64 * 20 / 100);
+        QVERIFY(sent().size() - before <= size_t(timer.elapsed() / 4 + 2)); // the notes have to go through the same cable
+        std::map<int, int> expected;
+        for (int channel = 0; channel < 16; channel++) expected[channel] = 64 * 20 / 100;
+        const auto last = []() {
+            std::map<int, int> volumes; // of each channel
+            for (const MidiMsg &m : sent()) if ((m[0] & 0xf0) == 0xb0 && m[1] == 7) volumes[m[0] & 0x0f] = m[2];
+            return volumes;
+        };
+        QTRY_COMPARE(last(), expected);
         const size_t after = sent().size();
-        for (int i = 0; i < 20; i++) refresh();
+        QTest::qWait(50);
         QCOMPARE(sent().size(), after); // nothing left to say
     }
 
@@ -835,7 +881,7 @@ private slots:
         QCOMPARE(child<QDoubleSpinBox>("visibleTime")->value(), 8.0);
         QVERIFY(!child<QAction>("actionShow_Octaves")->isChecked());
         const MidiMsg volume = {176, 7, 96}; // 64 * 150 %
-        QVERIFY(std::count(sent().begin(), sent().end(), volume) > 0); // applied, not only displayed
+        QTRY_VERIFY(count(volume) > 0); // applied, not only displayed
     }
 
     void eachSongHasItsOwnSpeed()

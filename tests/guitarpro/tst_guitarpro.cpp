@@ -258,7 +258,7 @@ private slots:
         QVERIFY(!m.measures.empty());
         play(m, 25);
         int count = 0;
-        for (const auto &[pitch, number] : notesOn(m.midiout->sent)) count += number;
+        for (const auto &[pitch, number] : notesOn(RtMidiOut::sent())) count += number;
         QCOMPARE(count, 28);
     }
 };

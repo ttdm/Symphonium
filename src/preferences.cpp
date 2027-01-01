@@ -160,25 +160,23 @@ void Preferences::showSection(Section section)
     QTimer::singleShot(0, this, [this, section]() { scroll->verticalScrollBar()->setValue(sections[section]->y() - 20); }); //once the layout is done
 }
 
-template <class Port> static void fillPorts(QComboBox *combo, Port *port, const QString &none, const QString &current)
+static void fillPorts(QComboBox *combo, const QStringList &ports, const QString &none, const QString &current)
 {
     combo->clear();
     combo->addItem(none, -1);
-    for (unsigned int i = 0; i < port->getPortCount(); i++)
+    for (int i = 0; i < ports.size(); i++)
     {
-        QString name;
-        try { name = QString::fromStdString(port->getPortName(i)); }
-        catch (RtMidiError &) { continue; }
-        if (name.contains("RtMidi")) continue; //ours
-        combo->addItem(name, int(i));
+        const QString &name = ports[i];
+        if (name.isEmpty() || name.contains("RtMidi")) continue; //ours
+        combo->addItem(name, i);
         if (name == current) combo->setCurrentIndex(combo->count() - 1);
     }
 }
 
 void Preferences::fillDevices()
 {
-    fillPorts(inputs, manager.midiin, tr("None"), manager.midiInName);
-    fillPorts(outputs, manager.midiout, tr("None"), manager.midiOutName);
+    fillPorts(inputs, manager.inputPorts(), tr("None"), manager.midiInName);
+    fillPorts(outputs, manager.outputPorts(), tr("None"), manager.midiOutName);
 }
 
 void Preferences::updateSeparateChannels()
