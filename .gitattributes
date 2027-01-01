@@ -1,2 +1,3 @@
 # Also on Windows, where git would change the ends of lines
 *.sh text eol=lf
+*.patch text eol=lf
