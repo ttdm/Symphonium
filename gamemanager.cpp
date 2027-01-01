@@ -347,8 +347,9 @@ void GameManager::advance(double elapsed)
                         //if the message is about the volume; modify it using the user specified parameter
                         if (midifile[i][j].getP0() >= 176 && midifile[i][j].getP0() <= 191 && midifile[i][j].getP1() == 7 )
                         {
-                            lastMIDIVolume[i] = midifile[i][j].getP2();
-                            message[2] = std::min(int(lastMIDIVolume[i]*userVolumeMultiplier),127); //127 is max acc to doc.
+                            const int channel = midifile[i][j].getP0() & 0x0f;
+                            lastMIDIVolume[channel] = midifile[i][j].getP2();
+                            message[2] = std::min(int(lastMIDIVolume[channel]*userVolumeMultiplier),127); //127 is max acc to doc.
                         }
                         try {
                             midiout->sendMessage( &message );
