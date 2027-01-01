@@ -640,6 +640,7 @@ std::set<std::pair<double,int>> GameManager::notesToLearn(double begin, double e
             const smf::MidiEvent &event = midifile[i][j];
             if (event.seconds < begin || event.seconds >= end) continue;
             if (!event.isNoteOn() || !isInInterval(event.seconds)) continue;
+            if (selectedTrack == 0 && event.getChannel() == PERCUSSION) continue; //expected only if its track is chosen
             const int note = transposed(event, transpose);
             if (note < 0 || note > 127) continue; //does not exist once transposed
             const auto last = lastLearned.find(note);

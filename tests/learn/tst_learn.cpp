@@ -52,6 +52,25 @@ private slots:
         QVERIFY(m.songTime > 0.9);
     }
 
+    void percussionIsExpectedOnlyIfItsTrackIsChosen()
+    {
+        const QString path = song({{0, 2, 3, 60}}, 2, [](smf::MidiFile &file) {
+            file.addNoteOn(1, 1000, 9, 36, 80);
+            file.addNoteOff(1, 1100, 9, 36, 0);
+        });
+        for (int track : {0, 2})
+        {
+            GameManager m;
+            load(m, path);
+            m.gameMode = 1;
+            m.selectedTrack = track;
+            m.songTime = 0;
+            play(m, 3);
+            const double expected = track == 0 ? 2 : 1; // waits for the piano note, or for the drum
+            QVERIFY2(std::abs(m.songTime - expected) < 0.01, qPrintable(QString::number(m.songTime)));
+        }
+    }
+
     void repeatedNoteNeedsANewPress()
     {
         GameManager m;
