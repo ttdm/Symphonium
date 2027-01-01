@@ -2,6 +2,8 @@
 #include "testsupport.h"
 
 #include <QAction>
+#include <QCheckBox>
+#include <QColorDialog>
 #include <QComboBox>
 #include <QMessageBox>
 #include <QPushButton>
@@ -63,6 +65,18 @@ class TestMainWindow : public QObject
     void refresh() { QVERIFY(QMetaObject::invokeMethod(window.data(), "update", Qt::DirectConnection)); }
     void pressKey(int note) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, 80}); refresh(); }
     void releaseKey(int note) { RtMidiIn::instance->queue.push_back({128, (unsigned char)note, 0}); refresh(); }
+    template <class T> T *dialogChild() // in the dialogs opened by the menus
+    {
+        for (QWidget *widget : QApplication::topLevelWidgets())
+            if (widget->isVisible() && widget != window.data()) if (T *child = widget->findChild<T *>()) return child;
+        qFatal("no such widget in the dialogs");
+        return nullptr;
+    }
+    static std::function<bool(const QColor &)> like(QColor track) // the keys are slightly transparent, over white
+    {
+        return [track](const QColor &c) { return std::abs(c.hsvHue() - track.hsvHue()) < 8 && c.hsvSaturation() > 60; };
+    }
+    QColor background() { return child<DisplayArea>("displayArea")->grab().toImage().pixelColor(50, 50); }
     bool isAKeyColored(std::function<bool(const QColor &)> expected)
     {
         const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
@@ -113,6 +127,7 @@ private slots:
     }
     void cleanup()
     {
+        for (QWidget *widget : QApplication::topLevelWidgets()) if (widget != window.data()) widget->hide();
         window.reset();
         sandbox.reset();
     }
@@ -281,9 +296,6 @@ private slots:
         launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
         trigger("actionPlay_Pause");
         QTest::qWait(50);
-        const auto like = [](QColor track) { // the color is slightly transparent, over a white key
-            return [track](const QColor &c) { return std::abs(c.hsvHue() - track.hsvHue()) < 8 && c.hsvSaturation() > 60; };
-        };
         const GameOptions options;
         QVERIFY(isAKeyColored(like(options.MIDINoteColors[0])));
         QVERIFY(isAKeyColored(like(options.MIDINoteColors[1])));
@@ -311,6 +323,58 @@ private slots:
             refresh();
             QVERIFY(!isAKeyColored(isGray));
         }
+    }
+
+    void veryShortNotesAreVisible()
+    {
+        launch({song({{0, 2, 2.001, 60}, {0, 9, 10, 72}})});
+        refresh();
+        const QColor color = GameOptions().MIDINoteColors[0];
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        int rows = 0;
+        for (int y = 0; y < image.height() * 0.7; y++)
+            for (int x = 0; x < image.width(); x++) if (image.pixelColor(x, y) == color) { rows++; break; }
+        QVERIFY2(rows >= 4, qPrintable(QString::number(rows)));
+    }
+
+    // ---- Colors ----
+
+    void colorDialogStartsFromTheCurrentColor()
+    {
+        launch();
+        trigger("actionColors");
+        QCOMPARE(dialogChild<QColorDialog>()->currentColor().rgb(), GameOptions().backgroundColor.rgb());
+        QCOMPARE(background().rgb(), GameOptions().backgroundColor.rgb());
+        dialogChild<QColorDialog>()->setCurrentColor(QColor(10, 60, 120));
+        refresh();
+        QCOMPARE(background(), QColor(10, 60, 120));
+    }
+
+    void backgroundIsNeverTransparent()
+    {
+        launch();
+        trigger("actionColors");
+        dialogChild<QColorDialog>()->setCurrentColor(QColor(10, 60, 120, 30));
+        refresh();
+        QCOMPARE(background(), QColor(10, 60, 120));
+    }
+
+    void pressedKeysCanHaveTheColorOfTheTrack()
+    {
+        const GameOptions options;
+        launch({song({{0, 3, 4, 60}, {1, 3, 4, 72}}, 2)});
+        pressKey(72);
+        QVERIFY(isAKeyColored(like(options.keyboardNoteColor)));
+
+        trigger("actionColors");
+        dialogChild<QCheckBox>()->setChecked(true);
+        refresh();
+        QVERIFY(!isAKeyColored(like(options.keyboardNoteColor)));
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[1]))); // the track that has this note
+
+        choose("All Tracks", 1);
+        refresh();
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[0]))); // the track being played
     }
 
     // ---- Measures ----
