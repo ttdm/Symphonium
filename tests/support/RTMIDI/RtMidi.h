@@ -22,7 +22,6 @@ public:
     static inline std::vector<std::string> ports;
     int openedPort = -1;
 
-    explicit FakePort(Api = UNSPECIFIED) {}
     unsigned int getPortCount() { return ports.size(); }
     std::string getPortName(unsigned int i = 0) { return i < ports.size() ? ports[i] : ""; } // like ALSA
     void openPort(unsigned int i = 0)
@@ -37,8 +36,11 @@ public:
 class RtMidiIn : public FakePort<0>
 {
 public:
-    using FakePort::FakePort;
+    static inline RtMidiIn *instance = nullptr; // the one created by the application
     std::deque<MidiMsg> queue;
+
+    explicit RtMidiIn(Api = UNSPECIFIED) { instance = this; }
+    ~RtMidiIn() { instance = nullptr; }
     double getMessage(MidiMsg *message)
     {
         message->clear();
@@ -50,8 +52,11 @@ public:
 class RtMidiOut : public FakePort<1>
 {
 public:
-    using FakePort::FakePort;
+    static inline RtMidiOut *instance = nullptr;
     std::vector<MidiMsg> sent;
+
+    explicit RtMidiOut(Api = UNSPECIFIED) { instance = this; }
+    ~RtMidiOut() { instance = nullptr; }
     void sendMessage(const MidiMsg *message) { sent.push_back(*message); }
 };
 

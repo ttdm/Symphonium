@@ -10,9 +10,10 @@ Non technical users will probably get more informations from reading the [websit
 
 
 1. How to compile
-2. First steps inside the soft
-3. Future devlopments
-4. Acknowledgments
+2. Tests
+3. First steps inside the soft
+4. Future devlopments
+5. Acknowledgments
 
 -----------------------------------------------
 
@@ -28,9 +29,20 @@ Compilation options, directly by editing the Symphonium.pro file :
 - By default, it will select ALSA for linux (and link it); and WindowsMM for windows. You can also, if you want, switch to JACK when using linux. 
 - Here is the list of all possibilities and the constants to define : Linux (ALSA & JACK), Macintosh OS X (CoreMIDI & JACK), and Windows (Multimedia Library) using the following constant : WINDOWS_MM, MACOSX_CORE, LINUX_ALSA, UNIX_JACK. 
 
-To run the tests (no MIDI device needed) : `mkdir build-tests && cd build-tests && qmake ../tests/tests.pro && make && ./tests`
-
 It does compile using the 3 default options, I never tested it with JACK.  
+
+-----------------------------------------------
+
+### Tests
+
+The tests run the real code of the application with a fake MIDI port: no MIDI device is needed.
+There is one test program per topic in `tests/`; `make check` runs them all:
+
+    mkdir build-tests && cd build-tests
+    qmake ../tests/tests.pro && make
+    QT_QPA_PLATFORM=offscreen make check
+
+The CI also runs them on Linux, Windows and macOS for each pull request.
 
 -----------------------------------------------
 

@@ -30,9 +30,6 @@ public:
     void readMIDIin();
     void sendStopMessage();
     void silence();
-    void send(const std::vector<unsigned char> &message);
-    bool isInInterval(double time) const;
-    void sendEvent(const smf::MidiEvent &event);
 
     smf::MidiFile midifile;// the midifile that's currently being displayed (and proably played!)
     //RT MIDI
@@ -74,6 +71,11 @@ public:
 
     //what the song is playing on the MIDI output
     std::set<int> soundingNotes, pedalChannels;
+
+private:
+    void send(const std::vector<unsigned char> &message);
+    void sendEvent(const smf::MidiEvent &event);
+    bool isInInterval(double time) const;
 };
 
 #endif // GAMEMANAGER_H

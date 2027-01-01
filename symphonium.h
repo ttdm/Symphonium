@@ -24,7 +24,6 @@ class DisplayArea;
 class Symphonium : public QMainWindow
 {
     Q_OBJECT
-    friend class Tests;
 
 public:
     Symphonium(QWidget *parent = nullptr);
