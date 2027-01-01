@@ -100,7 +100,7 @@ bool GameOptions::loadConfig()
     if (settings.contains("keyboardNoteColor")) keyboardNoteColor = settings.value("keyboardNoteColor").toUInt();
 
     size = settings.beginReadArray("MIDINoteColors");
-    for (int i = 0; i < size; ++i) {
+    for (int i = 0; i < size && i < MIDINoteColors.size(); ++i) {
         settings.setArrayIndex(i);
         MIDINoteColors[i] = settings.value("MIDINoteColor").toUInt();
     }

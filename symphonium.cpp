@@ -120,7 +120,7 @@ void Symphonium::update()
         songDurationLabel->move(QPoint(labelx, labely));
 
         //place the scroll bar cursor according to currentSongTime vs maxSongTime;
-        double timeRatio = manager.songTime/manager.songDuration;
+        double timeRatio = manager.songDuration > 0 ? manager.songTime/manager.songDuration : 0;
         ui->slider->setValue((int)(timeRatio*1000));
     }
 }

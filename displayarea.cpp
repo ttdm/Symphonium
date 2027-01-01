@@ -57,6 +57,13 @@ bool DisplayArea::createInitialDisplay(smf::MidiFile *midiFile)
         }
     }
 
+    //no note in the file : show the whole keyboard
+    if (lowestNote > highestNote)
+    {
+        lowestNote = 21;
+        highestNote = 108;
+    }
+
     //minNote and maxNote are defined as the first white keys outside the range of play
     this->minNote = std::max(lowestNote - 1,21);
     if (isBlackKey(this->minNote)) this->minNote -=1;
@@ -200,7 +207,8 @@ void DisplayArea::paintNotes(QPainter *painter)
                 if (endNoteTime < songTime - 0.05 ) continue;
 
                 int noteSize = isBlackKey(currNote) ? blackKeySize : whiteKeySize;
-                QColor thismidiNoteColor = isBlackKey(currNote) ? trackColors.at(i).darker() : this->trackColors.at(i);
+                QColor thismidiNoteColor = trackColors.at(std::min(i, int(trackColors.size()) - 1)); //the last color is for "track 8 or more"
+                if (isBlackKey(currNote)) thismidiNoteColor = thismidiNoteColor.darker();
                 if (selectedTrack != 0 && i != selectedTrack - 1) thismidiNoteColor = Qt::gray;
                 if (isIntervalOn && (startNoteTime < intInitTime || startNoteTime > intFinalTime)) thismidiNoteColor = Qt::gray;
 
