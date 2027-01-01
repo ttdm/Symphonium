@@ -11,6 +11,7 @@
 #include <map>
 
 #include "symphonium.h"
+#include "ui_symphonium.h"
 
 static bool isOn(const MidiMsg &m) { return m.size() == 3 && (m[0] & 0xf0) == 0x90 && m[2] > 0; }
 static bool isOff(const MidiMsg &m) { return m.size() == 3 && ((m[0] & 0xf0) == 0x80 || ((m[0] & 0xf0) == 0x90 && m[2] == 0)); }
@@ -78,6 +79,28 @@ class Tests : public QObject
         m.isMIDIPlaying = true;
     }
     void play(GameManager &m, double seconds) { for (int i = 0; i < std::lround(seconds / 0.004); i++) m.advance(0.004); }
+
+    void press(GameManager &m, int note) { m.midiin->queue.push_back({144, (unsigned char)note, 80}); m.readMIDIin(); }
+    void release(GameManager &m, int note) { m.midiin->queue.push_back({128, (unsigned char)note, 0}); m.readMIDIin(); }
+    void learn(GameManager &m, const QList<Note> &notes, int tracks = 1)
+    {
+        load(m, midi(notes, tracks));
+        m.gameMode = 1;
+        m.songTime = 0;
+    }
+    bool redKey(Symphonium &w, double height = 0.9) //true if a key of the piano is displayed in red at this height (0 = top)
+    {
+        w.update();
+        const QImage image = w.ui->displayArea->grab().toImage();
+        int red = 0;
+        for (int y = image.height() * height; y < image.height(); y++)
+            for (int x = 0; x < image.width(); x++)
+            {
+                const QColor c = image.pixelColor(x, y);
+                if (c.red() > 180 && c.green() < 90 && c.blue() < 90) red++;
+            }
+        return red > 20;
+    }
 
     QTableWidget *table(Symphonium &w) { return w.findChild<QTableWidget *>("libraryTableWidget"); }
     void open(Symphonium &w, const QString &path)
@@ -238,7 +261,7 @@ private slots:
         play(m, 3);
         QVERIFY(m.songTime < 1.001); // waiting for the player
         for (const auto &c : notesOn(m.midiout->sent)) QCOMPARE(c.second, 1);
-        m.currPressedNotes.insert(60);
+        press(m, 60);
         play(m, 0.8);
         const auto count = notesOn(m.midiout->sent);
         QCOMPARE(count.size(), size_t(11));
@@ -308,6 +331,147 @@ private slots:
             files++;
         }
         QVERIFY(files > 0);
+    }
+
+    // ---- Learn mode ----
+
+    void learn_repeatedNoteNeedsANewPress()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 2, 2.5, 60}});
+        play(m, 1.5);
+        QVERIFY(m.songTime < 1.01);
+        press(m, 60);
+        play(m, 2);
+        QVERIFY(m.songTime > 1.9 && m.songTime < 2.01); // the key is still held: not enough
+        release(m, 60);
+        play(m, 1);
+        QVERIFY(m.songTime < 2.01);
+        press(m, 60);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 2.4);
+    }
+
+    void learn_wrongNoteHeldDoesNotCountLater()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 3, 3.5, 62}});
+        play(m, 0.9);
+        press(m, 62); // wrong: 60 is expected
+        press(m, 60);
+        play(m, 4);
+        QVERIFY(m.songTime > 2.9 && m.songTime < 3.01);
+    }
+
+    void learn_heldKeyDoesNotCountAfterAJump()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}});
+        play(m, 0.9);
+        press(m, 60);
+        m.silence(); // called by every jump
+        m.songTime = 0;
+        play(m, 2);
+        QVERIFY(m.songTime < 1.01);
+    }
+
+    void learn_chordCanBeRolled()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 1, 1.5, 64}});
+        play(m, 1.2);
+        press(m, 60);
+        play(m, 0.1);
+        release(m, 60);
+        press(m, 64);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 1.4);
+    }
+
+    void learn_chordNeedsAllItsNotes()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 1, 1.5, 64}});
+        play(m, 1.2);
+        press(m, 60);
+        play(m, 1);
+        release(m, 60);
+        play(m, 1);
+        press(m, 64); // much too late for a chord
+        play(m, 1);
+        QVERIFY(m.songTime < 1.01);
+        press(m, 60);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 1.4);
+    }
+
+    void learn_playingSlightlyEarly()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.05, 60}, {0, 1.1, 1.15, 60}, {0, 1.2, 1.25, 60}, {0, 9, 10, 72}});
+        play(m, 0.9);
+        for (int i = 0; i < 3; i++) // three quick repetitions, 0.1 s ahead
+        {
+            press(m, 60);
+            play(m, 0.06);
+            release(m, 60);
+            play(m, 0.04);
+        }
+        play(m, 0.5);
+        QVERIFY2(m.songTime > 1.6, qPrintable(QString::number(m.songTime)));
+    }
+
+    void learn_unisonBetweenTracksNeedsOnePress()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {1, 1.015, 1.5, 60}}, 2);
+        play(m, 1.2);
+        press(m, 60);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 1.4);
+    }
+
+    void learn_wrongNotesAreRed_data()
+    {
+        QTest::addColumn<int>("note");
+        QTest::addColumn<bool>("red");
+        QTest::newRow("right") << 60 << false;
+        QTest::newRow("wrong, white key") << 62 << true;
+        QTest::newRow("wrong, black key") << 61 << true;
+        QTest::newRow("wrong, left of the displayed keys") << 30 << true;
+        QTest::newRow("wrong, right of the displayed keys") << 100 << true;
+    }
+    void learn_wrongNotesAreRed()
+    {
+        QFETCH(int, note);
+        QFETCH(bool, red);
+        Symphonium w;
+        open(w, midi({{0, 3, 3.5, 60}, {0, 9, 10, 55}, {0, 9, 10, 72}}));
+        w.manager.gameMode = 1;
+        w.manager.songTime = 0;
+        w.manager.isMIDIPlaying = true;
+        QVERIFY(!redKey(w));
+        press(w.manager, note);
+        QCOMPARE(redKey(w, note == 61 ? 0.8 : 0.9), red); // the black keys are shorter
+        release(w.manager, note);
+        QVERIFY(!redKey(w));
+        play(w.manager, 4);
+        QVERIFY(w.manager.songTime < 3.01);
+        press(w.manager, 60); // a wrong note does not block
+        play(w.manager, 0.5);
+        QVERIFY(w.manager.songTime > 3.4);
+    }
+
+    void learn_noRedInOtherSituations()
+    {
+        Symphonium w;
+        open(w, midi({{0, 1, 2, 60}, {0, 1, 2, 72}}));
+        press(w.manager, 62); // not playing
+        QVERIFY(!redKey(w));
+        release(w.manager, 62);
+        w.manager.isMIDIPlaying = true; // listen
+        press(w.manager, 62);
+        QVERIFY(!redKey(w));
     }
 
     // ---- MIDI messages ----
