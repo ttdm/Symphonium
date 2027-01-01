@@ -42,7 +42,7 @@ jobs:
           mkdir build-tests && cd build-tests
           qmake ../tests/tests.pro
           make -j"$(nproc)"
-          make check
+          make -k check
       - name: Build
         run: |
           qmake PREFIX=/usr Symphonium.pro
@@ -95,7 +95,7 @@ jobs:
           mkdir build-tests | Out-Null; cd build-tests
           qmake ../tests/tests.pro; if ($LASTEXITCODE) { exit 1 }
           mingw32-make -j4; if ($LASTEXITCODE) { exit 1 }
-          mingw32-make check; if ($LASTEXITCODE) { exit 1 }
+          mingw32-make -k check; if ($LASTEXITCODE) { exit 1 }
       - name: Build
         run: |
           qmake Symphonium.pro; if ($LASTEXITCODE) { exit 1 }
@@ -142,7 +142,7 @@ jobs:
           mkdir build-tests && cd build-tests
           qmake ../tests/tests.pro
           make -j"$(sysctl -n hw.ncpu)"
-          make check
+          make -k check
       - name: Build (Intel + Apple Silicon)
         run: |
           qmake Symphonium.pro QMAKE_APPLE_DEVICE_ARCHS="x86_64 arm64"
