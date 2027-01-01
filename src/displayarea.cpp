@@ -234,7 +234,10 @@ void DisplayArea::paintNotes(QPainter *painter)
 
                 QPainterPath path;
                 // -.5 below improve the quality of the borders, see https://stackoverflow.com/questions/29196610/qt-drawing-a-filled-rounded-rectangle-with-border#29196812
-                path.addRoundedRect(QRectF(getNoteX0(currNote)-0.5, getHeightForTime(endNoteTime)-0.5+visualOffset, noteSize-1, getHeightForTime(startNoteTime)-getHeightForTime(endNoteTime)-1+visualOffset), 4, 4);
+                const qreal bottom = getHeightForTime(startNoteTime) - 1.5 + 2*visualOffset;
+                //very short notes (trills) stay visible : 4 pixels, plus the border and its antialiasing
+                const qreal top = std::min(getHeightForTime(endNoteTime) - 0.5 + visualOffset, bottom - 7);
+                path.addRoundedRect(QRectF(QPointF(getNoteX0(currNote)-0.5, top), QPointF(getNoteX0(currNote)-0.5 + noteSize-1, bottom)), 4, 4);
                 QPen pen(Qt::black, 2);
                 painter->setPen(pen);
                 painter->fillPath(path, thismidiNoteColor);
