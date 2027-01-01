@@ -59,6 +59,7 @@ SOURCES += \
     src/main.cpp \
     src/pianoview.cpp \
     src/preferences.cpp \
+    src/review.cpp \
     src/songnotes.cpp \
     src/symphonium.cpp \
     src/theme.cpp \
@@ -84,6 +85,7 @@ HEADERS += \
     src/librarypanel.h \
     src/pianoview.h \
     src/preferences.h \
+    src/review.h \
     src/reviewresult.h \
     src/songnotes.h \
     src/symphonium.h \
