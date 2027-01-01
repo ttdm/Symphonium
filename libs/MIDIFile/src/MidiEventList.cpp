@@ -529,7 +529,11 @@ MidiEventList& MidiEventList::operator=(MidiEventList& other) {
 //
 
 void MidiEventList::sort(void) {
-	qsort(data(), getEventCount(), sizeof(MidiEvent*), eventcompare);
+	// Changed for Symphonium: qsort() may reverse the events that are equal for eventcompare(), like
+	// a bank and its program. It does on Windows.
+	std::stable_sort(list.begin(), list.end(), [](const MidiEvent* a, const MidiEvent* b) {
+		return eventcompare(&a, &b) < 0;
+	});
 }
 
 
