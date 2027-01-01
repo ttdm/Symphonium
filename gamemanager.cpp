@@ -266,7 +266,9 @@ void GameManager::update()
         qtime.restart(); //but update the clock so that the first time step when playing will be correct.
         return;
     }
-    advance(qtime.restart()/1000.);
+    const double elapsed = qtime.nsecsElapsed()/1e9; //not in ms : at 250Hz, the truncation slows the song down
+    qtime.restart();
+    advance(elapsed);
 }
 
 //play the next "elapsed" seconds (real time, before applying the speed factor)
