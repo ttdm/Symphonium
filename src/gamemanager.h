@@ -62,6 +62,8 @@ public:
     bool isIntervalOn; //true if we play only a specific interval
     double intInitTime = 0, intFinalTime = 0; //interval initial and final time
 
+    QString trackName(int track); //empty if the file does not give it
+    bool trackHasNotes(int track);
     static bool readMIDIFile(smf::MidiFile &midifile, const QString &path);
     void selectMIDIFile(QString path);
     QElapsedTimer qtime;

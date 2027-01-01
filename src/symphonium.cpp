@@ -470,14 +470,18 @@ void Symphonium::on_libraryTableWidget_itemSelectionChanged()
     manager.isMIDIPlaying = wasPlaying;
 
     ui->toolBar->removeAction(trackSelectionWidgetAddAction);
+    delete trackSelectionWidgetAddAction; //and the previous list with it
     QComboBox *trackCombo = new QComboBox();
     trackCombo->addItem("All Tracks",Qt::DisplayRole);
     for (int i = 0; i < manager.midifile.getTrackCount() ; i++ )
     {
-        trackCombo->addItem("Track " + tr("%1").arg(i),Qt::DisplayRole);
+        if (!manager.trackHasNotes(i)) continue; //title, copyright, pedal ...
+        const QString name = manager.trackName(i);
+        trackCombo->addItem(name.isEmpty() ? tr("Track %1").arg(i) : QString("%1: %2").arg(i).arg(name), i + 1);
     }
+    trackCombo->setMaximumWidth(250);
     trackSelectionWidgetAddAction = ui->toolBar->insertWidget(trackSelectionFollowingWidgetAction,trackCombo);
-    connect(trackCombo, SIGNAL(activated(int)), this, SLOT(selectTrackMode(int)));
+    connect(trackCombo, &QComboBox::activated, this, [this, trackCombo](int index) { selectTrackMode(trackCombo->itemData(index).toInt()); });
 
     //by default the interval is the whole song, rounded up to the next second
     const QTime zero(0,0,0);

@@ -18,7 +18,6 @@ DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent)
 
     backgroundColor = QColor(40, 40, 40);
     background = QBrush(backgroundColor);
-    midiNoteColor = QColor(0x31, 0x8C, 0xE7);
     keyboardNoteColor = QColor(0x79, 0x1C, 0xF8);
     for (int i = 0; i < 9 ; i++ ) trackColors << QColor(0x31, 0x8C, 0xE7) ;
 
@@ -126,17 +125,13 @@ void DisplayArea::paintPiano(QPainter *painter)
     }
 
     //paint MIDIWhitekeyPressed if there are some.
-    if ( midiCurrentNotes.size() != 0 )
+    for (const auto &note : midiCurrentNotes)
     {
-        for (int i = 0; i <midiCurrentNotes.size(); i++)
+        if (!isBlackKey(note.first))
         {
-            int currentNote = midiCurrentNotes.at(i);
-            if (!isBlackKey(currentNote))
-            {
-                QColor keyColor = midiNoteColor;
-                keyColor.setAlpha(170);
-                painter->fillRect(getNoteX0(currentNote), h0rl, whiteKeySize, h - h0rl, QBrush(keyColor));
-            }
+            QColor keyColor = note.second;
+            keyColor.setAlpha(170);
+            painter->fillRect(getNoteX0(note.first), h0rl, whiteKeySize, h - h0rl, QBrush(keyColor));
         }
     }
     //paint PIANO WhitekeyPressed if there are some.
@@ -161,17 +156,13 @@ void DisplayArea::paintPiano(QPainter *painter)
 
 
     //paint the midiBlackKeyPressed if there are some.
-    if ( midiCurrentNotes.size() != 0 )
+    for (const auto &note : midiCurrentNotes)
     {
-        for (int i = 0; i <midiCurrentNotes.size(); i++)
+        if (isBlackKey(note.first))
         {
-            int currentNote = midiCurrentNotes.at(i);
-            if (isBlackKey(currentNote))
-            {
-                QColor keyColor = midiNoteColor;
-                keyColor.setAlpha(170);
-                painter->fillRect(getNoteX0(currentNote),h0rl, blackKeySize, (h - h0rl)*0.65, QBrush(keyColor));
-            }
+            QColor keyColor = note.second;
+            keyColor.setAlpha(170);
+            painter->fillRect(getNoteX0(note.first), h0rl, blackKeySize, (h - h0rl)*0.65, QBrush(keyColor));
         }
     }
     //and finally paint the keyboard back key pressed
@@ -217,8 +208,8 @@ void DisplayArea::paintNotes(QPainter *painter)
                 if (endNoteTime < songTime - 0.05 ) continue;
 
                 int noteSize = isBlackKey(currNote) ? blackKeySize : whiteKeySize;
-                QColor thismidiNoteColor = trackColors.at(std::min(i, int(trackColors.size()) - 1)); //the last color is for "track 8 or more"
-                if (isBlackKey(currNote)) thismidiNoteColor = thismidiNoteColor.darker();
+                const QColor trackColor = trackColors.at(std::min(i, int(trackColors.size()) - 1)); //the last color is for "track 8 or more"
+                QColor thismidiNoteColor = isBlackKey(currNote) ? trackColor.darker() : trackColor;
                 if (selectedTrack != 0 && i != selectedTrack - 1) thismidiNoteColor = Qt::gray;
                 if (isIntervalOn && (startNoteTime < intInitTime || startNoteTime > intFinalTime)) thismidiNoteColor = Qt::gray;
 
@@ -233,7 +224,7 @@ void DisplayArea::paintNotes(QPainter *painter)
 
                 //painter->fillRect(getNoteX0(currNote),getHeightForTime(endNoteTime), noteSize-1, getHeightForTime(startNoteTime)-getHeightForTime(endNoteTime) -1 , midiNoteColor);
 
-                if (startNoteTime < songTime && endNoteTime > songTime ) midiCurrentNotes.push_back(currNote);
+                if (startNoteTime < songTime && endNoteTime > songTime ) midiCurrentNotes[currNote] = trackColor;
             }
         }
     }
@@ -311,8 +302,6 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
     transpose = manager->transpose;
 
     backgroundColor = manager->options.backgroundColor;
-    if (manager->options.MIDINoteColors.size() > 0 ) midiNoteColor = manager->options.MIDINoteColors.at(0); //TODO
-    else midiNoteColor = QColor(0x31, 0x8C, 0xE7); //TODO
     keyboardNoteColor = manager->options.keyboardNoteColor;
     if (manager->options.MIDINoteColors.size() > 0 ) trackColors = manager->options.MIDINoteColors;
 

@@ -18,7 +18,9 @@ GameOptions::GameOptions()
 
     keyboardNoteColor = QColor(0x79, 0x1C, 0xF8);
     backgroundColor = QColor(40, 40, 40);
-    for (int i = 0; i < 9 ; i++ ) MIDINoteColors << QColor(0x31, 0x8C, 0xE7) ;
+    //often : track 0 without notes, 1 for the right hand and 2 for the left hand
+    for (const char *color : {"#4CAF50", "#318CE7", "#F5A623", "#26C6DA", "#E6D72A", "#F06EAA", "#9ACD32", "#C49A6C", "#1DE9B6"})
+        MIDINoteColors << QColor(color);
 }
 
 bool GameOptions::saveConfig()

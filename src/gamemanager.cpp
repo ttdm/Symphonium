@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QRegularExpression>
 #include <QFile>
+#include <QStringDecoder>
 
 #include <sstream>
 
@@ -191,6 +192,26 @@ bool GameManager::readMIDIFile(smf::MidiFile &midifile, const QString &path)
     if (!file.open(QIODevice::ReadOnly) || file.peek(4) != "MThd") return false;
     std::istringstream content(file.readAll().toStdString());
     return midifile.read(content);
+}
+
+QString GameManager::trackName(int track)
+{
+    for (int j = 0; j < midifile[track].getEventCount(); j++)
+    {
+        if (!midifile[track][j].isTrackName()) continue;
+        //MIDI files do not tell their encoding : UTF-8 for the recent ones, Latin-1 for the others
+        const QByteArray name = QByteArray::fromStdString(midifile[track][j].getMetaContent());
+        QStringDecoder utf8(QStringDecoder::Utf8);
+        const QString decoded = utf8(name);
+        return (utf8.hasError() ? QString::fromLatin1(name) : decoded).simplified();
+    }
+    return QString();
+}
+
+bool GameManager::trackHasNotes(int track)
+{
+    for (int j = 0; j < midifile[track].getEventCount(); j++) if (midifile[track][j].isNoteOn()) return true;
+    return false;
 }
 
 void GameManager::selectMIDIFile(QString path)

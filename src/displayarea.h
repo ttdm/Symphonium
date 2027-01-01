@@ -25,7 +25,7 @@ public:
     void getParamsFromManager(GameManager *manager);
     double songTimeShowed;
     QColor keyboardNoteColor;
-    QColor midiNoteColor, backgroundColor;
+    QColor backgroundColor;
     QVector<QColor> trackColors;
 
 public slots:
@@ -55,7 +55,7 @@ private:
 
     smf::MidiFile *midifile = nullptr;
     int whiteKeySize, blackKeySize;
-    QVector<int> midiCurrentNotes;
+    std::map<int, QColor> midiCurrentNotes; //notes being played, with the color of their track
     std::set<int> currPressedNotes, wrongNotes;
 
     double songTime;
