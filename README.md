@@ -11,9 +11,10 @@ Non technical users will probably get more informations from reading the [websit
 
 1. How to compile
 2. Tests
-3. First steps inside the soft
-4. Future devlopments
-5. Acknowledgments
+3. Translations
+4. First steps inside the soft
+5. Future devlopments
+6. Acknowledgments
 
 -----------------------------------------------
 
@@ -43,6 +44,20 @@ There is one test program per topic in `tests/`; `make check` runs them all:
     QT_QPA_PLATFORM=offscreen make check
 
 The CI also runs them on Linux, Windows and macOS for each pull request.
+
+-----------------------------------------------
+
+### Translations
+
+Symphonium uses the language of the system. Another one can be chosen in the preferences.
+The translations are in `translations/symphonium_<language>.ts`. Corrections by native speakers are welcome: edit these files with Qt Linguist or a text editor.
+
+After adding or changing a text in the code, update these files, then translate the new texts (the tests fail if one is missing):
+
+    lupdate src -no-obsolete -locations none -ts translations/symphonium_*.ts
+
+To add a language, add it to `src/language.cpp` and to `translations/translations.pri`, then run `lupdate src -locations none -ts translations/symphonium_<language>.ts`.
+If Qt is not translated in this language, also add a `qtbase_<language>.ts`, like the Indonesian one.
 
 -----------------------------------------------
 

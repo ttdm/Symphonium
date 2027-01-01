@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>LibraryPanel</name>
+    <message>
+        <source>Search</source>
+        <translation>搜索</translation>
+    </message>
+    <message>
+        <source>+ Files</source>
+        <translation>+ 文件</translation>
+    </message>
+    <message>
+        <source>+ Folder</source>
+        <translation>+ 文件夹</translation>
+    </message>
+    <message>
+        <source>No MIDI file in the folder &quot;%1&quot;.</source>
+        <translation>文件夹“%1”中没有 MIDI 文件。</translation>
+    </message>
+    <message>
+        <source>Folder not found: %1</source>
+        <translation>找不到文件夹：%1</translation>
+    </message>
+    <message>
+        <source>Unable to read: %1</source>
+        <translation>无法读取：%1</translation>
+    </message>
+    <message>
+        <source>My files</source>
+        <translation>我的文件</translation>
+    </message>
+    <message>
+        <source>Add MIDI files</source>
+        <translation>添加 MIDI 文件</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
+        <translation>MIDI 文件 (*.mid *.midi *.MID *.MIDI);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Add a folder of MIDI files</source>
+        <translation>添加 MIDI 文件夹</translation>
+    </message>
+    <message>
+        <source>Not a valid MIDI file: %1</source>
+        <translation>不是有效的 MIDI 文件：%1</translation>
+    </message>
+    <message>
+        <source>Remove all these files from the library</source>
+        <translation>从曲库中移除所有这些文件</translation>
+    </message>
+    <message>
+        <source>Remove from the library</source>
+        <translation>从曲库中移除</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; was removed from the library. Nothing was deleted from your disk.</source>
+        <translation>已从曲库中移除“%1”。磁盘上的文件没有被删除。</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>撤销</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBar</name>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>Preferences</name>
+    <message>
+        <source>Preferences</source>
+        <translation>首选项</translation>
+    </message>
+    <message>
+        <source>MIDI devices</source>
+        <translation>MIDI 设备</translation>
+    </message>
+    <message>
+        <source>Keyboard (input)</source>
+        <translation>键盘（输入）</translation>
+    </message>
+    <message>
+        <source>Sound (output)</source>
+        <translation>声音（输出）</translation>
+    </message>
+    <message>
+        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
+        <translation>Symphonium 本身不发声：输出设备是您的钢琴或合成器。</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>与系统相同</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <source>The language will change the next time you start Symphonium.</source>
+        <translation>语言将在下次启动 Symphonium 时更改。</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>颜色</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>背景</translation>
+    </message>
+    <message>
+        <source>Keys I press</source>
+        <translation>我按下的琴键</translation>
+    </message>
+    <message>
+        <source>Use the color of the track for the keys I press</source>
+        <translation>我按下的琴键使用音轨的颜色</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>音轨 %1</translation>
+    </message>
+    <message>
+        <source>Track %1 and more</source>
+        <translation>音轨 %1 及以后</translation>
+    </message>
+    <message>
+        <source>Reset the colors</source>
+        <translation>重置颜色</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Change this color</source>
+        <translation>更改此颜色</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
+        <translation>未找到 MIDI 设备：您可以观看乐曲，但无法聆听或弹奏。</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI output. Please choose another device.</source>
+        <translation>无法连接到此 MIDI 输出。请选择其他设备。</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI keyboard. Please choose another device.</source>
+        <translation>无法连接到此 MIDI 键盘。请选择其他设备。</translation>
+    </message>
+    <message>
+        <source>Unable to read this MIDI file.</source>
+        <translation>无法读取此 MIDI 文件。</translation>
+    </message>
+</context>
+<context>
+    <name>SeekBar</name>
+    <message>
+        <source>%1, measure %2</source>
+        <translation>%1，第 %2 小节</translation>
+    </message>
+    <message>
+        <source>Loop from %1</source>
+        <translation>循环起点：%1</translation>
+    </message>
+    <message>
+        <source>Loop to %1</source>
+        <translation>循环终点：%1</translation>
+    </message>
+</context>
+<context>
+    <name>Symphonium</name>
+    <message>
+        <source>File</source>
+        <translation>文件</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>播放</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>视图</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>帮助</translation>
+    </message>
+    <message>
+        <source>Add files...</source>
+        <translation>添加文件...</translation>
+    </message>
+    <message>
+        <source>Add a folder...</source>
+        <translation>添加文件夹...</translation>
+    </message>
+    <message>
+        <source>MIDI devices...</source>
+        <translation>MIDI 设备...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>首选项...</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>播放</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>后退</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>前进</translation>
+    </message>
+    <message>
+        <source>Show the library</source>
+        <translation>显示曲库</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>全屏</translation>
+    </message>
+    <message>
+        <source>Show the measures</source>
+        <translation>显示小节</translation>
+    </message>
+    <message>
+        <source>Show the octaves</source>
+        <translation>显示八度</translation>
+    </message>
+    <message>
+        <source>Colors...</source>
+        <translation>颜色...</translation>
+    </message>
+    <message>
+        <source>Online FAQ</source>
+        <translation>在线常见问题</translation>
+    </message>
+    <message>
+        <source>About Symphonium</source>
+        <translation>关于 Symphonium</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>聆听</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>学习</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <comment>mode: the user plays the piano</comment>
+        <translation>弹奏</translation>
+    </message>
+    <message>
+        <source>Listen to the song</source>
+        <translation>聆听乐曲</translation>
+    </message>
+    <message>
+        <source>The song waits for you to play the right notes</source>
+        <translation>乐曲会等待您弹出正确的音符</translation>
+    </message>
+    <message>
+        <source>Play along with the song</source>
+        <translation>跟随乐曲一起弹奏</translation>
+    </message>
+    <message>
+        <source>Tracks to play</source>
+        <translation>要弹奏的音轨</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>循环</translation>
+    </message>
+    <message>
+        <source>Repeat a part of the song</source>
+        <translation>重复乐曲的一部分</translation>
+    </message>
+    <message>
+        <source>Beginning of the loop</source>
+        <translation>循环起点</translation>
+    </message>
+    <message>
+        <source>End of the loop</source>
+        <translation>循环终点</translation>
+    </message>
+    <message>
+        <source>Speed %1%</source>
+        <extracomment>%1 is a number, like in &quot;Speed 100%&quot;</extracomment>
+        <translation>速度 %1%</translation>
+    </message>
+    <message>
+        <source>Click to type a value, double click for 100%</source>
+        <translation>单击输入数值，双击恢复 100%</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>Volume: click to type a value, double click for 100%</source>
+        <translation>音量：单击输入数值，双击恢复 100%</translation>
+    </message>
+    <message>
+        <source>Choose the MIDI devices</source>
+        <translation>选择 MIDI 设备</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>Play my keyboard through the output</source>
+        <translation>将我的键盘演奏发送到输出</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>可见时间</translation>
+    </message>
+    <message>
+        <source>How far ahead the notes are shown</source>
+        <translation>音符提前多久显示</translation>
+    </message>
+    <message>
+        <source>Pause between repeats</source>
+        <translation>重复之间的停顿</translation>
+    </message>
+    <message>
+        <source>Half before the song, half after</source>
+        <translation>一半在乐曲前，一半在乐曲后</translation>
+    </message>
+    <message>
+        <source>Transpose</source>
+        <translation>移调</translation>
+    </message>
+    <message>
+        <source>In semitones</source>
+        <translation>以半音为单位</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound</source>
+        <translation>如果您的钢琴自己会发声，请保持关闭</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>暂停</translation>
+    </message>
+    <message>
+        <source>Unable to save your settings in %1</source>
+        <translation>无法将设置保存到 %1</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to start</source>
+        <translation>添加 MIDI 文件以开始</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library</source>
+        <translation>请在曲库中选择一首乐曲</translation>
+    </message>
+    <message>
+        <source>All tracks</source>
+        <translation>所有音轨</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>音轨 %1</translation>
+    </message>
+    <message>
+        <source>You need a MIDI device to learn or play a song.</source>
+        <translation>学习或弹奏乐曲需要 MIDI 设备。</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to the library first.</source>
+        <translation>请先将 MIDI 文件添加到曲库。</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library first.</source>
+        <translation>请先在曲库中选择一首乐曲。</translation>
+    </message>
+    <message>
+        <source>Technical error</source>
+        <translation>技术错误</translation>
+    </message>
+    <message>
+        <source>Software error while accessing the MIDI devices. My apologies.</source>
+        <translation>访问 MIDI 设备时发生软件错误，非常抱歉。</translation>
+    </message>
+    <message>
+        <source>You can watch the songs, but not hear or play them.</source>
+        <translation>您可以观看乐曲，但无法聆听或弹奏。</translation>
+    </message>
+    <message>
+        <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
+        <translation>欢迎通过 &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt; 与我联系。</translation>
+    </message>
+    <message>
+        <source>Your MIDI device was not found (%1). Using the default one.</source>
+        <translation>未找到您的 MIDI 设备（%1）。正在使用默认设备。</translation>
+    </message>
+    <message>
+        <source>MIDI: no device</source>
+        <translation>MIDI：无设备</translation>
+    </message>
+    <message>
+        <source>MIDI: %1</source>
+        <translation>MIDI：%1</translation>
+    </message>
+    <message>
+        <source>no keyboard</source>
+        <translation>无键盘</translation>
+    </message>
+    <message>
+        <source>no sound</source>
+        <translation>无声音</translation>
+    </message>
+    <message>
+        <source>Symphonium is an open source and cross-platform project designed to help you learn to play the piano.</source>
+        <translation>Symphonium 是一个开源的跨平台项目，旨在帮助您学习弹钢琴。</translation>
+    </message>
+    <message>
+        <source>More information can be found on its &lt;a href=&quot;%1&quot;&gt;website&lt;/a&gt;.</source>
+        <translation>更多信息请访问其&lt;a href=&quot;%1&quot;&gt;网站&lt;/a&gt;。</translation>
+    </message>
+    <message>
+        <source>Its source code is on &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Any help to improve it is welcome!</source>
+        <translation>源代码位于 &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;。欢迎任何改进方面的帮助！</translation>
+    </message>
+    <message>
+        <source>Initially developed by %1.</source>
+        <translation>最初由 %1 开发。</translation>
+    </message>
+</context>
+</TS>

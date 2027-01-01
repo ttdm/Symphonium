@@ -1,3 +1,5 @@
+#include "gameoptions.h"
+#include "language.h"
 #include "symphonium.h"
 #include "theme.h"
 
@@ -28,6 +30,11 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
     a.setApplicationVersion(APP_VERSION);
     Theme::apply(a);
+    {
+        GameOptions options;
+        options.loadConfig();
+        Language::install(a, options.language);
+    }
     const QStringList args = a.arguments();
     if (args.value(1) == "--self-test") return selfTest(a, args.value(2));
 

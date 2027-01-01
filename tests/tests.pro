@@ -1,9 +1,10 @@
 # One test program per topic, run them all with "make check"
 TEMPLATE = subdirs
-SUBDIRS = app playback learn songinfo devices settings mainwindow
+SUBDIRS = app playback learn songinfo devices settings mainwindow translations
 playback.depends = app
 learn.depends = app
 songinfo.depends = app
 devices.depends = app
 settings.depends = app
 mainwindow.depends = app
+translations.depends = app

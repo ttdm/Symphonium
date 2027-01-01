@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="tr_TR">
+<context>
+    <name>LibraryPanel</name>
+    <message>
+        <source>Search</source>
+        <translation>Ara</translation>
+    </message>
+    <message>
+        <source>+ Files</source>
+        <translation>+ Dosya</translation>
+    </message>
+    <message>
+        <source>+ Folder</source>
+        <translation>+ Klasör</translation>
+    </message>
+    <message>
+        <source>No MIDI file in the folder &quot;%1&quot;.</source>
+        <translation>&quot;%1&quot; klasöründe MIDI dosyası yok.</translation>
+    </message>
+    <message>
+        <source>Folder not found: %1</source>
+        <translation>Klasör bulunamadı: %1</translation>
+    </message>
+    <message>
+        <source>Unable to read: %1</source>
+        <translation>Okunamıyor: %1</translation>
+    </message>
+    <message>
+        <source>My files</source>
+        <translation>Dosyalarım</translation>
+    </message>
+    <message>
+        <source>Add MIDI files</source>
+        <translation>MIDI dosyaları ekle</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
+        <translation>MIDI dosyaları (*.mid *.midi *.MID *.MIDI);;Tüm dosyalar (*)</translation>
+    </message>
+    <message>
+        <source>Add a folder of MIDI files</source>
+        <translation>MIDI dosyaları içeren bir klasör ekle</translation>
+    </message>
+    <message>
+        <source>Not a valid MIDI file: %1</source>
+        <translation>Geçerli bir MIDI dosyası değil: %1</translation>
+    </message>
+    <message>
+        <source>Remove all these files from the library</source>
+        <translation>Bu dosyaların tümünü kitaplıktan kaldır</translation>
+    </message>
+    <message>
+        <source>Remove from the library</source>
+        <translation>Kitaplıktan kaldır</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; was removed from the library. Nothing was deleted from your disk.</source>
+        <translation>&quot;%1&quot; kitaplıktan kaldırıldı. Diskinizden hiçbir şey silinmedi.</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Geri al</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBar</name>
+    <message>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+</context>
+<context>
+    <name>Preferences</name>
+    <message>
+        <source>Preferences</source>
+        <translation>Tercihler</translation>
+    </message>
+    <message>
+        <source>MIDI devices</source>
+        <translation>MIDI aygıtları</translation>
+    </message>
+    <message>
+        <source>Keyboard (input)</source>
+        <translation>Klavye (giriş)</translation>
+    </message>
+    <message>
+        <source>Sound (output)</source>
+        <translation>Ses (çıkış)</translation>
+    </message>
+    <message>
+        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
+        <translation>Symphonium kendisi ses üretmez: çıkış, piyanonuz veya bir synthesizer&apos;dır.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>Sistemle aynı</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Dil</translation>
+    </message>
+    <message>
+        <source>The language will change the next time you start Symphonium.</source>
+        <translation>Dil, Symphonium&apos;u bir sonraki başlatışınızda değişecek.</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>Renkler</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Arka plan</translation>
+    </message>
+    <message>
+        <source>Keys I press</source>
+        <translation>Bastığım tuşlar</translation>
+    </message>
+    <message>
+        <source>Use the color of the track for the keys I press</source>
+        <translation>Bastığım tuşlar için parçanın rengini kullan</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Parça %1</translation>
+    </message>
+    <message>
+        <source>Track %1 and more</source>
+        <translation>Parça %1 ve sonrası</translation>
+    </message>
+    <message>
+        <source>Reset the colors</source>
+        <translation>Renkleri sıfırla</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Yok</translation>
+    </message>
+    <message>
+        <source>Change this color</source>
+        <translation>Bu rengi değiştir</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
+        <translation>MIDI aygıtı bulunamadı: eserleri izleyebilirsiniz, ancak dinleyemez veya çalamazsınız.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI output. Please choose another device.</source>
+        <translation>Bu MIDI çıkışına bağlanılamıyor. Lütfen başka bir aygıt seçin.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI keyboard. Please choose another device.</source>
+        <translation>Bu MIDI klavyeye bağlanılamıyor. Lütfen başka bir aygıt seçin.</translation>
+    </message>
+    <message>
+        <source>Unable to read this MIDI file.</source>
+        <translation>Bu MIDI dosyası okunamıyor.</translation>
+    </message>
+</context>
+<context>
+    <name>SeekBar</name>
+    <message>
+        <source>%1, measure %2</source>
+        <translation>%1, ölçü %2</translation>
+    </message>
+    <message>
+        <source>Loop from %1</source>
+        <translation>Döngü başı: %1</translation>
+    </message>
+    <message>
+        <source>Loop to %1</source>
+        <translation>Döngü sonu: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Symphonium</name>
+    <message>
+        <source>File</source>
+        <translation>Dosya</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Oynatma</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Yardım</translation>
+    </message>
+    <message>
+        <source>Add files...</source>
+        <translation>Dosya ekle...</translation>
+    </message>
+    <message>
+        <source>Add a folder...</source>
+        <translation>Klasör ekle...</translation>
+    </message>
+    <message>
+        <source>MIDI devices...</source>
+        <translation>MIDI aygıtları...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>Tercihler...</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Oynat</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Durdur</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Geri</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>İleri</translation>
+    </message>
+    <message>
+        <source>Show the library</source>
+        <translation>Kitaplığı göster</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Tam ekran</translation>
+    </message>
+    <message>
+        <source>Show the measures</source>
+        <translation>Ölçüleri göster</translation>
+    </message>
+    <message>
+        <source>Show the octaves</source>
+        <translation>Oktavları göster</translation>
+    </message>
+    <message>
+        <source>Colors...</source>
+        <translation>Renkler...</translation>
+    </message>
+    <message>
+        <source>Online FAQ</source>
+        <translation>Çevrimiçi SSS</translation>
+    </message>
+    <message>
+        <source>About Symphonium</source>
+        <translation>Symphonium hakkında</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Dinle</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Öğren</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <comment>mode: the user plays the piano</comment>
+        <translation>Çal</translation>
+    </message>
+    <message>
+        <source>Listen to the song</source>
+        <translation>Eseri dinle</translation>
+    </message>
+    <message>
+        <source>The song waits for you to play the right notes</source>
+        <translation>Eser, doğru notaları çalmanızı bekler</translation>
+    </message>
+    <message>
+        <source>Play along with the song</source>
+        <translation>Eserle birlikte çal</translation>
+    </message>
+    <message>
+        <source>Tracks to play</source>
+        <translation>Çalınacak parçalar</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Ayarlar</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Döngü</translation>
+    </message>
+    <message>
+        <source>Repeat a part of the song</source>
+        <translation>Eserin bir bölümünü tekrarla</translation>
+    </message>
+    <message>
+        <source>Beginning of the loop</source>
+        <translation>Döngünün başı</translation>
+    </message>
+    <message>
+        <source>End of the loop</source>
+        <translation>Döngünün sonu</translation>
+    </message>
+    <message>
+        <source>Speed %1%</source>
+        <extracomment>%1 is a number, like in &quot;Speed 100%&quot;</extracomment>
+        <translation>Hız %%1</translation>
+    </message>
+    <message>
+        <source>Click to type a value, double click for 100%</source>
+        <translation>Değer yazmak için tıklayın, %100 için çift tıklayın</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Ses düzeyi</translation>
+    </message>
+    <message>
+        <source>Volume: click to type a value, double click for 100%</source>
+        <translation>Ses düzeyi: değer yazmak için tıklayın, %100 için çift tıklayın</translation>
+    </message>
+    <message>
+        <source>Choose the MIDI devices</source>
+        <translation>MIDI aygıtlarını seç</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> sn</translation>
+    </message>
+    <message>
+        <source>Play my keyboard through the output</source>
+        <translation>Klavyemi çıkış üzerinden çal</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Görünen süre</translation>
+    </message>
+    <message>
+        <source>How far ahead the notes are shown</source>
+        <translation>Notaların ne kadar önceden gösterileceği</translation>
+    </message>
+    <message>
+        <source>Pause between repeats</source>
+        <translation>Tekrarlar arasındaki ara</translation>
+    </message>
+    <message>
+        <source>Half before the song, half after</source>
+        <translation>Yarısı eserden önce, yarısı sonra</translation>
+    </message>
+    <message>
+        <source>Transpose</source>
+        <translation>Transpoze</translation>
+    </message>
+    <message>
+        <source>In semitones</source>
+        <translation>Yarım ton olarak</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound</source>
+        <translation>Piyanonuz kendi sesini çıkarıyorsa kapalı bırakın</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Duraklat</translation>
+    </message>
+    <message>
+        <source>Unable to save your settings in %1</source>
+        <translation>Ayarlarınız %1 konumuna kaydedilemiyor</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to start</source>
+        <translation>Başlamak için MIDI dosyaları ekleyin</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library</source>
+        <translation>Kitaplıktan bir eser seçin</translation>
+    </message>
+    <message>
+        <source>All tracks</source>
+        <translation>Tüm parçalar</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Parça %1</translation>
+    </message>
+    <message>
+        <source>You need a MIDI device to learn or play a song.</source>
+        <translation>Bir eseri öğrenmek veya çalmak için bir MIDI aygıtı gerekir.</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to the library first.</source>
+        <translation>Önce kitaplığa MIDI dosyaları ekleyin.</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library first.</source>
+        <translation>Önce kitaplıktan bir eser seçin.</translation>
+    </message>
+    <message>
+        <source>Technical error</source>
+        <translation>Teknik hata</translation>
+    </message>
+    <message>
+        <source>Software error while accessing the MIDI devices. My apologies.</source>
+        <translation>MIDI aygıtlarına erişirken yazılım hatası oluştu. Özür dilerim.</translation>
+    </message>
+    <message>
+        <source>You can watch the songs, but not hear or play them.</source>
+        <translation>Eserleri izleyebilirsiniz, ancak dinleyemez veya çalamazsınız.</translation>
+    </message>
+    <message>
+        <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
+        <translation>&lt;a href=&quot;%1&quot;&gt;GitHub&apos;da kayıt&lt;/a&gt; açarak benimle iletişime geçebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Your MIDI device was not found (%1). Using the default one.</source>
+        <translation>MIDI aygıtınız bulunamadı (%1). Varsayılan aygıt kullanılıyor.</translation>
+    </message>
+    <message>
+        <source>MIDI: no device</source>
+        <translation>MIDI: aygıt yok</translation>
+    </message>
+    <message>
+        <source>MIDI: %1</source>
+        <translation>MIDI: %1</translation>
+    </message>
+    <message>
+        <source>no keyboard</source>
+        <translation>klavye yok</translation>
+    </message>
+    <message>
+        <source>no sound</source>
+        <translation>ses yok</translation>
+    </message>
+    <message>
+        <source>Symphonium is an open source and cross-platform project designed to help you learn to play the piano.</source>
+        <translation>Symphonium, piyano çalmayı öğrenmenize yardımcı olmak için tasarlanmış açık kaynaklı ve çok platformlu bir projedir.</translation>
+    </message>
+    <message>
+        <source>More information can be found on its &lt;a href=&quot;%1&quot;&gt;website&lt;/a&gt;.</source>
+        <translation>Daha fazla bilgiyi &lt;a href=&quot;%1&quot;&gt;web sitesinde&lt;/a&gt; bulabilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Its source code is on &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Any help to improve it is welcome!</source>
+        <translation>Kaynak kodu &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt; üzerindedir. Geliştirmeye yönelik her türlü yardıma açığız!</translation>
+    </message>
+    <message>
+        <source>Initially developed by %1.</source>
+        <translation>İlk geliştiren: %1.</translation>
+    </message>
+</context>
+</TS>

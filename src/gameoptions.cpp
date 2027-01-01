@@ -63,6 +63,7 @@ bool GameOptions::saveConfig()
     settings.setValue("transpose", transpose);
     settings.setValue("visibleTime", visibleTime);
     settings.setValue("forwardKeyboard", forwardKeyboard);
+    settings.setValue("language", language);
     settings.setValue("showLibrary", showLibrary);
     settings.setValue("windowGeometry", windowGeometry);
     settings.setValue("useTrackColorForKeys", useTrackColorForKeys);
@@ -134,6 +135,7 @@ bool GameOptions::loadConfig()
     transpose = std::clamp(settings.value("transpose", transpose).toInt(), -50, 50);
     visibleTime = std::clamp(settings.value("visibleTime", visibleTime).toDouble(), 1., 20.);
     forwardKeyboard = settings.value("forwardKeyboard", forwardKeyboard).toBool();
+    language = settings.value("language").toString();
     showLibrary = settings.value("showLibrary", showLibrary).toBool();
     windowGeometry = settings.value("windowGeometry").toByteArray();
     useTrackColorForKeys = settings.value("useTrackColorForKeys", useTrackColorForKeys).toBool();

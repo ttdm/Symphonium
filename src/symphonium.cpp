@@ -41,7 +41,7 @@ Symphonium::Symphonium(QWidget *parent)
     };
 
     ui->setupUi(this);
-    setWindowTitle(tr("Symphonium"));
+    setWindowTitle("Symphonium");
     addActions({ui->actionAdd_File_To_Lib, ui->actionAdd_Folder_To_Lib, ui->actionPreferences, ui->actionPlay_Pause, ui->actionStop,
                 ui->actionSkip_Back, ui->actionSkip_Fwd, ui->actionLibrary_Panel, ui->actionFull_Screen}); //the shortcuts also work without the menu bar
 
@@ -143,7 +143,7 @@ QWidget *Symphonium::createTopBar()
     modeLayout->setContentsMargins(3, 3, 3, 3);
     modeLayout->setSpacing(0);
     modes = new QButtonGroup(this);
-    const QStringList names = {tr("Listen"), tr("Learn"), tr("Play")};
+    const QStringList names = {tr("Listen"), tr("Learn"), tr("Play", "mode: the user plays the piano")};
     const QStringList tips = {tr("Listen to the song"), tr("The song waits for you to play the right notes"), tr("Play along with the song")};
     for (int i = 0; i < names.size(); i++)
     {
@@ -254,10 +254,12 @@ QWidget *Symphonium::createPlayBar()
     speed->setObjectName("speed");
     speed->setRange(1, 500);
     speed->setSingleStep(10);
-    speed->setPrefix(tr("Speed "));
-    speed->setSuffix("%");
+    //: %1 is a number, like in "Speed 100%"
+    const QString speedText = tr("Speed %1%");
+    speed->setPrefix(speedText.section("%1", 0, 0));
+    speed->setSuffix(speedText.section("%1", 1));
     speed->setValue(100);
-    speed->setFixedWidth(speed->fontMetrics().horizontalAdvance(tr("Speed ") + "500%") + 18);
+    speed->setFixedWidth(speed->fontMetrics().horizontalAdvance(speed->prefix() + "500" + speed->suffix()) + 18);
     speed->setToolTip(tr("Click to type a value, double click for 100%"));
     connect(speed, &QSpinBox::valueChanged, this, [this](int value) {
         manager.RTFactor = value / 100.;
@@ -362,7 +364,9 @@ QFrame *Symphonium::createSettingsPanel()
     QDoubleSpinBox *visibleTime = new QDoubleSpinBox;
     visibleTime->setObjectName("visibleTime");
     visibleTime->setRange(1, 20);
-    visibleTime->setSuffix(tr(" s"));
+    //: seconds, after a number
+    const QString seconds = tr(" s");
+    visibleTime->setSuffix(seconds);
     visibleTime->setDecimals(1);
     visibleTime->setValue(options.visibleTime);
     connect(visibleTime, &QDoubleSpinBox::valueChanged, this, [this](double value) {
@@ -374,7 +378,7 @@ QFrame *Symphonium::createSettingsPanel()
     restartPause->setObjectName("restartPause");
     restartPause->setRange(0, 60);
     restartPause->setSingleStep(0.5);
-    restartPause->setSuffix(tr(" s"));
+    restartPause->setSuffix(seconds);
     restartPause->setDecimals(1);
     restartPause->setValue(options.timeB4Restart);
     connect(restartPause, &QDoubleSpinBox::valueChanged, this, [this](double value) {
@@ -404,7 +408,7 @@ QFrame *Symphonium::createSettingsPanel()
     });
 
     for (QAbstractSpinBox *spin : QList<QAbstractSpinBox *>{visibleTime, restartPause, transpose})
-        spin->setFixedWidth(spin->fontMetrics().horizontalAdvance("60.0 s") + 22);
+        spin->setFixedWidth(spin->fontMetrics().horizontalAdvance("60.0" + seconds) + 22);
     addRow(tr("Visible time"), tr("How far ahead the notes are shown"), new Stepper(visibleTime, 5.));
     addRow(tr("Pause between repeats"), tr("Half before the song, half after"), new Stepper(restartPause, 5.));
     addRow(tr("Transpose"), tr("In semitones"), new Stepper(transpose, 0));
@@ -650,11 +654,11 @@ void Symphonium::connectDevices()
     if (!manager.createRTMIDIobjects())
     { //cannot create RTmidi objects, software issue that a user cannot solve
         QMessageBox Msgbox;
-        Msgbox.setWindowTitle("Technical Error");
+        Msgbox.setWindowTitle(tr("Technical error"));
         Msgbox.setTextFormat(Qt::RichText);
-        Msgbox.setText("<center>Software error while creating RTMidi Objects. My apologies.<br>"
-                        "You can watch the song and test the software but not play.<br>"
-                        "Feel free to contact me by opening a <a href=\"https://github.com/ttdm/symphonium/issues\">Github issue</a>.<br></center>");
+        Msgbox.setText("<center>" + tr("Software error while accessing the MIDI devices. My apologies.") + "<br>"
+                       + tr("You can watch the songs, but not hear or play them.") + "<br>"
+                       + tr("Feel free to contact me by opening a <a href=\"%1\">GitHub issue</a>.").arg("https://github.com/ttdm/symphonium/issues") + "</center>");
         Msgbox.exec();
     }
     else if (!manager.connectRTMIDIatStart())
@@ -674,7 +678,7 @@ void Symphonium::updateMidiStatus()
     const QString in = GameManager::portNameWithoutNumber(manager.midiInName), out = GameManager::portNameWithoutNumber(manager.midiOutName);
     const QString arrow = QString(" %1 ").arg(QChar(0x2192));
     if (in.isEmpty() && out.isEmpty()) midiStatus->setText(tr("MIDI: no device"));
-    else midiStatus->setText(tr("MIDI: ") + (in.isEmpty() ? tr("no keyboard") : in) + arrow + (out.isEmpty() ? tr("no sound") : out));
+    else midiStatus->setText(tr("MIDI: %1").arg((in.isEmpty() ? tr("no keyboard") : in) + arrow + (out.isEmpty() ? tr("no sound") : out)));
     midiStatus->setIcon(Theme::colorIcon(in.isEmpty() && out.isEmpty() ? noDevice : in.isEmpty() || out.isEmpty() ? someDevices : allDevices));
 }
 
@@ -746,13 +750,13 @@ void Symphonium::changeEvent(QEvent *event)
 void Symphonium::on_actionAbout_triggered()
 {
     QMessageBox Msgbox;
-    Msgbox.setWindowTitle("About Symphonium");
+    Msgbox.setWindowTitle(tr("About Symphonium"));
     Msgbox.setTextFormat(Qt::RichText);
     Msgbox.setText("<center><b>Symphonium " + QCoreApplication::applicationVersion() + "</b><br><br>"
-                   "Symphonium is an open source and cross-platform project designed to help learning to play the piano.<br>"
-                   "More information on it can be found on its <a href=\"https://symphonium.net\">website</a>.<br>"
-                   "Its sources can be found on its <a href=\'https://github.com/ttdm/symphonium/\'>github repository</a>. Any help to improve the software is welcome !<br>"
-                   "Initially developped by <a href=\"https://ttdm.github.io/\">TTDM</a>.</center>");
+                   + tr("Symphonium is an open source and cross-platform project designed to help you learn to play the piano.") + "<br>"
+                   + tr("More information can be found on its <a href=\"%1\">website</a>.").arg("https://symphonium.net") + "<br>"
+                   + tr("Its source code is on <a href=\"%1\">GitHub</a>. Any help to improve it is welcome!").arg("https://github.com/ttdm/symphonium/") + "<br>"
+                   + tr("Initially developed by %1.").arg("<a href=\"https://ttdm.github.io/\">TTDM</a>") + "</center>");
     Msgbox.exec();
 }
 

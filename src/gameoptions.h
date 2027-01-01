@@ -44,6 +44,7 @@ public:
     double visibleTime = 5; //seconds of music displayed above the keyboard
     bool forwardKeyboard = false; //send the keys pressed to the MIDI output
 
+    QString language; //like "fr", empty for the one of the system
     bool showLibrary = true;
     QByteArray windowGeometry;
 

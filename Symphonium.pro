@@ -46,6 +46,7 @@ SOURCES += \
     src/displayarea.cpp \
     src/gamemanager.cpp \
     src/gameoptions.cpp \
+    src/language.cpp \
     src/librarypanel.cpp \
     src/main.cpp \
     src/preferences.cpp \
@@ -63,6 +64,7 @@ HEADERS += \
     src/displayarea.h \
     src/gamemanager.h \
     src/gameoptions.h \
+    src/language.h \
     src/librarypanel.h \
     src/preferences.h \
     src/symphonium.h \
@@ -71,6 +73,8 @@ HEADERS += \
 
 FORMS += \
     src/symphonium.ui
+
+include(translations/translations.pri)
 
 linux-g++ {
     isEmpty(PREFIX) {

@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ru_RU">
+<context>
+    <name>LibraryPanel</name>
+    <message>
+        <source>Search</source>
+        <translation>Поиск</translation>
+    </message>
+    <message>
+        <source>+ Files</source>
+        <translation>+ Файлы</translation>
+    </message>
+    <message>
+        <source>+ Folder</source>
+        <translation>+ Папка</translation>
+    </message>
+    <message>
+        <source>No MIDI file in the folder &quot;%1&quot;.</source>
+        <translation>В папке «%1» нет MIDI-файлов.</translation>
+    </message>
+    <message>
+        <source>Folder not found: %1</source>
+        <translation>Папка не найдена: %1</translation>
+    </message>
+    <message>
+        <source>Unable to read: %1</source>
+        <translation>Не удалось прочитать: %1</translation>
+    </message>
+    <message>
+        <source>My files</source>
+        <translation>Мои файлы</translation>
+    </message>
+    <message>
+        <source>Add MIDI files</source>
+        <translation>Добавить MIDI-файлы</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
+        <translation>MIDI-файлы (*.mid *.midi *.MID *.MIDI);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Add a folder of MIDI files</source>
+        <translation>Добавить папку с MIDI-файлами</translation>
+    </message>
+    <message>
+        <source>Not a valid MIDI file: %1</source>
+        <translation>Недопустимый MIDI-файл: %1</translation>
+    </message>
+    <message>
+        <source>Remove all these files from the library</source>
+        <translation>Убрать все эти файлы из библиотеки</translation>
+    </message>
+    <message>
+        <source>Remove from the library</source>
+        <translation>Убрать из библиотеки</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; was removed from the library. Nothing was deleted from your disk.</source>
+        <translation>«%1» убрано из библиотеки. С диска ничего не удалено.</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Отменить</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBar</name>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+</context>
+<context>
+    <name>Preferences</name>
+    <message>
+        <source>Preferences</source>
+        <translation>Настройки</translation>
+    </message>
+    <message>
+        <source>MIDI devices</source>
+        <translation>MIDI-устройства</translation>
+    </message>
+    <message>
+        <source>Keyboard (input)</source>
+        <translation>Клавиатура (вход)</translation>
+    </message>
+    <message>
+        <source>Sound (output)</source>
+        <translation>Звук (выход)</translation>
+    </message>
+    <message>
+        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
+        <translation>Symphonium сам не воспроизводит звук: выход — это ваше пианино или синтезатор.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Отображение</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>Как в системе</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Язык</translation>
+    </message>
+    <message>
+        <source>The language will change the next time you start Symphonium.</source>
+        <translation>Язык изменится при следующем запуске Symphonium.</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>Цвета</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Фон</translation>
+    </message>
+    <message>
+        <source>Keys I press</source>
+        <translation>Клавиши, которые я нажимаю</translation>
+    </message>
+    <message>
+        <source>Use the color of the track for the keys I press</source>
+        <translation>Использовать цвет дорожки для клавиш, которые я нажимаю</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Дорожка %1</translation>
+    </message>
+    <message>
+        <source>Track %1 and more</source>
+        <translation>Дорожка %1 и далее</translation>
+    </message>
+    <message>
+        <source>Reset the colors</source>
+        <translation>Сбросить цвета</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Change this color</source>
+        <translation>Изменить этот цвет</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
+        <translation>MIDI-устройство не найдено: можно смотреть произведения, но нельзя их слушать или играть.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI output. Please choose another device.</source>
+        <translation>Не удалось подключиться к этому MIDI-выходу. Выберите другое устройство.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI keyboard. Please choose another device.</source>
+        <translation>Не удалось подключиться к этой MIDI-клавиатуре. Выберите другое устройство.</translation>
+    </message>
+    <message>
+        <source>Unable to read this MIDI file.</source>
+        <translation>Не удалось прочитать этот MIDI-файл.</translation>
+    </message>
+</context>
+<context>
+    <name>SeekBar</name>
+    <message>
+        <source>%1, measure %2</source>
+        <translation>%1, такт %2</translation>
+    </message>
+    <message>
+        <source>Loop from %1</source>
+        <translation>Повтор с %1</translation>
+    </message>
+    <message>
+        <source>Loop to %1</source>
+        <translation>Повтор до %1</translation>
+    </message>
+</context>
+<context>
+    <name>Symphonium</name>
+    <message>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Воспроизведение</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Вид</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Справка</translation>
+    </message>
+    <message>
+        <source>Add files...</source>
+        <translation>Добавить файлы...</translation>
+    </message>
+    <message>
+        <source>Add a folder...</source>
+        <translation>Добавить папку...</translation>
+    </message>
+    <message>
+        <source>MIDI devices...</source>
+        <translation>MIDI-устройства...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>Настройки...</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Воспроизвести</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Вперёд</translation>
+    </message>
+    <message>
+        <source>Show the library</source>
+        <translation>Показать библиотеку</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Полный экран</translation>
+    </message>
+    <message>
+        <source>Show the measures</source>
+        <translation>Показать такты</translation>
+    </message>
+    <message>
+        <source>Show the octaves</source>
+        <translation>Показать октавы</translation>
+    </message>
+    <message>
+        <source>Colors...</source>
+        <translation>Цвета...</translation>
+    </message>
+    <message>
+        <source>Online FAQ</source>
+        <translation>Вопросы и ответы онлайн</translation>
+    </message>
+    <message>
+        <source>About Symphonium</source>
+        <translation>О программе Symphonium</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Слушать</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Учить</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <comment>mode: the user plays the piano</comment>
+        <translation>Играть</translation>
+    </message>
+    <message>
+        <source>Listen to the song</source>
+        <translation>Слушать произведение</translation>
+    </message>
+    <message>
+        <source>The song waits for you to play the right notes</source>
+        <translation>Произведение ждёт, пока вы сыграете правильные ноты</translation>
+    </message>
+    <message>
+        <source>Play along with the song</source>
+        <translation>Играть вместе с произведением</translation>
+    </message>
+    <message>
+        <source>Tracks to play</source>
+        <translation>Дорожки для игры</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Параметры</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Повтор</translation>
+    </message>
+    <message>
+        <source>Repeat a part of the song</source>
+        <translation>Повторять часть произведения</translation>
+    </message>
+    <message>
+        <source>Beginning of the loop</source>
+        <translation>Начало повтора</translation>
+    </message>
+    <message>
+        <source>End of the loop</source>
+        <translation>Конец повтора</translation>
+    </message>
+    <message>
+        <source>Speed %1%</source>
+        <extracomment>%1 is a number, like in &quot;Speed 100%&quot;</extracomment>
+        <translation>Темп %1&#xa0;%</translation>
+    </message>
+    <message>
+        <source>Click to type a value, double click for 100%</source>
+        <translation>Щёлкните, чтобы ввести значение; двойной щелчок — 100&#xa0;%</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Громкость</translation>
+    </message>
+    <message>
+        <source>Volume: click to type a value, double click for 100%</source>
+        <translation>Громкость: щёлкните, чтобы ввести значение; двойной щелчок — 100&#xa0;%</translation>
+    </message>
+    <message>
+        <source>Choose the MIDI devices</source>
+        <translation>Выбрать MIDI-устройства</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Play my keyboard through the output</source>
+        <translation>Передавать мою игру на выход</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Видимое время</translation>
+    </message>
+    <message>
+        <source>How far ahead the notes are shown</source>
+        <translation>За сколько времени показываются ноты</translation>
+    </message>
+    <message>
+        <source>Pause between repeats</source>
+        <translation>Пауза между повторами</translation>
+    </message>
+    <message>
+        <source>Half before the song, half after</source>
+        <translation>Половина до произведения, половина после</translation>
+    </message>
+    <message>
+        <source>Transpose</source>
+        <translation>Транспонирование</translation>
+    </message>
+    <message>
+        <source>In semitones</source>
+        <translation>В полутонах</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound</source>
+        <translation>Не включайте, если ваше пианино звучит само</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Unable to save your settings in %1</source>
+        <translation>Не удалось сохранить настройки в %1</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to start</source>
+        <translation>Добавьте MIDI-файлы, чтобы начать</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library</source>
+        <translation>Выберите произведение в библиотеке</translation>
+    </message>
+    <message>
+        <source>All tracks</source>
+        <translation>Все дорожки</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Дорожка %1</translation>
+    </message>
+    <message>
+        <source>You need a MIDI device to learn or play a song.</source>
+        <translation>Чтобы учить или играть произведение, нужно MIDI-устройство.</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to the library first.</source>
+        <translation>Сначала добавьте MIDI-файлы в библиотеку.</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library first.</source>
+        <translation>Сначала выберите произведение в библиотеке.</translation>
+    </message>
+    <message>
+        <source>Technical error</source>
+        <translation>Техническая ошибка</translation>
+    </message>
+    <message>
+        <source>Software error while accessing the MIDI devices. My apologies.</source>
+        <translation>Программная ошибка при доступе к MIDI-устройствам. Приносим извинения.</translation>
+    </message>
+    <message>
+        <source>You can watch the songs, but not hear or play them.</source>
+        <translation>Можно смотреть произведения, но нельзя их слушать или играть.</translation>
+    </message>
+    <message>
+        <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
+        <translation>Вы можете связаться со мной, создав &lt;a href=&quot;%1&quot;&gt;обращение на GitHub&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Your MIDI device was not found (%1). Using the default one.</source>
+        <translation>Ваше MIDI-устройство не найдено (%1). Используется устройство по умолчанию.</translation>
+    </message>
+    <message>
+        <source>MIDI: no device</source>
+        <translation>MIDI: нет устройства</translation>
+    </message>
+    <message>
+        <source>MIDI: %1</source>
+        <translation>MIDI: %1</translation>
+    </message>
+    <message>
+        <source>no keyboard</source>
+        <translation>нет клавиатуры</translation>
+    </message>
+    <message>
+        <source>no sound</source>
+        <translation>нет звука</translation>
+    </message>
+    <message>
+        <source>Symphonium is an open source and cross-platform project designed to help you learn to play the piano.</source>
+        <translation>Symphonium — кроссплатформенный проект с открытым исходным кодом, который помогает учиться играть на пианино.</translation>
+    </message>
+    <message>
+        <source>More information can be found on its &lt;a href=&quot;%1&quot;&gt;website&lt;/a&gt;.</source>
+        <translation>Подробнее — на &lt;a href=&quot;%1&quot;&gt;сайте&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Its source code is on &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Any help to improve it is welcome!</source>
+        <translation>Исходный код размещён на &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Любая помощь в улучшении приветствуется!</translation>
+    </message>
+    <message>
+        <source>Initially developed by %1.</source>
+        <translation>Первоначальный разработчик: %1.</translation>
+    </message>
+</context>
+</TS>

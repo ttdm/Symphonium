@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="fr_FR">
+<context>
+    <name>LibraryPanel</name>
+    <message>
+        <source>Search</source>
+        <translation>Rechercher</translation>
+    </message>
+    <message>
+        <source>+ Files</source>
+        <translation>+ Fichiers</translation>
+    </message>
+    <message>
+        <source>+ Folder</source>
+        <translation>+ Dossier</translation>
+    </message>
+    <message>
+        <source>No MIDI file in the folder &quot;%1&quot;.</source>
+        <translation>Aucun fichier MIDI dans le dossier «&#xa0;%1&#xa0;».</translation>
+    </message>
+    <message>
+        <source>Folder not found: %1</source>
+        <translation>Dossier introuvable&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Unable to read: %1</source>
+        <translation>Impossible de lire&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>My files</source>
+        <translation>Mes fichiers</translation>
+    </message>
+    <message>
+        <source>Add MIDI files</source>
+        <translation>Ajouter des fichiers MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
+        <translation>Fichiers MIDI (*.mid *.midi *.MID *.MIDI);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>Add a folder of MIDI files</source>
+        <translation>Ajouter un dossier de fichiers MIDI</translation>
+    </message>
+    <message>
+        <source>Not a valid MIDI file: %1</source>
+        <translation>Fichier MIDI non valide&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Remove all these files from the library</source>
+        <translation>Retirer tous ces fichiers de la bibliothèque</translation>
+    </message>
+    <message>
+        <source>Remove from the library</source>
+        <translation>Retirer de la bibliothèque</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; was removed from the library. Nothing was deleted from your disk.</source>
+        <translation>«&#xa0;%1&#xa0;» a été retiré de la bibliothèque. Rien n&apos;a été supprimé de votre disque.</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBar</name>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+</context>
+<context>
+    <name>Preferences</name>
+    <message>
+        <source>Preferences</source>
+        <translation>Préférences</translation>
+    </message>
+    <message>
+        <source>MIDI devices</source>
+        <translation>Périphériques MIDI</translation>
+    </message>
+    <message>
+        <source>Keyboard (input)</source>
+        <translation>Clavier (entrée)</translation>
+    </message>
+    <message>
+        <source>Sound (output)</source>
+        <translation>Son (sortie)</translation>
+    </message>
+    <message>
+        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
+        <translation>Symphonium ne produit pas de son lui-même&#xa0;: la sortie est votre piano ou un synthétiseur.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>Comme le système</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Langue</translation>
+    </message>
+    <message>
+        <source>The language will change the next time you start Symphonium.</source>
+        <translation>La langue changera au prochain démarrage de Symphonium.</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Arrière-plan</translation>
+    </message>
+    <message>
+        <source>Keys I press</source>
+        <translation>Touches que je joue</translation>
+    </message>
+    <message>
+        <source>Use the color of the track for the keys I press</source>
+        <translation>Utiliser la couleur de la piste pour les touches que je joue</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Piste %1</translation>
+    </message>
+    <message>
+        <source>Track %1 and more</source>
+        <translation>Piste %1 et suivantes</translation>
+    </message>
+    <message>
+        <source>Reset the colors</source>
+        <translation>Réinitialiser les couleurs</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Change this color</source>
+        <translation>Changer cette couleur</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
+        <translation>Aucun périphérique MIDI trouvé&#xa0;: vous pouvez regarder les morceaux, mais pas les entendre ni les jouer.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI output. Please choose another device.</source>
+        <translation>Impossible de se connecter à cette sortie MIDI. Veuillez choisir un autre périphérique.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI keyboard. Please choose another device.</source>
+        <translation>Impossible de se connecter à ce clavier MIDI. Veuillez choisir un autre périphérique.</translation>
+    </message>
+    <message>
+        <source>Unable to read this MIDI file.</source>
+        <translation>Impossible de lire ce fichier MIDI.</translation>
+    </message>
+</context>
+<context>
+    <name>SeekBar</name>
+    <message>
+        <source>%1, measure %2</source>
+        <translation>%1, mesure %2</translation>
+    </message>
+    <message>
+        <source>Loop from %1</source>
+        <translation>Boucle à partir de %1</translation>
+    </message>
+    <message>
+        <source>Loop to %1</source>
+        <translation>Boucle jusqu&apos;à %1</translation>
+    </message>
+</context>
+<context>
+    <name>Symphonium</name>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Aide</translation>
+    </message>
+    <message>
+        <source>Add files...</source>
+        <translation>Ajouter des fichiers...</translation>
+    </message>
+    <message>
+        <source>Add a folder...</source>
+        <translation>Ajouter un dossier...</translation>
+    </message>
+    <message>
+        <source>MIDI devices...</source>
+        <translation>Périphériques MIDI...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>Préférences...</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Reculer</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Avancer</translation>
+    </message>
+    <message>
+        <source>Show the library</source>
+        <translation>Afficher la bibliothèque</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Plein écran</translation>
+    </message>
+    <message>
+        <source>Show the measures</source>
+        <translation>Afficher les mesures</translation>
+    </message>
+    <message>
+        <source>Show the octaves</source>
+        <translation>Afficher les octaves</translation>
+    </message>
+    <message>
+        <source>Colors...</source>
+        <translation>Couleurs...</translation>
+    </message>
+    <message>
+        <source>Online FAQ</source>
+        <translation>FAQ en ligne</translation>
+    </message>
+    <message>
+        <source>About Symphonium</source>
+        <translation>À propos de Symphonium</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Écouter</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Apprendre</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <comment>mode: the user plays the piano</comment>
+        <translation>Jouer</translation>
+    </message>
+    <message>
+        <source>Listen to the song</source>
+        <translation>Écouter le morceau</translation>
+    </message>
+    <message>
+        <source>The song waits for you to play the right notes</source>
+        <translation>Le morceau attend que vous jouiez les bonnes notes</translation>
+    </message>
+    <message>
+        <source>Play along with the song</source>
+        <translation>Jouer en même temps que le morceau</translation>
+    </message>
+    <message>
+        <source>Tracks to play</source>
+        <translation>Pistes à jouer</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Réglages</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Boucle</translation>
+    </message>
+    <message>
+        <source>Repeat a part of the song</source>
+        <translation>Répéter une partie du morceau</translation>
+    </message>
+    <message>
+        <source>Beginning of the loop</source>
+        <translation>Début de la boucle</translation>
+    </message>
+    <message>
+        <source>End of the loop</source>
+        <translation>Fin de la boucle</translation>
+    </message>
+    <message>
+        <source>Speed %1%</source>
+        <extracomment>%1 is a number, like in &quot;Speed 100%&quot;</extracomment>
+        <translation>Vitesse %1&#xa0;%</translation>
+    </message>
+    <message>
+        <source>Click to type a value, double click for 100%</source>
+        <translation>Cliquez pour saisir une valeur, double-cliquez pour 100&#xa0;%</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Volume: click to type a value, double click for 100%</source>
+        <translation>Volume&#xa0;: cliquez pour saisir une valeur, double-cliquez pour 100&#xa0;%</translation>
+    </message>
+    <message>
+        <source>Choose the MIDI devices</source>
+        <translation>Choisir les périphériques MIDI</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Play my keyboard through the output</source>
+        <translation>Envoyer mon clavier vers la sortie</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Durée visible</translation>
+    </message>
+    <message>
+        <source>How far ahead the notes are shown</source>
+        <translation>Combien de temps à l&apos;avance les notes sont affichées</translation>
+    </message>
+    <message>
+        <source>Pause between repeats</source>
+        <translation>Pause entre les répétitions</translation>
+    </message>
+    <message>
+        <source>Half before the song, half after</source>
+        <translation>Moitié avant le morceau, moitié après</translation>
+    </message>
+    <message>
+        <source>Transpose</source>
+        <translation>Transposer</translation>
+    </message>
+    <message>
+        <source>In semitones</source>
+        <translation>En demi-tons</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound</source>
+        <translation>À laisser désactivé si votre piano produit son propre son</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Unable to save your settings in %1</source>
+        <translation>Impossible d&apos;enregistrer vos réglages dans %1</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to start</source>
+        <translation>Ajoutez des fichiers MIDI pour commencer</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library</source>
+        <translation>Choisissez un morceau dans la bibliothèque</translation>
+    </message>
+    <message>
+        <source>All tracks</source>
+        <translation>Toutes les pistes</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Piste %1</translation>
+    </message>
+    <message>
+        <source>You need a MIDI device to learn or play a song.</source>
+        <translation>Il faut un périphérique MIDI pour apprendre ou jouer un morceau.</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to the library first.</source>
+        <translation>Ajoutez d&apos;abord des fichiers MIDI à la bibliothèque.</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library first.</source>
+        <translation>Choisissez d&apos;abord un morceau dans la bibliothèque.</translation>
+    </message>
+    <message>
+        <source>Technical error</source>
+        <translation>Erreur technique</translation>
+    </message>
+    <message>
+        <source>Software error while accessing the MIDI devices. My apologies.</source>
+        <translation>Erreur logicielle lors de l&apos;accès aux périphériques MIDI. Toutes mes excuses.</translation>
+    </message>
+    <message>
+        <source>You can watch the songs, but not hear or play them.</source>
+        <translation>Vous pouvez regarder les morceaux, mais pas les entendre ni les jouer.</translation>
+    </message>
+    <message>
+        <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
+        <translation>N&apos;hésitez pas à me contacter en ouvrant un &lt;a href=&quot;%1&quot;&gt;ticket GitHub&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Your MIDI device was not found (%1). Using the default one.</source>
+        <translation>Votre périphérique MIDI est introuvable (%1). Celui par défaut est utilisé.</translation>
+    </message>
+    <message>
+        <source>MIDI: no device</source>
+        <translation>MIDI&#xa0;: aucun périphérique</translation>
+    </message>
+    <message>
+        <source>MIDI: %1</source>
+        <translation>MIDI&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>no keyboard</source>
+        <translation>pas de clavier</translation>
+    </message>
+    <message>
+        <source>no sound</source>
+        <translation>pas de son</translation>
+    </message>
+    <message>
+        <source>Symphonium is an open source and cross-platform project designed to help you learn to play the piano.</source>
+        <translation>Symphonium est un projet open source et multiplateforme conçu pour vous aider à apprendre le piano.</translation>
+    </message>
+    <message>
+        <source>More information can be found on its &lt;a href=&quot;%1&quot;&gt;website&lt;/a&gt;.</source>
+        <translation>Plus d&apos;informations sur son &lt;a href=&quot;%1&quot;&gt;site web&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Its source code is on &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Any help to improve it is welcome!</source>
+        <translation>Son code source est sur &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Toute aide pour l&apos;améliorer est la bienvenue&#xa0;!</translation>
+    </message>
+    <message>
+        <source>Initially developed by %1.</source>
+        <translation>Développé à l&apos;origine par %1.</translation>
+    </message>
+</context>
+</TS>

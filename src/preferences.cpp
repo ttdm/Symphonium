@@ -1,5 +1,6 @@
 #include "preferences.h"
 #include "gamemanager.h"
+#include "language.h"
 #include "widgets.h"
 
 #include <QAction>
@@ -13,6 +14,8 @@
 #include <QScrollBar>
 #include <QTimer>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 static QLabel *softLabel(const QString &text)
 {
@@ -74,9 +77,25 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
         display->layout()->addWidget(box);
     }
 
+    GameOptions &options = manager.options;
+    QComboBox *language = new ComboBox;
+    language->setObjectName("language");
+    language->setFixedWidth(270);
+    language->addItem(tr("Same as the system"), QString());
+    for (const Language::Info &info : Language::all()) language->addItem(info.name, info.code);
+    language->setCurrentIndex(std::max(0, language->findData(options.language)));
+    addRow(display, tr("Language"), language);
+    QLabel *restart = softLabel(tr("The language will change the next time you start Symphonium."));
+    restart->hide();
+    display->layout()->addWidget(restart);
+    connect(language, &QComboBox::activated, this, [&options, language, restart]() {
+        options.language = language->currentData().toString();
+        options.isConfigModified = true;
+        restart->show();
+    });
+
     // ---- Colors ----
     QWidget *colors = addSection(tr("Colors"));
-    GameOptions &options = manager.options;
     addColor(colors, tr("Background"), [&options]() -> QColor & { return options.backgroundColor; });
     addColor(colors, tr("Keys I press"), [&options]() -> QColor & { return options.keyboardNoteColor; });
     QCheckBox *useTrackColor = new QCheckBox(tr("Use the color of the track for the keys I press"));

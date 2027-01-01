@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="vi_VN">
+<context>
+    <name>LibraryPanel</name>
+    <message>
+        <source>Search</source>
+        <translation>Tìm kiếm</translation>
+    </message>
+    <message>
+        <source>+ Files</source>
+        <translation>+ Tệp</translation>
+    </message>
+    <message>
+        <source>+ Folder</source>
+        <translation>+ Thư mục</translation>
+    </message>
+    <message>
+        <source>No MIDI file in the folder &quot;%1&quot;.</source>
+        <translation>Không có tệp MIDI nào trong thư mục &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Folder not found: %1</source>
+        <translation>Không tìm thấy thư mục: %1</translation>
+    </message>
+    <message>
+        <source>Unable to read: %1</source>
+        <translation>Không thể đọc: %1</translation>
+    </message>
+    <message>
+        <source>My files</source>
+        <translation>Tệp của tôi</translation>
+    </message>
+    <message>
+        <source>Add MIDI files</source>
+        <translation>Thêm tệp MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
+        <translation>Tệp MIDI (*.mid *.midi *.MID *.MIDI);;Tất cả tệp (*)</translation>
+    </message>
+    <message>
+        <source>Add a folder of MIDI files</source>
+        <translation>Thêm thư mục chứa tệp MIDI</translation>
+    </message>
+    <message>
+        <source>Not a valid MIDI file: %1</source>
+        <translation>Tệp MIDI không hợp lệ: %1</translation>
+    </message>
+    <message>
+        <source>Remove all these files from the library</source>
+        <translation>Xóa tất cả các tệp này khỏi thư viện</translation>
+    </message>
+    <message>
+        <source>Remove from the library</source>
+        <translation>Xóa khỏi thư viện</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; was removed from the library. Nothing was deleted from your disk.</source>
+        <translation>Đã xóa &quot;%1&quot; khỏi thư viện. Không có gì bị xóa khỏi ổ đĩa của bạn.</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Hoàn tác</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBar</name>
+    <message>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+</context>
+<context>
+    <name>Preferences</name>
+    <message>
+        <source>Preferences</source>
+        <translation>Tùy chọn</translation>
+    </message>
+    <message>
+        <source>MIDI devices</source>
+        <translation>Thiết bị MIDI</translation>
+    </message>
+    <message>
+        <source>Keyboard (input)</source>
+        <translation>Bàn phím (đầu vào)</translation>
+    </message>
+    <message>
+        <source>Sound (output)</source>
+        <translation>Âm thanh (đầu ra)</translation>
+    </message>
+    <message>
+        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
+        <translation>Symphonium không tự phát ra âm thanh: đầu ra là đàn piano của bạn hoặc một bộ tổng hợp âm thanh.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Hiển thị</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>Giống hệ thống</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Ngôn ngữ</translation>
+    </message>
+    <message>
+        <source>The language will change the next time you start Symphonium.</source>
+        <translation>Ngôn ngữ sẽ thay đổi vào lần khởi động Symphonium tiếp theo.</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>Màu sắc</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Nền</translation>
+    </message>
+    <message>
+        <source>Keys I press</source>
+        <translation>Phím tôi nhấn</translation>
+    </message>
+    <message>
+        <source>Use the color of the track for the keys I press</source>
+        <translation>Dùng màu của track cho các phím tôi nhấn</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Track %1</translation>
+    </message>
+    <message>
+        <source>Track %1 and more</source>
+        <translation>Track %1 trở đi</translation>
+    </message>
+    <message>
+        <source>Reset the colors</source>
+        <translation>Đặt lại màu sắc</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Không có</translation>
+    </message>
+    <message>
+        <source>Change this color</source>
+        <translation>Đổi màu này</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
+        <translation>Không tìm thấy thiết bị MIDI: bạn có thể xem các bản nhạc, nhưng không thể nghe hoặc chơi.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI output. Please choose another device.</source>
+        <translation>Không thể kết nối với đầu ra MIDI này. Vui lòng chọn thiết bị khác.</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI keyboard. Please choose another device.</source>
+        <translation>Không thể kết nối với bàn phím MIDI này. Vui lòng chọn thiết bị khác.</translation>
+    </message>
+    <message>
+        <source>Unable to read this MIDI file.</source>
+        <translation>Không thể đọc tệp MIDI này.</translation>
+    </message>
+</context>
+<context>
+    <name>SeekBar</name>
+    <message>
+        <source>%1, measure %2</source>
+        <translation>%1, ô nhịp %2</translation>
+    </message>
+    <message>
+        <source>Loop from %1</source>
+        <translation>Lặp từ %1</translation>
+    </message>
+    <message>
+        <source>Loop to %1</source>
+        <translation>Lặp đến %1</translation>
+    </message>
+</context>
+<context>
+    <name>Symphonium</name>
+    <message>
+        <source>File</source>
+        <translation>Tệp</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Phát nhạc</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Xem</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Trợ giúp</translation>
+    </message>
+    <message>
+        <source>Add files...</source>
+        <translation>Thêm tệp...</translation>
+    </message>
+    <message>
+        <source>Add a folder...</source>
+        <translation>Thêm thư mục...</translation>
+    </message>
+    <message>
+        <source>MIDI devices...</source>
+        <translation>Thiết bị MIDI...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>Tùy chọn...</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Phát</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Dừng</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Lùi</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Tiến</translation>
+    </message>
+    <message>
+        <source>Show the library</source>
+        <translation>Hiện thư viện</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Toàn màn hình</translation>
+    </message>
+    <message>
+        <source>Show the measures</source>
+        <translation>Hiện các ô nhịp</translation>
+    </message>
+    <message>
+        <source>Show the octaves</source>
+        <translation>Hiện các quãng tám</translation>
+    </message>
+    <message>
+        <source>Colors...</source>
+        <translation>Màu sắc...</translation>
+    </message>
+    <message>
+        <source>Online FAQ</source>
+        <translation>Câu hỏi thường gặp trực tuyến</translation>
+    </message>
+    <message>
+        <source>About Symphonium</source>
+        <translation>Giới thiệu về Symphonium</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Nghe</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Học</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <comment>mode: the user plays the piano</comment>
+        <translation>Chơi</translation>
+    </message>
+    <message>
+        <source>Listen to the song</source>
+        <translation>Nghe bản nhạc</translation>
+    </message>
+    <message>
+        <source>The song waits for you to play the right notes</source>
+        <translation>Bản nhạc chờ bạn chơi đúng nốt</translation>
+    </message>
+    <message>
+        <source>Play along with the song</source>
+        <translation>Chơi cùng bản nhạc</translation>
+    </message>
+    <message>
+        <source>Tracks to play</source>
+        <translation>Các track cần chơi</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Cài đặt</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Lặp</translation>
+    </message>
+    <message>
+        <source>Repeat a part of the song</source>
+        <translation>Lặp lại một phần của bản nhạc</translation>
+    </message>
+    <message>
+        <source>Beginning of the loop</source>
+        <translation>Điểm đầu đoạn lặp</translation>
+    </message>
+    <message>
+        <source>End of the loop</source>
+        <translation>Điểm cuối đoạn lặp</translation>
+    </message>
+    <message>
+        <source>Speed %1%</source>
+        <extracomment>%1 is a number, like in &quot;Speed 100%&quot;</extracomment>
+        <translation>Tốc độ %1%</translation>
+    </message>
+    <message>
+        <source>Click to type a value, double click for 100%</source>
+        <translation>Nhấp để nhập giá trị, nhấp đúp để đặt 100%</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Âm lượng</translation>
+    </message>
+    <message>
+        <source>Volume: click to type a value, double click for 100%</source>
+        <translation>Âm lượng: nhấp để nhập giá trị, nhấp đúp để đặt 100%</translation>
+    </message>
+    <message>
+        <source>Choose the MIDI devices</source>
+        <translation>Chọn thiết bị MIDI</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> giây</translation>
+    </message>
+    <message>
+        <source>Play my keyboard through the output</source>
+        <translation>Phát bàn phím của tôi qua đầu ra</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Thời gian hiển thị</translation>
+    </message>
+    <message>
+        <source>How far ahead the notes are shown</source>
+        <translation>Các nốt được hiện trước bao lâu</translation>
+    </message>
+    <message>
+        <source>Pause between repeats</source>
+        <translation>Khoảng nghỉ giữa các lần lặp</translation>
+    </message>
+    <message>
+        <source>Half before the song, half after</source>
+        <translation>Một nửa trước bản nhạc, một nửa sau</translation>
+    </message>
+    <message>
+        <source>Transpose</source>
+        <translation>Dịch giọng</translation>
+    </message>
+    <message>
+        <source>In semitones</source>
+        <translation>Tính bằng nửa cung</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound</source>
+        <translation>Hãy để tắt nếu đàn piano của bạn tự phát ra âm thanh</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
+    </message>
+    <message>
+        <source>Unable to save your settings in %1</source>
+        <translation>Không thể lưu cài đặt của bạn vào %1</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to start</source>
+        <translation>Thêm tệp MIDI để bắt đầu</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library</source>
+        <translation>Chọn một bản nhạc trong thư viện</translation>
+    </message>
+    <message>
+        <source>All tracks</source>
+        <translation>Tất cả track</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>Track %1</translation>
+    </message>
+    <message>
+        <source>You need a MIDI device to learn or play a song.</source>
+        <translation>Bạn cần một thiết bị MIDI để học hoặc chơi một bản nhạc.</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to the library first.</source>
+        <translation>Trước tiên, hãy thêm tệp MIDI vào thư viện.</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library first.</source>
+        <translation>Trước tiên, hãy chọn một bản nhạc trong thư viện.</translation>
+    </message>
+    <message>
+        <source>Technical error</source>
+        <translation>Lỗi kỹ thuật</translation>
+    </message>
+    <message>
+        <source>Software error while accessing the MIDI devices. My apologies.</source>
+        <translation>Lỗi phần mềm khi truy cập các thiết bị MIDI. Thành thật xin lỗi.</translation>
+    </message>
+    <message>
+        <source>You can watch the songs, but not hear or play them.</source>
+        <translation>Bạn có thể xem các bản nhạc, nhưng không thể nghe hoặc chơi.</translation>
+    </message>
+    <message>
+        <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
+        <translation>Hãy liên hệ với tôi bằng cách mở một &lt;a href=&quot;%1&quot;&gt;issue trên GitHub&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Your MIDI device was not found (%1). Using the default one.</source>
+        <translation>Không tìm thấy thiết bị MIDI của bạn (%1). Đang dùng thiết bị mặc định.</translation>
+    </message>
+    <message>
+        <source>MIDI: no device</source>
+        <translation>MIDI: không có thiết bị</translation>
+    </message>
+    <message>
+        <source>MIDI: %1</source>
+        <translation>MIDI: %1</translation>
+    </message>
+    <message>
+        <source>no keyboard</source>
+        <translation>không có bàn phím</translation>
+    </message>
+    <message>
+        <source>no sound</source>
+        <translation>không có âm thanh</translation>
+    </message>
+    <message>
+        <source>Symphonium is an open source and cross-platform project designed to help you learn to play the piano.</source>
+        <translation>Symphonium là một dự án mã nguồn mở, đa nền tảng, được thiết kế để giúp bạn học chơi piano.</translation>
+    </message>
+    <message>
+        <source>More information can be found on its &lt;a href=&quot;%1&quot;&gt;website&lt;/a&gt;.</source>
+        <translation>Xem thêm thông tin trên &lt;a href=&quot;%1&quot;&gt;trang web&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Its source code is on &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Any help to improve it is welcome!</source>
+        <translation>Mã nguồn có trên &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Mọi đóng góp để cải thiện đều được hoan nghênh!</translation>
+    </message>
+    <message>
+        <source>Initially developed by %1.</source>
+        <translation>Được phát triển ban đầu bởi %1.</translation>
+    </message>
+</context>
+</TS>

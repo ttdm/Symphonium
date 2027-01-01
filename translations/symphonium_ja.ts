@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ja_JP">
+<context>
+    <name>LibraryPanel</name>
+    <message>
+        <source>Search</source>
+        <translation>検索</translation>
+    </message>
+    <message>
+        <source>+ Files</source>
+        <translation>+ ファイル</translation>
+    </message>
+    <message>
+        <source>+ Folder</source>
+        <translation>+ フォルダー</translation>
+    </message>
+    <message>
+        <source>No MIDI file in the folder &quot;%1&quot;.</source>
+        <translation>フォルダー「%1」に MIDI ファイルがありません。</translation>
+    </message>
+    <message>
+        <source>Folder not found: %1</source>
+        <translation>フォルダーが見つかりません: %1</translation>
+    </message>
+    <message>
+        <source>Unable to read: %1</source>
+        <translation>読み込めません: %1</translation>
+    </message>
+    <message>
+        <source>My files</source>
+        <translation>マイファイル</translation>
+    </message>
+    <message>
+        <source>Add MIDI files</source>
+        <translation>MIDI ファイルを追加</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
+        <translation>MIDI ファイル (*.mid *.midi *.MID *.MIDI);;すべてのファイル (*)</translation>
+    </message>
+    <message>
+        <source>Add a folder of MIDI files</source>
+        <translation>MIDI ファイルのフォルダーを追加</translation>
+    </message>
+    <message>
+        <source>Not a valid MIDI file: %1</source>
+        <translation>有効な MIDI ファイルではありません: %1</translation>
+    </message>
+    <message>
+        <source>Remove all these files from the library</source>
+        <translation>これらのファイルをすべてライブラリから削除</translation>
+    </message>
+    <message>
+        <source>Remove from the library</source>
+        <translation>ライブラリから削除</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; was removed from the library. Nothing was deleted from your disk.</source>
+        <translation>「%1」をライブラリから削除しました。ディスク上のファイルは削除されていません。</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>元に戻す</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBar</name>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+</context>
+<context>
+    <name>Preferences</name>
+    <message>
+        <source>Preferences</source>
+        <translation>環境設定</translation>
+    </message>
+    <message>
+        <source>MIDI devices</source>
+        <translation>MIDI デバイス</translation>
+    </message>
+    <message>
+        <source>Keyboard (input)</source>
+        <translation>キーボード (入力)</translation>
+    </message>
+    <message>
+        <source>Sound (output)</source>
+        <translation>サウンド (出力)</translation>
+    </message>
+    <message>
+        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
+        <translation>Symphonium 自体は音を出しません。出力先はお使いのピアノまたはシンセサイザーです。</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>システムと同じ</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>言語</translation>
+    </message>
+    <message>
+        <source>The language will change the next time you start Symphonium.</source>
+        <translation>言語は次回 Symphonium を起動したときに変わります。</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>色</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>背景</translation>
+    </message>
+    <message>
+        <source>Keys I press</source>
+        <translation>自分が押した鍵盤</translation>
+    </message>
+    <message>
+        <source>Use the color of the track for the keys I press</source>
+        <translation>自分が押した鍵盤にトラックの色を使う</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>トラック %1</translation>
+    </message>
+    <message>
+        <source>Track %1 and more</source>
+        <translation>トラック %1 以降</translation>
+    </message>
+    <message>
+        <source>Reset the colors</source>
+        <translation>色をリセット</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>Change this color</source>
+        <translation>この色を変更</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
+        <translation>MIDI デバイスが見つかりません。曲を見ることはできますが、聴いたり演奏したりすることはできません。</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI output. Please choose another device.</source>
+        <translation>この MIDI 出力に接続できません。別のデバイスを選んでください。</translation>
+    </message>
+    <message>
+        <source>Unable to connect to this MIDI keyboard. Please choose another device.</source>
+        <translation>この MIDI キーボードに接続できません。別のデバイスを選んでください。</translation>
+    </message>
+    <message>
+        <source>Unable to read this MIDI file.</source>
+        <translation>この MIDI ファイルを読み込めません。</translation>
+    </message>
+</context>
+<context>
+    <name>SeekBar</name>
+    <message>
+        <source>%1, measure %2</source>
+        <translation>%1、%2 小節目</translation>
+    </message>
+    <message>
+        <source>Loop from %1</source>
+        <translation>ループ開始: %1</translation>
+    </message>
+    <message>
+        <source>Loop to %1</source>
+        <translation>ループ終了: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Symphonium</name>
+    <message>
+        <source>File</source>
+        <translation>ファイル</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>再生</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>ヘルプ</translation>
+    </message>
+    <message>
+        <source>Add files...</source>
+        <translation>ファイルを追加...</translation>
+    </message>
+    <message>
+        <source>Add a folder...</source>
+        <translation>フォルダーを追加...</translation>
+    </message>
+    <message>
+        <source>MIDI devices...</source>
+        <translation>MIDI デバイス...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>環境設定...</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>再生</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>進む</translation>
+    </message>
+    <message>
+        <source>Show the library</source>
+        <translation>ライブラリを表示</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>全画面表示</translation>
+    </message>
+    <message>
+        <source>Show the measures</source>
+        <translation>小節を表示</translation>
+    </message>
+    <message>
+        <source>Show the octaves</source>
+        <translation>オクターブを表示</translation>
+    </message>
+    <message>
+        <source>Colors...</source>
+        <translation>色...</translation>
+    </message>
+    <message>
+        <source>Online FAQ</source>
+        <translation>オンライン FAQ</translation>
+    </message>
+    <message>
+        <source>About Symphonium</source>
+        <translation>Symphonium について</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>聴く</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>練習</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <comment>mode: the user plays the piano</comment>
+        <translation>演奏</translation>
+    </message>
+    <message>
+        <source>Listen to the song</source>
+        <translation>曲を聴く</translation>
+    </message>
+    <message>
+        <source>The song waits for you to play the right notes</source>
+        <translation>正しい音を弾くまで曲が待ちます</translation>
+    </message>
+    <message>
+        <source>Play along with the song</source>
+        <translation>曲に合わせて演奏する</translation>
+    </message>
+    <message>
+        <source>Tracks to play</source>
+        <translation>演奏するトラック</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>ループ</translation>
+    </message>
+    <message>
+        <source>Repeat a part of the song</source>
+        <translation>曲の一部を繰り返す</translation>
+    </message>
+    <message>
+        <source>Beginning of the loop</source>
+        <translation>ループの開始位置</translation>
+    </message>
+    <message>
+        <source>End of the loop</source>
+        <translation>ループの終了位置</translation>
+    </message>
+    <message>
+        <source>Speed %1%</source>
+        <extracomment>%1 is a number, like in &quot;Speed 100%&quot;</extracomment>
+        <translation>速度 %1%</translation>
+    </message>
+    <message>
+        <source>Click to type a value, double click for 100%</source>
+        <translation>クリックで値を入力、ダブルクリックで 100%</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>Volume: click to type a value, double click for 100%</source>
+        <translation>音量: クリックで値を入力、ダブルクリックで 100%</translation>
+    </message>
+    <message>
+        <source>Choose the MIDI devices</source>
+        <translation>MIDI デバイスを選ぶ</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>Play my keyboard through the output</source>
+        <translation>キーボードの演奏を出力に送る</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>表示時間</translation>
+    </message>
+    <message>
+        <source>How far ahead the notes are shown</source>
+        <translation>音符を何秒前から表示するか</translation>
+    </message>
+    <message>
+        <source>Pause between repeats</source>
+        <translation>繰り返しの間隔</translation>
+    </message>
+    <message>
+        <source>Half before the song, half after</source>
+        <translation>半分は曲の前、半分は曲の後</translation>
+    </message>
+    <message>
+        <source>Transpose</source>
+        <translation>移調</translation>
+    </message>
+    <message>
+        <source>In semitones</source>
+        <translation>半音単位</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound</source>
+        <translation>ピアノ自体から音が出る場合はオフのままにしてください</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>一時停止</translation>
+    </message>
+    <message>
+        <source>Unable to save your settings in %1</source>
+        <translation>設定を %1 に保存できません</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to start</source>
+        <translation>MIDI ファイルを追加して始めましょう</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library</source>
+        <translation>ライブラリから曲を選んでください</translation>
+    </message>
+    <message>
+        <source>All tracks</source>
+        <translation>すべてのトラック</translation>
+    </message>
+    <message>
+        <source>Track %1</source>
+        <translation>トラック %1</translation>
+    </message>
+    <message>
+        <source>You need a MIDI device to learn or play a song.</source>
+        <translation>曲を練習または演奏するには MIDI デバイスが必要です。</translation>
+    </message>
+    <message>
+        <source>Add MIDI files to the library first.</source>
+        <translation>まずライブラリに MIDI ファイルを追加してください。</translation>
+    </message>
+    <message>
+        <source>Choose a song in the library first.</source>
+        <translation>まずライブラリから曲を選んでください。</translation>
+    </message>
+    <message>
+        <source>Technical error</source>
+        <translation>技術的なエラー</translation>
+    </message>
+    <message>
+        <source>Software error while accessing the MIDI devices. My apologies.</source>
+        <translation>MIDI デバイスへのアクセス中にソフトウェアエラーが発生しました。申し訳ありません。</translation>
+    </message>
+    <message>
+        <source>You can watch the songs, but not hear or play them.</source>
+        <translation>曲を見ることはできますが、聴いたり演奏したりすることはできません。</translation>
+    </message>
+    <message>
+        <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
+        <translation>お気軽に &lt;a href=&quot;%1&quot;&gt;GitHub の Issue&lt;/a&gt; でご連絡ください。</translation>
+    </message>
+    <message>
+        <source>Your MIDI device was not found (%1). Using the default one.</source>
+        <translation>お使いの MIDI デバイスが見つかりません (%1)。既定のデバイスを使用します。</translation>
+    </message>
+    <message>
+        <source>MIDI: no device</source>
+        <translation>MIDI: デバイスなし</translation>
+    </message>
+    <message>
+        <source>MIDI: %1</source>
+        <translation>MIDI: %1</translation>
+    </message>
+    <message>
+        <source>no keyboard</source>
+        <translation>キーボードなし</translation>
+    </message>
+    <message>
+        <source>no sound</source>
+        <translation>音声出力なし</translation>
+    </message>
+    <message>
+        <source>Symphonium is an open source and cross-platform project designed to help you learn to play the piano.</source>
+        <translation>Symphonium は、ピアノの練習を支援するオープンソースのクロスプラットフォームプロジェクトです。</translation>
+    </message>
+    <message>
+        <source>More information can be found on its &lt;a href=&quot;%1&quot;&gt;website&lt;/a&gt;.</source>
+        <translation>詳しくは&lt;a href=&quot;%1&quot;&gt;ウェブサイト&lt;/a&gt;をご覧ください。</translation>
+    </message>
+    <message>
+        <source>Its source code is on &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Any help to improve it is welcome!</source>
+        <translation>ソースコードは &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt; にあります。改善へのご協力を歓迎します!</translation>
+    </message>
+    <message>
+        <source>Initially developed by %1.</source>
+        <translation>最初の開発者: %1</translation>
+    </message>
+</context>
+</TS>
