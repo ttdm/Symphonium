@@ -35,6 +35,7 @@ public:
     std::function<void(const QString &)> notify = [](const QString &) {}; //how to tell something to the user
     void applyOptions(); //volume, transposition... of the last session
     static double durationInSeconds(smf::MidiFile &midifile); //until the last note
+    static int transposed(const smf::MidiEvent &event, int transpose); //pitch of a note
     static QString portNameWithoutNumber(QString name);
     void setVolume();
     void readMIDIin();
@@ -85,7 +86,8 @@ public:
     std::set<int> currPressedNotes, midifileCurrNotes;
 
     //what the song is playing on the MIDI output
-    std::set<int> soundingNotes, pedalChannels;
+    std::set<std::pair<int,int>> soundingNotes; //channel, note
+    std::set<int> pedalChannels;
 
     std::set<int> wrongNotes; //Learn mode : keys held that were not expected
 

@@ -12,6 +12,25 @@ class TestPlayback : public QObject
         return writeMidi(sandbox->path("song.mid"), notes, tracks, extra);
     }
 
+    // A melody on channels 1 and 4, percussion on channel 10
+    QString band()
+    {
+        return song({}, 3, [](smf::MidiFile &f) {
+            f.addNoteOn(0, 1000, 0, 60, 80);
+            f.addNoteOff(0, 3000, 0, 60);
+            f.addNoteOn(1, 1000, 3, 64, 80);
+            f.addNoteOff(1, 3000, 3, 64);
+            f.addNoteOn(2, 1000, 9, 60, 80); // same number as the first note
+            f.addNoteOff(2, 1500, 9, 60);
+        });
+    }
+    static std::set<int> channelsOfNotes(const std::vector<MidiMsg> &sent)
+    {
+        std::set<int> channels;
+        for (const MidiMsg &msg : sent) if (isNoteOn(msg)) channels.insert(msg[0] & 0x0f);
+        return channels;
+    }
+
 private slots:
     void init() { sandbox.reset(new Sandbox); }
     void cleanup() { sandbox.reset(); }
@@ -150,6 +169,40 @@ private slots:
         const auto count = notesOn(m.midiout->sent);
         QVERIFY(count.count(110) && count.count(10) && count.count(70) && count.count(55));
         QCOMPARE(count.size(), size_t(4));
+    }
+
+    void percussionStaysOnItsChannel()
+    {
+        GameManager m;
+        load(m, band());
+        m.songTime = 0;
+        play(m, 1.2);
+        QCOMPARE(channelsOfNotes(m.midiout->sent), std::set<int>({0, 9}));
+        play(m, 1); // the end of the percussion does not stop the note of the melody
+        QCOMPARE(sounding(m.midiout->sent), std::set<int>({60, 64}));
+        play(m, 1);
+        QVERIFY(sounding(m.midiout->sent).empty());
+    }
+
+    void percussionIsSilencedOnItsChannel()
+    {
+        GameManager m;
+        load(m, band());
+        m.songTime = 0;
+        play(m, 1.2);
+        QCOMPARE(sounding(m.midiout->sent).size(), size_t(3));
+        m.silence();
+        QVERIFY(sounding(m.midiout->sent).empty());
+    }
+
+    void percussionIsNotTransposed()
+    {
+        GameManager m;
+        load(m, band());
+        m.transpose = 5;
+        m.songTime = 0;
+        play(m, 1.2);
+        QCOMPARE(sounding(m.midiout->sent), std::set<int>({65, 69, 9 * 128 + 60}));
     }
 
     void sysexIsSentEntirely()

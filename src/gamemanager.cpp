@@ -371,12 +371,13 @@ void GameManager::send(const std::vector<unsigned char> &message)
     //remember what silence() will have to stop
     if (message.size() == 3)
     {
-        if (message[0] == 144) soundingNotes.insert(message[1]);
-        if (message[0] == 128) soundingNotes.erase(message[1]);
-        if ((message[0] & 0xf0) == 176 && message[1] == 64)
+        const int status = message[0] & 0xf0, channel = message[0] & 0x0f;
+        if (status == 0x90) soundingNotes.insert({channel, message[1]});
+        if (status == 0x80) soundingNotes.erase({channel, message[1]});
+        if (status == 0xb0 && message[1] == 64)
         {
-            if (message[2] > 0) pedalChannels.insert(message[0] & 0x0f);
-            else pedalChannels.erase(message[0] & 0x0f);
+            if (message[2] > 0) pedalChannels.insert(channel);
+            else pedalChannels.erase(channel);
         }
     }
     sendRaw(message);
@@ -399,6 +400,12 @@ bool GameManager::isInInterval(double time) const
     return !isIntervalOn || (time >= intInitTime && time <= intFinalTime);
 }
 
+//pitch of a note of the song once transposed, possibly out of 0..127. Transposing percussion would change the instruments.
+int GameManager::transposed(const smf::MidiEvent &event, int transpose)
+{
+    return event.getP1() + (event.getChannel() == PERCUSSION ? 0 : transpose);
+}
+
 //send an event of the MIDI file, after applying the transposition and the volume chosen by the user
 void GameManager::sendEvent(const smf::MidiEvent &event)
 {
@@ -408,10 +415,12 @@ void GameManager::sendEvent(const smf::MidiEvent &event)
     std::vector<unsigned char> message(event.begin(), event.end());
     if (event.isNoteOn() || event.isNoteOff())
     {
-        const int note = event.getP1() + transpose;
+        const int note = transposed(event, transpose);
         if (event.isNoteOn() && !isInInterval(event.seconds)) return; //note offs are always sent
         if (note < 0 || note > 127) return; //does not exist once transposed
-        message = {(unsigned char)(event.isNoteOn() ? 144 : 128), (unsigned char)note, (unsigned char)event.getP2()};
+        //everything on the first channel, the only one that some digital pianos play, but the percussion would be wrong notes
+        const int channel = event.getChannel() == PERCUSSION ? PERCUSSION : 0;
+        message = {(unsigned char)((event.isNoteOn() ? 0x90 : 0x80) + channel), (unsigned char)note, (unsigned char)event.getP2()};
     }
     else if (event[0] == 0xF7) //raw bytes : 0xF7 is only a marker of the MIDI file
     {
@@ -550,7 +559,7 @@ void GameManager::setVolume()
 void GameManager::updateVolume()
 {
     if (!isMIDIDeviceReady) return;
-    for (int i = 0; i < 16; i++) //the notes are on the first channel
+    for (int i = 0; i < 16; i++)
     {
         const int volume = channelVolume(i);
         if (sentVolume[i] == volume) continue;
@@ -580,7 +589,7 @@ std::set<std::pair<double,int>> GameManager::notesToLearn(double begin, double e
             const smf::MidiEvent &event = midifile[i][j];
             if (event.seconds < begin || event.seconds >= end) continue;
             if (!event.isNoteOn() || !isInInterval(event.seconds)) continue;
-            const int note = event.getP1() + transpose;
+            const int note = transposed(event, transpose);
             if (note < 0 || note > 127) continue; //does not exist once transposed
             const auto last = lastLearned.find(note);
             if (last != lastLearned.end() && event.seconds - last->second < SAME_NOTE) continue; //already played
@@ -685,8 +694,9 @@ void GameManager::readMIDIin(){
 //stop the notes started by the song, to call before any jump : their "note off" will not be read
 void GameManager::silence()
 {
-    const std::set<int> notes = soundingNotes, channels = pedalChannels;
-    for (int note : notes) send({128, (unsigned char)note, 0});
+    const std::set<std::pair<int,int>> notes = soundingNotes;
+    const std::set<int> channels = pedalChannels;
+    for (const auto &note : notes) send({(unsigned char)(0x80 + note.first), (unsigned char)note.second, 0});
     for (int channel : channels) send({(unsigned char)(176 + channel), 64, 0}); //release the sustain pedal
 
     //Learn mode : what was pressed before the jump does not count after it

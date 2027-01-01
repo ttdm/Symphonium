@@ -56,7 +56,7 @@ bool DisplayArea::createInitialDisplay(smf::MidiFile *midiFile)
         {
             if ((*midifile)[i][j].isNoteOn())
             {
-                int currNote = (*midifile)[i][j].getP1() + transpose;
+                int currNote = GameManager::transposed((*midifile)[i][j], transpose);
                 if (currNote > highestNote) highestNote = currNote;
                 if (currNote < lowestNote ) lowestNote = currNote;
             }
@@ -223,7 +223,7 @@ void DisplayArea::paintNotes(QPainter *painter)
         {
             if ((*midifile)[i][j].isNoteOn())
             {
-                int currNote = (*midifile)[i][j].getP1() + transpose;
+                int currNote = GameManager::transposed((*midifile)[i][j], transpose);
                 float startNoteTime = (*midifile)[i][j].seconds;
                 float endNoteTime = (*midifile)[i][j].seconds + (*midifile)[i][j].getDurationInSeconds();
 
@@ -273,7 +273,7 @@ QColor DisplayArea::getPressedKeyColor(int note)
         for (int j = 0; j < (*midifile)[i].getEventCount(); j++)
         {
             const smf::MidiEvent &event = (*midifile)[i][j];
-            if (!event.isNoteOn() || event.getP1() + transpose != note) continue;
+            if (!event.isNoteOn() || GameManager::transposed(event, transpose) != note) continue;
             const double distance = std::abs(event.seconds - songTime);
             if (track == -1 || distance < closest) { track = i; closest = distance; }
         }
