@@ -271,6 +271,43 @@ void GameManager::update()
     advance(elapsed);
 }
 
+//send a message to the MIDI output
+void GameManager::send(const std::vector<unsigned char> &message)
+{
+    try {
+        midiout->sendMessage( &message );
+    } catch (...) {
+        qDebug() << "error while sending 1 MIDI msg";
+    }
+}
+
+//send an event of the MIDI file, after applying the transposition and the volume chosen by the user
+void GameManager::sendEvent(const smf::MidiEvent &event)
+{
+    if (event.empty()) return;
+    if (event[0] == 255) return; //meta events are not for the synthesizer (255 would even reset it)
+
+    std::vector<unsigned char> message(event.begin(), event.end());
+    if (event.isNoteOn() || event.isNoteOff())
+    {
+        const int note = event.getP1() + transpose;
+        if (note < 0 || note > 127) return; //does not exist once transposed
+        message = {(unsigned char)(event.isNoteOn() ? 144 : 128), (unsigned char)note, (unsigned char)event.getP2()};
+    }
+    else if (event[0] == 0xF7) //raw bytes : 0xF7 is only a marker of the MIDI file
+    {
+        message.erase(message.begin());
+        if (message.empty()) return;
+    }
+    else if ((event[0] & 0xf0) == 0xb0 && event.getP1() == 7) //volume
+    {
+        const int channel = event[0] & 0x0f;
+        lastMIDIVolume[channel] = event.getP2();
+        message[2] = std::min(int(lastMIDIVolume[channel]*userVolumeMultiplier),127); //127 is max acc to doc.
+    }
+    send(message);
+}
+
 //play the next "elapsed" seconds (real time, before applying the speed factor)
 void GameManager::advance(double elapsed)
 {
@@ -286,92 +323,7 @@ void GameManager::advance(double elapsed)
             {
                 if (midifile[i][j].seconds > prevsongTime && midifile[i][j].seconds <= songTime )
                 {
-                    if(midifile[i][j].getP0()==255) continue; // reset MIDI controllers messages should be ignored!
-                                                             // we already reset the controllers once at each MIDI file selection
-                    if(midifile[i][j].getP0()==-1) continue; //empty msg
-                    if(midifile[i][j].getP1()==-1)// no arguement midi message
-                    {
-                        std::vector<unsigned char> message(1);
-                        message[0] = midifile[i][j].getP0();
-                        try {
-                            midiout->sendMessage( &message );
-                        } catch (...) {
-                            qDebug() << "error while sending 1 MIDI msg";
-                        }
-                    }
-                    else if (midifile[i][j].getP2()==-1)// 1 arguement midi message
-                    {
-                        std::vector<unsigned char> message(2);
-                        message[0] = midifile[i][j].getP0();
-                        message[1] = midifile[i][j].getP1();
-                        try {
-                            midiout->sendMessage( &message );
-                        } catch (...) {
-                            qDebug() << "error while sending 1 MIDI msg";
-                        }
-                    }
-                    else if (midifile[i][j].isNoteOn())
-                    {
-                        unsigned char currNote = midifile[i][j].getP1();
-                        unsigned char velNote = midifile[i][j].getP2();
-                        std::vector<unsigned char> message(3);
-                        // Note On: 144, note, vel
-                        message[0] = 144;
-                        message[1] = currNote + transpose;
-                        message[2] = velNote;
-                        try {
-                            midiout->sendMessage( &message );
-                        } catch (...) {
-                            qDebug() << "error while sending 1 MIDI msg";
-                        }
-                    }
-                    else if (midifile[i][j].isNoteOff())
-                    {
-                        unsigned char currNote = midifile[i][j].getP1();
-                        unsigned char smthNote = midifile[i][j].getP2();
-                        std::vector<unsigned char> message(3);
-                        // Note Off: 128, note, ??vel??
-                        message[0] = 128;
-                        message[1] = currNote + transpose;
-                        message[2] = smthNote;
-                        try {
-                            midiout->sendMessage( &message );
-                        } catch (...) {
-                            qDebug() << "error while sending 1 MIDI msg";
-                        }
-                    }
-                    else if (midifile[i][j].getP3()==-1)// other types of 2 arguement midi message
-                    {
-                        std::vector<unsigned char> message(3);
-                        message[0] = midifile[i][j].getP0();
-                        message[1] = midifile[i][j].getP1();
-                        message[2] = midifile[i][j].getP2();
-                        //if the message is about the volume; modify it using the user specified parameter
-                        if (midifile[i][j].getP0() >= 176 && midifile[i][j].getP0() <= 191 && midifile[i][j].getP1() == 7 )
-                        {
-                            const int channel = midifile[i][j].getP0() & 0x0f;
-                            lastMIDIVolume[channel] = midifile[i][j].getP2();
-                            message[2] = std::min(int(lastMIDIVolume[channel]*userVolumeMultiplier),127); //127 is max acc to doc.
-                        }
-                        try {
-                            midiout->sendMessage( &message );
-                        } catch (...) {
-                            qDebug() << "error while sending 1 MIDI msg";
-                        }
-                    }
-                    else
-                    {
-                        std::vector<unsigned char> message(4);
-                        message[0] = midifile[i][j].getP0();
-                        message[1] = midifile[i][j].getP1();
-                        message[2] = midifile[i][j].getP2();
-                        message[3] = midifile[i][j].getP3();
-                        try {
-                            midiout->sendMessage( &message );
-                        } catch (...) {
-                            qDebug() << "error while sending 1 MIDI msg";
-                        }
-                    }
+                    sendEvent(midifile[i][j]);
                 }
             }
        }
@@ -395,7 +347,8 @@ void GameManager::advance(double elapsed)
                      {
                          if (midifile[i][j].isNoteOn())
                          {
-                             unsigned char currNote = midifile[i][j].getP1() + transpose;
+                             const int currNote = midifile[i][j].getP1() + transpose;
+                             if (currNote < 0 || currNote > 127) continue; //does not exist once transposed
                              if (currPressedNotes.find(currNote) == currPressedNotes.end()) increaseTime = false;
                          }
                      }
@@ -443,36 +396,7 @@ void GameManager::advance(double elapsed)
                 {
                     if (midifile[i][j].seconds > prevsongTime && midifile[i][j].seconds <= songTime )
                     {
-                        if (midifile[i][j].isNoteOn())
-                        {
-                            unsigned char currNote = midifile[i][j].getP1();
-                            unsigned char velNote = midifile[i][j].getP2();
-                            std::vector<unsigned char> message(3);
-                            // Note On: 144, note, vel
-                            message[0] = 144;
-                            message[1] = currNote + transpose;
-                            message[2] = velNote;
-                            try {
-                                midiout->sendMessage( &message );
-                            } catch (...) {
-                                qDebug() << "error while sending 1 MIDI msg";
-                            }
-                        }
-                        if (midifile[i][j].isNoteOff())
-                        {
-                            unsigned char currNote = midifile[i][j].getP1();
-                            unsigned char smthNote = midifile[i][j].getP2();
-                            std::vector<unsigned char> message(3);
-                            // Note Off: 128, note, ??vel??
-                            message[0] = 128;
-                            message[1] = currNote + transpose;
-                            message[2] = smthNote;
-                            try {
-                                midiout->sendMessage( &message );
-                            } catch (...) {
-                                qDebug() << "error while sending 1 MIDI msg";
-                            }
-                        }
+                        if (midifile[i][j].isNoteOn() || midifile[i][j].isNoteOff()) sendEvent(midifile[i][j]);
                     }
                 }
             }

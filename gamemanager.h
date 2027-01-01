@@ -29,6 +29,8 @@ public:
     void setVolume();
     void readMIDIin();
     void sendStopMessage();
+    void send(const std::vector<unsigned char> &message);
+    void sendEvent(const smf::MidiEvent &event);
 
     smf::MidiFile midifile;// the midifile that's currently being displayed (and proably played!)
     //RT MIDI
