@@ -25,10 +25,23 @@ QColor Scene::lineColor(int alpha) const
 
 void InstrumentView::readReview(const Scene &scene)
 {
+    spots.clear();
     isLevelReview = scene.isLevelReview;
     if (review != scene.review || reviewedNotes != scene.notes) sortResults(scene);
     shownExtras.clear();
     for (const auto &[result, track] : extras) if (scene.selectedTrack == 0 || track == scene.selectedTrack - 1) shownExtras.push_back(result);
+}
+
+const NoteResult *InstrumentView::resultAt(const QPointF &position) const
+{
+    for (auto spot = spots.rbegin(); spot != spots.rend(); ++spot) if (spot->second.adjusted(-3, -3, 3, 3).contains(position)) return spot->first; // the last one is above
+    return nullptr;
+}
+
+QRectF InstrumentView::spotOf(const NoteResult *result) const
+{
+    for (const auto &[each, rect] : spots) if (each == result) return rect;
+    return QRectF();
 }
 
 void InstrumentView::sortResults(const Scene &scene)

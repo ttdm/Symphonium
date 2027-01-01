@@ -92,10 +92,10 @@ void Theme::apply(QApplication &app)
         #playButton { background: #F4F0E6; border-radius: 22px; min-width: 44px; min-height: 44px; }
         #playButton:hover { background: #FFFFFF; }
 
-        #modes { background: #111113; border-radius: 9px; }
-        #modes QPushButton { background: transparent; color: #B9B6AE; font-weight: 600; border-radius: 7px; min-height: 30px; }
-        #modes QPushButton:hover { color: #EFECE4; }
-        #modes QPushButton:checked { background: #F4F0E6; color: #1B1B1E; }
+        #modes, QFrame[segments="true"] { background: #111113; border-radius: 9px; }
+        #modes QPushButton, QFrame[segments="true"] QPushButton { background: transparent; color: #B9B6AE; font-weight: 600; border-radius: 7px; min-height: 30px; }
+        #modes QPushButton:hover, QFrame[segments="true"] QPushButton:hover { color: #EFECE4; }
+        #modes QPushButton:checked, QFrame[segments="true"] QPushButton:checked { background: #F4F0E6; color: #1B1B1E; }
 
         .Stepper { background: #2A2A2F; border-radius: 8px; }
         .Stepper QToolButton { background: transparent; min-width: 32px; }
@@ -125,6 +125,21 @@ void Theme::apply(QApplication &app)
         #message QLabel { color: #1B1B1E; }
         #message QPushButton { background: transparent; color: #1B1B1E; font-weight: 600; text-decoration: underline; min-height: 28px; }
         #message QToolButton { background: transparent; min-height: 28px; }
+        #reviewSummary, #reviewSummary > QWidget > QWidget { background: #202024; }
+        #reviewSummary { border-right: 1px solid #2D2D32; }
+        #reviewSummary QLabel { background: transparent; }
+        QLabel[small="true"] { color: #A5A29B; font-size: 12px; }
+        #passage { background: #2A2A2F; border-radius: 8px; }
+        #passage QPushButton { background: transparent; border: 1px solid #47474E; min-height: 30px; padding: 0 10px; }
+        #passage QPushButton:hover { background: #37373D; }
+        #passage QPushButton[main="true"] { background: #F4F0E6; color: #1B1B1E; border-color: #F4F0E6; font-weight: 600; }
+        #passage QPushButton[main="true"]:hover { background: #FFFFFF; }
+        #removeOffset { color: #A5A29B; }
+        #reviewMistakes { background: #1B1B1E; border: 0; outline: 0; margin: 0 14px; }
+        #reviewMistakes::item { border-bottom: 1px solid #2D2D32; padding: 0 8px; }
+        #reviewMistakes::item:hover { background: #2A2A2F; }
+        #reviewMistakes::item:selected { background: #37373D; color: #EFECE4; }
+        #reviewMistakes QHeaderView::section { background: #1B1B1E; color: #A5A29B; border: 0; border-bottom: 1px solid #2D2D32; padding: 6px 8px; }
         #settingsPanel { background: #242428; border: 1px solid #3A3A40; }
         QSplitter::handle { background: #2D2D32; }
         QScrollArea { border: 0; }

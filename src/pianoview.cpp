@@ -195,6 +195,8 @@ void PianoView::paintNotes()
         {
             painter->setOpacity(scene->isSelected(note) ? 1 : 0.18);
             paintReviewedNote(*result, rect, radius);
+            const QRectF visible = rect & QRectF(0, 0, width, timeToY(scene->time)); //the keys are above the notes
+            if (scene->isSelected(note) && !visible.isEmpty()) addSpot(result, visible);
             painter->setOpacity(1);
             if (start < scene->time && end > scene->time && scene->isSelected(note)) playedNotes[key] = colorOf(*result);
             continue;
@@ -270,7 +272,10 @@ void PianoView::paintReviewMarks()
     for (const NoteResult *extra : extraNotes())
     {
         const PlayedNote *played = playedNote(*extra);
-        if (isVisible(played->time)) paintCross(painter, {playedX(played->pitch), qreal(timeToY(played->time) + visualOffset - 1)}, 5);
+        if (!isVisible(played->time)) continue;
+        const QPointF center(playedX(played->pitch), timeToY(played->time) + visualOffset - 1);
+        paintCross(painter, center, 5);
+        addSpot(extra, center, 7);
     }
 }
 

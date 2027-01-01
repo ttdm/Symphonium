@@ -3,6 +3,7 @@
 #include "instrument.h"
 #include "librarypanel.h"
 #include "preferences.h"
+#include "reviewpanel.h"
 #include "theme.h"
 #include "widgets.h"
 
@@ -13,6 +14,7 @@
 #include <QDesktopServices>
 #include <QDoubleSpinBox>
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -37,6 +39,7 @@ Symphonium::Symphonium(QWidget *parent)
     //before the widgets, that show the options
     manager.options.loadConfig();
     manager.applyOptions();
+    manager.notifyAboutSessions = [this](const QString &text) { showMessage(text); };
     manager.notify = [this](const QString &text) {
         showMessage(text, tr("MIDI devices..."), [this]() { showPreferences(Preferences::Midi); });
     };
@@ -54,7 +57,8 @@ Symphonium::Symphonium(QWidget *parent)
     splitter->setHandleWidth(1);
     splitter->setChildrenCollapsible(false);
     splitter->addWidget(library);
-    splitter->addWidget(displayArea);
+    reviewPanel = new ReviewPanel(manager, displayArea);
+    splitter->addWidget(reviewPanel);
     splitter->setStretchFactor(1, 1);
     splitter->setSizes({270, 900});
 
@@ -82,6 +86,9 @@ Symphonium::Symphonium(QWidget *parent)
     connect(library, &LibraryPanel::contentChanged, this, &Symphonium::updateWelcome);
     connect(library, &LibraryPanel::message, this, &Symphonium::showMessage);
     library->reload(true);
+
+    manager.takeReviewed = [this]() { takeReviewed(); };
+    connect(reviewPanel, &ReviewPanel::replay, this, &Symphonium::replay);
 
     connectDevices();
 
@@ -144,8 +151,8 @@ QWidget *Symphonium::createTopBar()
     modeLayout->setContentsMargins(3, 3, 3, 3);
     modeLayout->setSpacing(0);
     modes = new QButtonGroup(this);
-    const QStringList names = {tr("Listen"), tr("Learn"), tr("Play", "mode: the user plays the piano")};
-    const QStringList tips = {tr("Listen to the song"), tr("The song waits for you to play the right notes"), tr("Play along with the song")};
+    const QStringList names = {tr("Listen"), tr("Learn"), tr("Play", "mode: the user plays the piano"), tr("Review", "mode: see what was played, after playing")};
+    const QStringList tips = {tr("Listen to the song"), tr("The song waits for you to play the right notes"), tr("Play along with the song"), tr("See what you played right, late or wrong")};
     for (int i = 0; i < names.size(); i++)
     {
         QPushButton *button = new QPushButton(names[i]);
@@ -485,6 +492,7 @@ void Symphonium::update()
 {
     manager.update(); //250Hz
     displayArea->getParamsFromManager(&manager);
+    if (manager.gameMode == GameManager::REVIEW) reviewPanel->followSong();
     displayArea->update(); //60hz output seems jumpy; 250hz output seems nice, so lets let it that way
 
     const bool isValid = manager.isMidiSelectedFileValid;
@@ -551,6 +559,12 @@ void Symphonium::selectSong(const QString &path)
     composer->setVisible(!composer->text().isEmpty());
     slider->setSong(isValid ? manager.songDuration : 0, &manager.measures);
     chooseTrack();
+    forgetReviewMessages();
+    if (manager.gameMode == GameManager::REVIEW)
+    {
+        showMode();
+        manager.reviewPreviousSession();
+    }
     if (!isValid) return;
     manager.isMIDIPlaying = wasPlaying;
 
@@ -611,14 +625,87 @@ void Symphonium::selectTrack(int track)
 
 void Symphonium::selectMode(int mode)
 {
-    if (mode != 0 && !manager.isMIDIDeviceReady) // don't change the gamemode if there isnt any MIDI device
+    if ((mode == 1 || mode == 2) && !manager.isMIDIDeviceReady) // don't change the gamemode if there isnt any MIDI device
     {
         showMessage(tr("You need a MIDI device to learn or play a song."), tr("MIDI devices..."), [this]() { showPreferences(Preferences::Midi); });
         modes->button(manager.gameMode)->setChecked(true);
         return;
     }
-    manager.silence();
-    manager.gameMode = mode;
+    if (mode == GameManager::REVIEW)
+    {
+        manager.startReview();
+        manager.reviewPreviousSession(); //if nothing was played yet
+    }
+    else
+    {
+        manager.silence();
+        manager.gameMode = mode;
+        manager.showReview();
+    }
+    modes->button(mode)->setChecked(true);
+    showMode();
+}
+
+void Symphonium::showMode()
+{
+    const bool isReview = manager.gameMode == GameManager::REVIEW;
+    if (isReview) forgetReviewMessages();
+    reviewPanel->setOn(isReview);
+    reviewPanel->refresh();
+    ui->actionLibrary_Panel->setEnabled(!reviewPanel->hasReview());
+    findChild<QToolButton *>("libraryButton")->setEnabled(!reviewPanel->hasReview());
+    library->setVisible(manager.options.showLibrary && !isFullScreen() && !reviewPanel->hasReview()); //the summary takes its place
+}
+
+// ---- Review ----
+
+static QString comparedText() { return Symphonium::tr("What you played was compared with the song."); }
+static QString repeatedText() { return Symphonium::tr("This passage is repeated at %1% of the speed.").arg(70); }
+
+void Symphonium::forgetReviewMessages()
+{
+    messages->remove(comparedText());
+    messages->remove(repeatedText());
+}
+
+void Symphonium::takeReviewed()
+{
+    if (manager.gameMode == GameManager::REVIEW) showMode();
+    else if (manager.gameMode == 2 && manager.reviewed->reason == TakeEnd::SongEnd) selectMode(GameManager::REVIEW);
+    else showMessage(comparedText(), tr("See the review"), [this]() { selectMode(GameManager::REVIEW); });
+}
+
+//play a passage again and again, more slowly
+void Symphonium::replay(double begin, double end)
+{
+    const std::shared_ptr<const ReviewedTake> reviewed = manager.reviewed;
+    const int previousSpeed = speed->value();
+    selectMode(2);
+    if (manager.gameMode != 2) return; //there is no MIDI device
+    const QTime zero(0, 0, 0);
+    loopButton->setChecked(false); //the bounds can be changed in any order
+    loopBegin->setMaximumTime(loopEnd->maximumTime().addSecs(-1));
+    loopBegin->setTime(zero.addSecs(int(std::floor(std::max(0., begin)))));
+    loopEnd->setTime(zero.addSecs(int(std::ceil(end))));
+    loopButton->setChecked(true);
+    speed->setValue(70);
+    manager.seek(manager.intInitTime - manager.options.timeB4Restart/2.0);
+    manager.isMIDIPlaying = true;
+    messages->remove(repeatedText());
+    showMessage(repeatedText(), tr("Back to the review"), [this, reviewed, previousSpeed]() {
+        loopButton->setChecked(false);
+        speed->setValue(previousSpeed);
+        selectMode(GameManager::REVIEW);
+        manager.showTake(reviewed); //not the last repeat
+        showMode();
+    });
+}
+
+void Symphonium::keyPressEvent(QKeyEvent *event) //only if the widget that has the focus does not use this key
+{
+    const bool isUp = event->key() == Qt::Key_Up;
+    if (manager.gameMode == GameManager::REVIEW && (isUp || event->key() == Qt::Key_Down)) reviewPanel->step(isUp ? 1 : -1);
+    else QMainWindow::keyPressEvent(event);
 }
 
 // ---- Playback ----
@@ -646,12 +733,14 @@ void Symphonium::on_actionStop_triggered()
 void Symphonium::on_actionSkip_Fwd_triggered()
 {
     if (!manager.isMidiSelectedFileValid) return;
+    if (manager.gameMode == GameManager::REVIEW) { reviewPanel->step(0.2); return; }
     manager.seek(manager.songTime + manager.songDuration/10.0);
 }
 
 void Symphonium::on_actionSkip_Back_triggered()
 {
     if (!manager.isMidiSelectedFileValid) return;
+    if (manager.gameMode == GameManager::REVIEW) { reviewPanel->step(-0.2); return; }
     manager.seek(std::max(manager.songTime - manager.songDuration/10.0, -manager.options.timeB4Restart/2.0));
 }
 
@@ -720,11 +809,7 @@ void Symphonium::showPreferences(int section)
     {
         preferences = new Preferences(manager, {ui->actionShow_Measures, ui->actionShow_Octaves}, this);
         connect(preferences, &Preferences::devicesChanged, this, [this]() {
-            if (!manager.isMIDIDeviceReady && manager.gameMode != 0)
-            {
-                manager.gameMode = 0;
-                modes->button(0)->setChecked(true);
-            }
+            if (!manager.isMIDIDeviceReady && (manager.gameMode == 1 || manager.gameMode == 2)) selectMode(0);
             updateMidiStatus();
         });
         connect(preferences, &Preferences::colorsChanged, this, [this]() { fillTracks(); updateWelcome(); });
@@ -741,7 +826,7 @@ void Symphonium::on_actionLibrary_Panel_toggled(bool checked)
     if (manager.options.showLibrary == checked) return;
     manager.options.showLibrary = checked;
     manager.options.isConfigModified = true;
-    library->setVisible(checked && !isFullScreen());
+    library->setVisible(checked && !isFullScreen() && !reviewPanel->hasReview());
 }
 
 void Symphonium::on_actionShow_Measures_toggled(bool checked)
@@ -774,7 +859,7 @@ void Symphonium::changeEvent(QEvent *event)
     ui->menubar->setVisible(!full);
     topBar->setVisible(!full);
     bottomBar->setVisible(!full);
-    library->setVisible(!full && manager.options.showLibrary);
+    library->setVisible(!full && manager.options.showLibrary && !reviewPanel->hasReview());
 }
 
 void Symphonium::on_actionAbout_triggered()

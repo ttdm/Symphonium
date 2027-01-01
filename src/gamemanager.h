@@ -50,7 +50,8 @@ public:
     void connectRTMIDIToDefault();
     bool createRTMIDIobjects();
     bool connectRTMIDIobjects2ports(int inId, int outId, bool remember = true); //-1 : none
-    std::function<void(const QString &)> notify = [](const QString &) {}; //how to tell something to the user
+    std::function<void(const QString &)> notify = [](const QString &) {}; //how to tell something about the devices to the user
+    std::function<void(const QString &)> notifyAboutSessions = [](const QString &) {}; //the saved ones
     void applyOptions(); //volume, transposition... of the last session
     static double durationInSeconds(smf::MidiFile &midifile); //until the last note
     static int transposed(const smf::MidiEvent &event, int transpose); //pitch of a note
@@ -81,6 +82,7 @@ public:
     //Review mode: the song can be listened to again, with the results on its notes
     static constexpr int REVIEW = 3; //gameMode
     void startReview();
+    void showTake(std::shared_ptr<const ReviewedTake> take); //of this song, instead of the last one
     void showReview(); //after changing one of these
     bool isOffsetRemoved = false; //show the timings without the usual difference of the player
     bool isLevelReview = false; //show the volumes instead of the timings
@@ -147,6 +149,7 @@ private:
     void reviewTakes(); //those that are finished
     Session session; //everything that was played since the song was chosen
     bool saveFailed = false;
+    int reviewNumber = 0; //the results asked before its last change are ignored
     Worker worker;
 
     bool isInInterval(double time) const;

@@ -178,7 +178,7 @@ private slots:
         GameManager m;
         QStringList messages;
         int reviews = 0;
-        m.notify = [&](const QString &text) { messages << text; };
+        m.notifyAboutSessions = [&](const QString &text) { messages << text; };
         m.takeReviewed = [&]() { reviews++; };
         load(m, song("moved.mid"));
         m.reviewPreviousSession();
@@ -207,7 +207,7 @@ private slots:
         write(Sessions::folder(), "");
         GameManager m;
         QStringList messages;
-        m.notify = [&](const QString &text) { messages << text; };
+        m.notifyAboutSessions = [&](const QString &text) { messages << text; };
         load(m, song());
         for (int i = 0; i < 2; i++) playSong(m, 6);
         m.seek(0);

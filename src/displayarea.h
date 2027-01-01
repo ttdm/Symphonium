@@ -20,6 +20,10 @@ public:
     DisplayArea(QWidget *parent = nullptr);
     void getParamsFromManager(GameManager *manager);
 
+    // Review mode: the note under the mouse, null if there is none
+    const NoteResult *resultAt(const QPointF &position) const;
+    void setHighlighted(const NoteResult *result);
+
 protected:
     void paintEvent(QPaintEvent *event) override;
 
@@ -27,6 +31,7 @@ private:
     Scene scene;
     QString instrument; // id of the one of the view
     std::unique_ptr<InstrumentView> view;
+    const NoteResult *highlighted = nullptr; // only compared
 };
 
 #endif // DISPLAYAREA_H

@@ -65,4 +65,18 @@ void DisplayArea::paintEvent(QPaintEvent *event)
     painter.setRenderHint(QPainter::Antialiasing);
     painter.fillRect(event->rect(), scene.backgroundColor);
     view->paint(&painter, size(), scene);
+
+    const QRectF note = highlighted ? view->spotOf(highlighted) : QRectF();
+    if (note.isNull()) return;
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(Qt::white, 2));
+    painter.drawRoundedRect(note, 5, 5);
+}
+
+const NoteResult *DisplayArea::resultAt(const QPointF &position) const { return view->resultAt(position); }
+
+void DisplayArea::setHighlighted(const NoteResult *result)
+{
+    highlighted = result;
+    update();
 }

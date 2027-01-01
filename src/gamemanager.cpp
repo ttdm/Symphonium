@@ -383,6 +383,7 @@ void GameManager::selectMIDIFile(QString path)
     silence();
     stopTake();
     reviewed = nullptr;
+    reviewNumber++;
     session = Session();
 
     //read selected MIDI file and deal with error
@@ -507,10 +508,10 @@ void GameManager::reviewTakes()
     for (const RecordedTake &recorded : finished)
     {
         session.takes.push_back(recorded.take);
-        worker.add([this, recorded, measures = measures]() -> Worker::Result {
+        worker.add([this, recorded, measures = measures, number = reviewNumber]() -> Worker::Result {
             const auto take = compare(recorded, measures);
-            return [this, take]() {
-                if (take->take.notes != songNotes) return; //another song was chosen
+            return [this, take, number]() {
+                if (number != reviewNumber) return;
                 reviewed = take;
                 showReview();
                 takeReviewed();
@@ -520,7 +521,7 @@ void GameManager::reviewTakes()
     worker.add([this, session = session]() -> Worker::Result {
         if (Sessions::save(session)) return {};
         return [this]() {
-            if (!saveFailed) notify(QObject::tr("Unable to save what you play in %1").arg(QDir::toNativeSeparators(Sessions::folder())));
+            if (!saveFailed) notifyAboutSessions(QObject::tr("Unable to save what you play in %1").arg(QDir::toNativeSeparators(Sessions::folder())));
             saveFailed = true;
         };
     });
@@ -531,6 +532,14 @@ void GameManager::startReview()
     isMIDIPlaying = false;
     gameMode = REVIEW;
     silence(); //ends the take: its review will come soon
+    showReview();
+}
+
+void GameManager::showTake(std::shared_ptr<const ReviewedTake> take)
+{
+    if (!take || take->take.notes != songNotes) return;
+    reviewNumber++;
+    reviewed = take;
     showReview();
 }
 
@@ -552,7 +561,7 @@ int GameManager::shownTrack() const
 void GameManager::reviewPreviousSession()
 {
     if (reviewed || isReviewing() || session.song.isEmpty()) return;
-    worker.add([this, song = session.song, notes = songNotes, measures = measures]() -> Worker::Result {
+    worker.add([this, song = session.song, notes = songNotes, measures = measures, number = reviewNumber]() -> Worker::Result {
         std::shared_ptr<const ReviewedTake> take;
         QStringList damaged;
         for (const QString &file : Sessions::files(song))
@@ -565,9 +574,9 @@ void GameManager::reviewPreviousSession()
                 break;
             }
         }
-        return [this, take, damaged]() {
-            for (const QString &name : damaged) notify(QObject::tr("This saved session is damaged, it was ignored: %1").arg(name));
-            if (!take || reviewed || take->take.notes != songNotes) return;
+        return [this, take, damaged, number]() {
+            for (const QString &name : damaged) notifyAboutSessions(QObject::tr("This saved session is damaged, it was ignored: %1").arg(name));
+            if (!take || reviewed || number != reviewNumber) return;
             reviewed = take;
             showReview();
             takeReviewed();

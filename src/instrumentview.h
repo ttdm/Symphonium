@@ -6,6 +6,7 @@
 #include <QColor>
 #include <QPointF>
 #include <QSize>
+#include <QRectF>
 #include <QVector>
 
 #include <set>
@@ -53,13 +54,17 @@ public:
     virtual ~InstrumentView() = default;
     virtual void paint(QPainter *painter, const QSize &size, const Scene &scene) = 0; // the background is already painted
 
+    struct ReviewColors { QColor onTime, late, early, mistake, uncertain; };
+    static const ReviewColors reviewColors;
+
+    // Where the last paint() drew the results
+    const NoteResult *resultAt(const QPointF &position) const; // null if there is none
+    QRectF spotOf(const NoteResult *result) const;             // null if it is not visible
+
 protected:
     static const QColor wrongNoteColor;
 
     // ---- Review mode ----
-    struct ReviewColors { QColor onTime, late, early, mistake, uncertain; };
-    static const ReviewColors reviewColors;
-
     void readReview(const Scene &scene); // at the beginning of paint()
     const NoteResult *resultOf(size_t note) const { return note < results.size() ? results[note] : nullptr; } // null: not in what was played
     const std::vector<const NoteResult *> &extraNotes() const { return shownExtras; } // their played note exists
@@ -72,7 +77,11 @@ protected:
     static QString noteName(int pitch);
     static void paintCross(QPainter *painter, const QPointF &center, qreal radius);
 
+    void addSpot(const NoteResult *result, const QRectF &rect) { spots.push_back({result, rect}); }
+    void addSpot(const NoteResult *result, const QPointF &center, qreal radius) { addSpot(result, QRectF(center.x() - radius, center.y() - radius, 2 * radius, 2 * radius)); }
+
 private:
+    std::vector<std::pair<const NoteResult *, QRectF>> spots;
     SharedReview review;
     SharedNotes reviewedNotes;
     void sortResults(const Scene &scene);

@@ -217,6 +217,274 @@
     </message>
 </context>
 <context>
+    <name>ReviewPanel</name>
+    <message>
+        <source>C C# D D# E F F# G G# A A# B</source>
+        <extracomment>The names of the 12 notes, separated by spaces</extracomment>
+        <translation>도 도# 레 레# 미 파 파# 솔 솔# 라 라# 시</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <extracomment>milliseconds</extracomment>
+        <translation>%1ms</translation>
+    </message>
+    <message>
+        <source>Well balanced (±%1)</source>
+        <translation>균형 잡힘(±%1)</translation>
+    </message>
+    <message>
+        <source>Too loud</source>
+        <translation>너무 셈</translation>
+    </message>
+    <message>
+        <source>Too quiet</source>
+        <translation>너무 약함</translation>
+    </message>
+    <message>
+        <source>On time (±%1)</source>
+        <translation>제때(±%1)</translation>
+    </message>
+    <message>
+        <source>Late</source>
+        <translation>늦음</translation>
+    </message>
+    <message>
+        <source>Early</source>
+        <translation>빠름</translation>
+    </message>
+    <message>
+        <source>Missed</source>
+        <translation>놓침</translation>
+    </message>
+    <message>
+        <source>Wrong or extra</source>
+        <translation>틀리거나 더 친 음</translation>
+    </message>
+    <message>
+        <source>Not sure</source>
+        <translation>불확실</translation>
+    </message>
+    <message>
+        <source>Trend</source>
+        <translation>추세</translation>
+    </message>
+    <message>
+        <source>When it was played</source>
+        <translation>연주한 순간</translation>
+    </message>
+    <message>
+        <source>mistakes</source>
+        <translation>실수</translation>
+    </message>
+    <message>
+        <source>measure</source>
+        <translation>마디</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>타이밍</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>음량</translation>
+    </message>
+    <message>
+        <source>List of mistakes</source>
+        <translation>실수 목록</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>위치</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>음</translation>
+    </message>
+    <message>
+        <source>What happened</source>
+        <translation>내용</translation>
+    </message>
+    <message>
+        <source>Remove my usual difference (%1)</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>평소 차이 빼기(%1)</translation>
+    </message>
+    <message>
+        <source>Comparing what you played with the song...</source>
+        <translation>연주를 곡과 비교하는 중...</translation>
+    </message>
+    <message>
+        <source>Nothing to review yet: choose Play, then play this song.</source>
+        <translation>아직 돌아볼 연주가 없습니다: ‘연주’를 선택한 다음 이 곡을 연주하세요.</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>음</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <extracomment>%1 and %2 are numbers of notes</extracomment>
+        <translation>맞음</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%2개 중 %1개</translation>
+    </message>
+    <message>
+        <source>%1 within %2</source>
+        <translation>%2 이내: %1</translation>
+    </message>
+    <message>
+        <source>Wrong</source>
+        <translation>틀림</translation>
+    </message>
+    <message>
+        <source>Extra</source>
+        <translation>더 친 음</translation>
+    </message>
+    <message>
+        <source>Not heard well enough: they are not counted</source>
+        <translation>충분히 잘 들리지 않아 세지 않았습니다</translation>
+    </message>
+    <message>
+        <source>You played in a higher octave: the notes are still right.</source>
+        <translation>더 높은 옥타브로 연주했지만 음은 맞은 것으로 봅니다.</translation>
+    </message>
+    <message>
+        <source>You played in a lower octave: the notes are still right.</source>
+        <translation>더 낮은 옥타브로 연주했지만 음은 맞은 것으로 봅니다.</translation>
+    </message>
+    <message>
+        <source>Usually late by</source>
+        <translation>평소 늦는 정도</translation>
+    </message>
+    <message>
+        <source>Usually early by</source>
+        <translation>평소 빠른 정도</translation>
+    </message>
+    <message>
+        <source>A part of it may come from your devices</source>
+        <translation>일부는 기기 때문일 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Regularity</source>
+        <translation>고른 정도</translation>
+    </message>
+    <message>
+        <source>Variation from one note to another</source>
+        <translation>음마다의 차이</translation>
+    </message>
+    <message>
+        <source>Nothing to compare: all the notes of this file, or of your keyboard, have the same volume.</source>
+        <translation>비교할 것이 없습니다: 이 파일 또는 키보드의 모든 음의 음량이 같습니다.</translation>
+    </message>
+    <message>
+        <source>Contrasts</source>
+        <translation>셈여림</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>Compared to those of the song</source>
+        <translation>곡의 셈여림과 비교</translation>
+    </message>
+    <message>
+        <source>Balance of the tracks</source>
+        <translation>트랙 균형</translation>
+    </message>
+    <message>
+        <source>A bit too loud: %1</source>
+        <translation>조금 셉니다: %1</translation>
+    </message>
+    <message>
+        <source>A bit too quiet: %1</source>
+        <translation>조금 약합니다: %1</translation>
+    </message>
+    <message>
+        <source>Passages to work on</source>
+        <translation>연습할 부분</translation>
+    </message>
+    <message>
+        <source>Nothing stands out: the mistakes are isolated.</source>
+        <translation>두드러진 부분이 없습니다: 실수가 흩어져 있습니다.</translation>
+    </message>
+    <message>
+        <source>Measure %1</source>
+        <translation>%1번째 마디</translation>
+    </message>
+    <message>
+        <source>Measures %1 to %2</source>
+        <translation>%1~%2번째 마디</translation>
+    </message>
+    <message>
+        <source>missed: %1</source>
+        <translation>놓침: %1</translation>
+    </message>
+    <message>
+        <source>wrong: %1</source>
+        <translation>틀림: %1</translation>
+    </message>
+    <message>
+        <source>extra: %1</source>
+        <translation>더 친 음: %1</translation>
+    </message>
+    <message>
+        <source>irregular</source>
+        <translation>고르지 않음</translation>
+    </message>
+    <message>
+        <source>Replay at %1%</source>
+        <translation>%1%로 다시 연주</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>보기</translation>
+    </message>
+    <message>
+        <source>measure %1</source>
+        <translation>%1번째 마디</translation>
+    </message>
+    <message>
+        <source>Not played</source>
+        <translation>연주하지 않음</translation>
+    </message>
+    <message>
+        <source>Extra note</source>
+        <translation>더 친 음</translation>
+    </message>
+    <message>
+        <source>Not heard well enough</source>
+        <translation>충분히 잘 들리지 않음</translation>
+    </message>
+    <message>
+        <source>Played: %1</source>
+        <translation>연주한 음: %1</translation>
+    </message>
+    <message>
+        <source>On time</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>제때</translation>
+    </message>
+    <message>
+        <source>%1 late</source>
+        <translation>%1 늦음</translation>
+    </message>
+    <message>
+        <source>%1 early</source>
+        <translation>%1 빠름</translation>
+    </message>
+    <message>
+        <source>Volume in the balance of the song</source>
+        <translation>곡에 어울리는 음량</translation>
+    </message>
+</context>
+<context>
     <name>SeekBar</name>
     <message>
         <source>%1, measure %2</source>
@@ -323,6 +591,11 @@
         <translation>연주</translation>
     </message>
     <message>
+        <source>Review</source>
+        <comment>mode: see what was played, after playing</comment>
+        <translation>돌아보기</translation>
+    </message>
+    <message>
         <source>Listen to the song</source>
         <translation>곡 듣기</translation>
     </message>
@@ -333,6 +606,10 @@
     <message>
         <source>Play along with the song</source>
         <translation>곡에 맞춰 연주하기</translation>
+    </message>
+    <message>
+        <source>See what you played right, late or wrong</source>
+        <translation>맞게, 늦게, 틀리게 연주한 음을 확인합니다</translation>
     </message>
     <message>
         <source>Tracks to play</source>
@@ -459,6 +736,22 @@
     <message>
         <source>You need a MIDI device to learn or play a song.</source>
         <translation>곡을 배우거나 연주하려면 MIDI 장치가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>What you played was compared with the song.</source>
+        <translation>연주를 곡과 비교했습니다.</translation>
+    </message>
+    <message>
+        <source>This passage is repeated at %1% of the speed.</source>
+        <translation>이 부분을 %1% 속도로 반복합니다.</translation>
+    </message>
+    <message>
+        <source>See the review</source>
+        <translation>결과 보기</translation>
+    </message>
+    <message>
+        <source>Back to the review</source>
+        <translation>결과로 돌아가기</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
