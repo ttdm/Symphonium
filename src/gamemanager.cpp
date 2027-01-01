@@ -366,42 +366,26 @@ void GameManager::advance(double elapsed)
    //play MIDI OUT and compare MIDI IN to midifile.
    if (gameMode == 1) // Learn
    {
+        learnClock += elapsed;
         //compute the expected time = future time if no mistakes
-        double expectedSongTime = songTime + elapsed*RTFactor;
+        const double expectedSongTime = songTime + elapsed*RTFactor;
+
+        //the song goes on if each note of this time step has its own key press
+        std::set<int> notesToPlay;
+        for (const auto &note : notesToLearn(songTime, expectedSongTime)) notesToPlay.insert(note.second);
         bool increaseTime = true;
+        for (int note : notesToPlay) if (!hasPress(note)) increaseTime = false;
 
-        //List all keys that should have been pressed during this time and update the midifile set
-        for (int i = 0; i <midifile.getTrackCount(); i ++) //for all the midifile
-        {
-             for (int j = 0; j < midifile[i].getEventCount(); j++ )
-             {
-                 if ( selectedTrack == 0 || selectedTrack - 1 == i) //for the active track(s)
-                 {
-                     if (midifile[i][j].seconds >= songTime && midifile[i][j].seconds < expectedSongTime ) //at good time
-                     {
-                         if (midifile[i][j].isNoteOn())
-                         {
-                             const int currNote = midifile[i][j].getP1() + transpose;
-                             if (!isInInterval(midifile[i][j].seconds)) continue;
-                             if (currNote < 0 || currNote > 127) continue; //does not exist once transposed
-                             if (currPressedNotes.find(currNote) == currPressedNotes.end()) increaseTime = false;
-                         }
-                     }
-                 }
-             }
-        }
-
-        //add a delay 50ms delay before deleting notes on the midifile set =>
-        //check for false note by verifying that the union of both set is the same size of the midifile set.
-        //check that all new notes are played by verifying that each of them are in the currPressedNotes set
-        //we are at 250Hz, we arent at less than a ms; so increase time only if both tests are ok. If not,
-
+        prevsongTime = songTime; //when waiting for the player, the other tracks have nothing new to play
         if (increaseTime)
         {
-            prevsongTime = songTime;
-            songTime += elapsed*RTFactor;
+            for (int note : notesToPlay)
+            {
+                keyPresses[note].erase(keyPresses[note].begin());
+                lastLearned[note] = songTime;
+            }
+            songTime = expectedSongTime;
         }
-        else prevsongTime = songTime; //waiting for the player : the other tracks have nothing new to play
     }
     else if (gameMode == 2) // Play
     {
@@ -481,6 +465,67 @@ void GameManager::setVolume()
     }
 }
 
+static const double PRESS_TOLERANCE = 0.5; //how early a key can be pressed, in real seconds
+static const double SAME_NOTE = 0.03; //closer notes of the same pitch are only one key press (two tracks in unison), in song seconds
+
+//notes (time, pitch) that the player has to play between two times, sorted
+std::set<std::pair<double,int>> GameManager::notesToLearn(double begin, double end)
+{
+    std::set<std::pair<double,int>> notes;
+    for (int i = 0; i < midifile.getTrackCount(); i++)
+    {
+        if (selectedTrack != 0 && selectedTrack - 1 != i) continue;
+        for (int j = 0; j < midifile[i].getEventCount(); j++)
+        {
+            const smf::MidiEvent &event = midifile[i][j];
+            if (event.seconds < begin || event.seconds >= end) continue;
+            if (!event.isNoteOn() || !isInInterval(event.seconds)) continue;
+            const int note = event.getP1() + transpose;
+            if (note < 0 || note > 127) continue; //does not exist once transposed
+            const auto last = lastLearned.find(note);
+            if (last != lastLearned.end() && event.seconds - last->second < SAME_NOTE) continue; //already played
+            notes.insert({event.seconds, note});
+        }
+    }
+    return notes;
+}
+
+//Learn mode : a key press is kept for a coming note, or is wrong
+void GameManager::learnKeyPressed(int note)
+{
+    //coming notes : those of the next half second, and at least the next chord
+    const double soon = songTime + PRESS_TOLERANCE*RTFactor;
+    std::set<std::pair<double,int>> notes = notesToLearn(songTime, soon);
+    if (notes.empty())
+    {
+        notes = notesToLearn(songTime, songDuration + 1);
+        if (!notes.empty()) notes.erase(notes.lower_bound({notes.begin()->first + SAME_NOTE, -1}), notes.end());
+    }
+
+    size_t expected = 0;
+    double previous = -1e9;
+    for (const auto &coming : notes)
+    {
+        if (coming.second != note || coming.first - previous < SAME_NOTE) continue;
+        previous = coming.first;
+        expected++;
+    }
+
+    hasPress(note); //forget the old ones
+    if (keyPresses[note].size() < expected) keyPresses[note].push_back(learnClock);
+    else if (expected == 0) wrongNotes.insert(note);
+}
+
+//Learn mode : is there a key press that has not been used yet ?
+//It is valid as long as the key is held, or for a short time after a brief press
+bool GameManager::hasPress(int note)
+{
+    std::vector<double> &presses = keyPresses[note];
+    const bool isHeld = currPressedNotes.count(note) > 0;
+    while (!presses.empty() && learnClock - presses.front() > PRESS_TOLERANCE && !(isHeld && presses.size() == 1)) presses.erase(presses.begin());
+    return !presses.empty();
+}
+
 void GameManager::readMIDIin(){
     std::vector<unsigned char> oneInput;
     midiin->getMessage(&oneInput);
@@ -492,16 +537,19 @@ void GameManager::readMIDIin(){
             if ( (int)oneInput.at(2)>0)
             {
                 currPressedNotes.insert((int)oneInput.at(1));
+                if (gameMode == 1 && isMIDIPlaying && isMidiSelectedFileValid) learnKeyPressed((int)oneInput.at(1));
             }
             else //weirdly, on my keyboard; when releasing a key, instead of a msg : 128 X X; i get a 144 key 0;
                 //implementing both behavior, in case this varies between keyboards and/or OSs
             {
                 currPressedNotes.erase((int)oneInput.at(1)); //may be absent : the set is cleared when the song restarts
+                wrongNotes.erase((int)oneInput.at(1));
             }
         }
         if ( (int)oneInput.at(0) == 128 )
         {
             currPressedNotes.erase((int)oneInput.at(1));
+            wrongNotes.erase((int)oneInput.at(1));
         }
         midiin->getMessage(&oneInput);
     }
@@ -513,6 +561,11 @@ void GameManager::silence()
     const std::set<int> notes = soundingNotes, channels = pedalChannels;
     for (int note : notes) send({128, (unsigned char)note, 0});
     for (int channel : channels) send({(unsigned char)(176 + channel), 64, 0}); //release the sustain pedal
+
+    //Learn mode : what was pressed before the jump does not count after it
+    keyPresses.clear();
+    lastLearned.clear();
+    wrongNotes.clear();
 }
 
 void GameManager::sendStopMessage()

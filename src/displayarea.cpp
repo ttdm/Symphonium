@@ -7,6 +7,8 @@
 #include <QDebug>
 #include <QMessageBox>
 
+static const QColor wrongNoteColor(220, 30, 30);
+
 DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent)
 {
     setAttribute(Qt::WA_StaticContents);
@@ -142,7 +144,7 @@ void DisplayArea::paintPiano(QPainter *painter)
     for(iter=currPressedNotes.begin(); iter!=currPressedNotes.end();++iter){
         if (!isBlackKey(*iter))
         {
-            QColor keyColor = keyboardNoteColor;
+            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : keyboardNoteColor;
             keyColor.setAlpha(220);
             painter->fillRect(getNoteX0(*iter), h0rl, whiteKeySize, h - h0rl, QBrush(keyColor));
         }
@@ -176,10 +178,18 @@ void DisplayArea::paintPiano(QPainter *painter)
     for(iter=currPressedNotes.begin(); iter!=currPressedNotes.end();++iter){
         if (isBlackKey(*iter))
         {
-            QColor keyColor = keyboardNoteColor;
+            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : keyboardNoteColor;
             keyColor.setAlpha(220);
             painter->fillRect(getNoteX0(*iter), h0rl, blackKeySize, (h - h0rl)*0.65, QBrush(keyColor));
         }
+    }
+
+    //wrong keys outside of the displayed keyboard : red strip on their side
+    if (!wrongNotes.empty())
+    {
+        const int strip = std::max(8, whiteKeySize/3);
+        if (*wrongNotes.begin() < minNote) painter->fillRect(0, h0rl, strip, h - h0rl, wrongNoteColor);
+        if (*wrongNotes.rbegin() > maxNote) painter->fillRect(w - strip, h0rl, strip, h - h0rl, wrongNoteColor);
     }
 
     return;
@@ -294,7 +304,10 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
     isIntervalOn = manager->isIntervalOn;
     intInitTime = manager->intInitTime;
     intFinalTime = manager->intFinalTime;
-    currPressedNotes = manager->currPressedNotes;
+    wrongNotes = manager->wrongNotes;
+    currPressedNotes.clear();
+    for (int note : manager->currPressedNotes) //a wrong key that is not displayed is shown by paintPiano
+        if (!wrongNotes.count(note) || (note >= minNote && note <= maxNote)) currPressedNotes.insert(note);
     transpose = manager->transpose;
 
     backgroundColor = manager->options.backgroundColor;

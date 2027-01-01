@@ -179,6 +179,7 @@ private slots:
                     presses.erase(presses.begin());
                     release(m, note);
                     press(m, note);
+                    QVERIFY2(m.wrongNotes.empty(), qPrintable(QString("%1: red at %2 s").arg(path).arg(m.songTime)));
                 }
                 const double before = m.songTime;
                 m.advance(0.01);

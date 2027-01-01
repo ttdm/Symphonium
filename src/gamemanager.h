@@ -11,7 +11,9 @@
 #include "gameoptions.h"
 
 #include <QElapsedTimer>
+#include <map>
 #include <set>
+#include <vector>
 
 
 class GameManager
@@ -72,10 +74,20 @@ public:
     //what the song is playing on the MIDI output
     std::set<int> soundingNotes, pedalChannels;
 
+    std::set<int> wrongNotes; //Learn mode : keys held that were not expected
+
 private:
     void send(const std::vector<unsigned char> &message);
     void sendEvent(const smf::MidiEvent &event);
     bool isInInterval(double time) const;
+
+    //Learn mode
+    double learnClock = 0; //real time spent playing, in seconds
+    std::map<int, std::vector<double>> keyPresses; //for each pitch, time of the key presses not used yet
+    std::map<int, double> lastLearned; //for each pitch, song time of the last note played
+    std::set<std::pair<double,int>> notesToLearn(double begin, double end);
+    void learnKeyPressed(int note);
+    bool hasPress(int note);
 };
 
 #endif // GAMEMANAGER_H
