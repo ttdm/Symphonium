@@ -8,6 +8,8 @@
 #include <cmath>
 #include <sstream>
 
+static const int PERCUSSION = 9; //channel 10 for the musicians : each note is an instrument, without pitch
+
 GameManager::GameManager()
 {
     transpose = 0;
@@ -109,6 +111,10 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
 {
     bool inFail = false;
     bool outFail = false;
+    //the "note off" of the keys held on the previous keyboard will not be received
+    heldKeys.clear();
+    currPressedNotes.clear();
+    wrongNotes.clear();
     //RtMidi ignores openPort if a port is already open
     if (midiin->isPortOpen()) midiin->closePort();
     if (midiout->isPortOpen()) midiout->closePort();
@@ -634,6 +640,30 @@ bool GameManager::isEcho(const std::vector<unsigned char> &message)
     return false;
 }
 
+//The channel depends on the settings of the keyboard. A keyboard that plays two sounds at once
+//can send each key on two channels : this is only one key press.
+void GameManager::keyPressed(int channel, int note)
+{
+    const qint64 maxDelay = 20; //ms
+    const qint64 now = midiClock.elapsed();
+    const auto last = lastKeyPresses.find(note);
+    const bool isSameKey = last != lastKeyPresses.end() && last->second.first != channel && now - last->second.second <= maxDelay;
+    heldKeys.insert({note, channel});
+    currPressedNotes.insert(note);
+    if (isSameKey) return;
+    lastKeyPresses[note] = {channel, now};
+    if (gameMode == 1 && isMIDIPlaying && isMidiSelectedFileValid) learnKeyPressed(note);
+}
+
+void GameManager::keyReleased(int channel, int note)
+{
+    heldKeys.erase({note, channel});
+    const auto other = heldKeys.lower_bound({note, 0});
+    if (other != heldKeys.end() && other->first == note) return; //still held on another channel
+    currPressedNotes.erase(note); //may be absent : the set is cleared when the song restarts
+    wrongNotes.erase(note);
+}
+
 void GameManager::readMIDIin(){
     std::vector<unsigned char> oneInput;
     midiin->getMessage(&oneInput);
@@ -641,25 +671,12 @@ void GameManager::readMIDIin(){
     {
         const bool echo = isEcho(oneInput);
         if (restreamMIDIIn && !echo) sendRaw(oneInput); //XXX to watch, maybe better to only stream 144 and 128 event types (note in note off).
-        if ( (int)oneInput.at(0) == 144 )
+        const int status = oneInput[0] & 0xf0, channel = oneInput[0] & 0x0f;
+        if (oneInput.size() >= 3 && channel != PERCUSSION) //the automatic rhythms of some keyboards are not played by the user
         {
-            if ( (int)oneInput.at(2)>0 && echo) {} //not played by the user
-            else if ( (int)oneInput.at(2)>0)
-            {
-                currPressedNotes.insert((int)oneInput.at(1));
-                if (gameMode == 1 && isMIDIPlaying && isMidiSelectedFileValid) learnKeyPressed((int)oneInput.at(1));
-            }
-            else //weirdly, on my keyboard; when releasing a key, instead of a msg : 128 X X; i get a 144 key 0;
-                //implementing both behavior, in case this varies between keyboards and/or OSs
-            {
-                currPressedNotes.erase((int)oneInput.at(1)); //may be absent : the set is cleared when the song restarts
-                wrongNotes.erase((int)oneInput.at(1));
-            }
-        }
-        if ( (int)oneInput.at(0) == 128 )
-        {
-            currPressedNotes.erase((int)oneInput.at(1));
-            wrongNotes.erase((int)oneInput.at(1));
+            //some keyboards send a "note on" with a null velocity instead of a "note off"
+            if (status == 0x80 || (status == 0x90 && oneInput[2] == 0)) keyReleased(channel, oneInput[1]);
+            else if (status == 0x90 && !echo) keyPressed(channel, oneInput[1]);
         }
         midiin->getMessage(&oneInput);
     }

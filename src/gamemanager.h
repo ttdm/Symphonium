@@ -90,6 +90,12 @@ public:
     std::set<int> wrongNotes; //Learn mode : keys held that were not expected
 
 private:
+    //keys held by the user
+    std::set<std::pair<int,int>> heldKeys; //note, channel
+    std::map<int, std::pair<int,qint64>> lastKeyPresses; //for each note, channel and time in ms
+    void keyPressed(int channel, int note);
+    void keyReleased(int channel, int note);
+
     void findMeasures();
     int channelVolume(int channel) const; //of the song, multiplied by the one of the user
     void updateVolume();

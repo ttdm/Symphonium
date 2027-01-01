@@ -85,6 +85,60 @@ private slots:
         QCOMPARE(m.midiin->openedPort, 1);
     }
 
+    void keysAreReadOnEveryChannel_data()
+    {
+        QTest::addColumn<int>("channel");
+        QTest::addColumn<bool>("isNoteOffUsed");
+        for (int channel : {0, 1, 8, 10, 15})
+        {
+            QTest::addRow("channel %d, note off", channel + 1) << channel << true;
+            QTest::addRow("channel %d, note on with velocity 0", channel + 1) << channel << false;
+        }
+    }
+    void keysAreReadOnEveryChannel()
+    {
+        QFETCH(int, channel);
+        QFETCH(bool, isNoteOffUsed);
+        GameManager m;
+        m.createRTMIDIobjects();
+        m.midiin->queue.push_back({(unsigned char)(0x90 + channel), 60, 80});
+        m.readMIDIin();
+        QCOMPARE(m.currPressedNotes, std::set<int>({60}));
+        m.midiin->queue.push_back({(unsigned char)((isNoteOffUsed ? 0x80 : 0x90) + channel), 60, (unsigned char)(isNoteOffUsed ? 64 : 0)});
+        m.readMIDIin();
+        QVERIFY(m.currPressedNotes.empty());
+    }
+
+    void rhythmsOfTheKeyboardAreNotKeyPresses()
+    {
+        GameManager m;
+        m.createRTMIDIobjects();
+        m.midiin->queue.push_back({0x99, 36, 80});
+        m.readMIDIin();
+        QVERIFY(m.currPressedNotes.empty());
+    }
+
+    void keySentOnTwoChannelsIsHeldUntilBothAreReleased()
+    {
+        GameManager m;
+        m.createRTMIDIobjects();
+        m.midiin->queue = {{0x90, 60, 80}, {0x91, 60, 80}, {0x80, 60, 0}};
+        m.readMIDIin();
+        QCOMPARE(m.currPressedNotes, std::set<int>({60}));
+        m.midiin->queue = {{0x81, 60, 0}};
+        m.readMIDIin();
+        QVERIFY(m.currPressedNotes.empty());
+    }
+
+    void keysOfThePreviousKeyboardAreForgotten()
+    {
+        GameManager m;
+        m.createRTMIDIobjects();
+        press(m, 60);
+        m.connectRTMIDIobjects2ports(0, 0);
+        QVERIFY(m.currPressedNotes.empty());
+    }
+
     void keyReleasedAfterTheSongRestarted_data()
     {
         QTest::addColumn<int>("status");

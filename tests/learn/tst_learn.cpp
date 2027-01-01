@@ -69,6 +69,18 @@ private slots:
         QVERIFY(m.songTime > 2.4);
     }
 
+    void keySentOnTwoChannelsIsOnePress()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 1.2, 1.4, 60}});
+        play(m, 0.9);
+        m.midiin->queue = {{0x90, 60, 80}, {0x91, 60, 80}}; // a keyboard that plays two sounds at once
+        m.readMIDIin();
+        play(m, 1);
+        QVERIFY(m.songTime > 1.1 && m.songTime < 1.21); // the second note waits for another press
+        QVERIFY(m.wrongNotes.empty());
+    }
+
     void wrongNoteHeldDoesNotCountLater()
     {
         GameManager m;
