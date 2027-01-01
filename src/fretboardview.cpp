@@ -24,11 +24,13 @@ void FretboardView::paint(QPainter *painter, const QSize &size, const Scene &sce
     this->painter = painter;
     this->scene = &scene;
 
+    readReview(scene);
     findNotePlaces();
     setSizes(size);
     if (scene.hasSong) paintFloor();
     paintNeck();
     if (scene.hasSong) paintNotes();
+    if (scene.hasSong) paintExtraNotes();
     paintPressedNotes();
     if (scene.hasSong) paintUnreachableNotes();
 }
@@ -140,7 +142,6 @@ void FretboardView::paintFloor()
 
 void FretboardView::paintNeck()
 {
-    static const char *const names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
     const qreal numbersY = top + neckHeight + numbersHeight / 2;
 
     painter->setOpacity(0.6); //the floor is visible behind
@@ -169,7 +170,7 @@ void FretboardView::paintNeck()
         const Instrument::String &string = instrument.strings[i];
         const qreal thickness = 5 - i * 3. / instrument.strings.size();
         painter->fillRect(QRectF(namesWidth, stringY(i) - thickness / 2, right - namesWidth, thickness), string.color);
-        paintText({namesWidth / 2, stringY(i)}, names[tuning[i] % 12], 17, string.color);
+        paintText({namesWidth / 2, stringY(i)}, noteName(tuning[i]), 17, string.color);
     }
 }
 
@@ -196,7 +197,7 @@ void FretboardView::paintNotes()
         const bool isNext = note.start <= next + 0.001;
         if (closeness > 0 || isNext) paintFrame(places[i], instrument.strings[places[i].string].color, isNext ? 1 : 0.6 * std::min(1., closeness), isNext ? 4 : 2);
     }
-    for (size_t i : visible) paintNote((*scene->notes)[i], places[i]);
+    for (size_t i : visible) paintNote((*scene->notes)[i], places[i], resultOf(i));
 }
 
 //where a note will arrive
@@ -209,9 +210,9 @@ void FretboardView::paintFrame(const Place &place, const QColor &color, qreal op
     painter->setOpacity(1);
 }
 
-void FretboardView::paintNote(const SongNote &note, const Place &place)
+void FretboardView::paintNote(const SongNote &note, const Place &place, const NoteResult *result)
 {
-    const bool isOpen = place.fret == 0, isInactive = !scene->isInLoop(note);
+    const bool isOpen = place.fret == 0, isInactive = !result && !scene->isInLoop(note);
     const QColor color = isInactive ? QColor(Qt::gray) : instrument.strings[place.string].color;
     const double delay = std::max(0., note.start - scene->time);
     const double endDelay = std::min(scene->visibleTime, note.end - scene->time);
@@ -238,17 +239,61 @@ void FretboardView::paintNote(const SongNote &note, const Place &place)
     painter->setBrush(color);
     painter->drawPolygon(QPolygonF({project(begin, delay), project(end, delay), project(end, endDelay), project(begin, endDelay)}));
 
+    const PlayedNote *played = result ? playedNote(*result) : nullptr;
+
     const bool isPlayed = delay == 0 && !isInactive && !scene->isPlayMode;
-    QColor fill = color;
+    QColor fill = result ? colorOf(*result) : color, outline = isOpen ? fill : textColor, text = isOpen ? Theme::ivory : textColor;
     if (isOpen) fill.setAlpha(130);
+    const bool isFilled = !result || result->kind == NoteKind::Correct;
+    if (!isFilled)
+    {
+        outline = colorOf(*result);
+        text = outline.lighter(140);
+        fill = result->kind == NoteKind::Missed ? QColor(27, 27, 30, 170) : outline.darker(300);
+        if (isOpen) fill.setAlpha(130);
+    }
     painter->setOpacity(opacity);
-    painter->setPen(isPlayed ? QPen(Theme::ivory, 4) : QPen(isOpen ? color : textColor, 1.5));
+    painter->setPen(isPlayed && isFilled ? QPen(Theme::ivory, 4) : QPen(outline, isFilled ? 1.5 : 3, result && result->kind == NoteKind::Missed ? Qt::DashLine : Qt::SolidLine));
     painter->setBrush(fill);
     painter->drawRoundedRect(rect, 9 * scale, 9 * scale);
 
     const qreal textSize = std::min({30., target.height() * (isOpen ? 0.9 : 0.62), fretWidth * 0.5}) * scale;
-    if (textSize >= 7) paintText(center, QString::number(place.fret), textSize, isOpen ? Theme::ivory : textColor);
+    //what was found, next to the number: the difference in milliseconds, or the note that was played instead
+    QString found = result ? timingText(*result) : QString();
+    if (result && result->kind == NoteKind::Uncertain) found = "?";
+    if (result && result->kind == NoteKind::WrongPitch && played) found = noteName(played->pitch);
+    const qreal foundSize = std::max(textSize * 0.6, std::min(textSize, 9.)), shift = found.isEmpty() ? 0 : std::min(rect.width() * 0.2, textSize * 1.4);
+    if (textSize >= 7) paintText(center - QPointF(shift, 0), QString::number(place.fret), textSize * (found.isEmpty() ? 1 : 0.85), text);
+    if (textSize >= 7 && !found.isEmpty()) paintText(center + QPointF(shift, 0), found, foundSize, text);
+    if (result && result->kind == NoteKind::WrongPitch) paintCross(painter, rect.topRight() + QPointF(-4, 4) * scale, 7 * scale);
     painter->setOpacity(1);
+}
+
+//played, but not in the song. Nobody knows on which string: only its time and its name are shown, across the whole floor
+void FretboardView::paintExtraNotes()
+{
+    static const double sameTime = 0.03;
+    const std::vector<const NoteResult *> &extras = extraNotes();
+    for (size_t i = 0; i < extras.size();)
+    {
+        const double time = playedNote(*extras[i])->time, delay = time - scene->time;
+        QStringList names;
+        for (; i < extras.size() && std::abs(playedNote(*extras[i])->time - time) <= sameTime; i++) names << noteName(playedNote(*extras[i])->pitch);
+        if (delay < 0 || delay > scene->visibleTime) continue;
+
+        const qreal scale = scaleAt(delay), bottom = top + neckHeight;
+        const QPointF end = project({right, bottom}, delay);
+        painter->setPen(QPen(reviewColors.mistake, 2, Qt::DotLine));
+        painter->drawLine(project({left, bottom}, delay), end);
+        const qreal size = std::max(11., 20 * scale);
+        QFont font = painter->font();
+        font.setPixelSize(qRound(size));
+        font.setWeight(QFont::DemiBold);
+        const qreal textWidth = QFontMetricsF(font).horizontalAdvance(names.join(" "));
+        const QPointF cross(std::min(end.x() + size, width - textWidth - size * 1.5), end.y() - size * 0.8);
+        paintCross(painter, cross, size * 0.35);
+        paintText(cross + QPointF(size * 0.8 + textWidth / 2, 0), names.join(" "), size, reviewColors.mistake.lighter(140));
+    }
 }
 
 //the sound does not tell on which string a note was played: the expected place, or else the closest one

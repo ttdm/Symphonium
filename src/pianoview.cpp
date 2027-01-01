@@ -19,6 +19,7 @@ void PianoView::paint(QPainter *painter, const QSize &size, const Scene &scene)
     width = size.width();
     height = size.height();
 
+    readReview(scene);
     findRange();
     setKeySizes();
     playedNotes.clear();
@@ -27,6 +28,7 @@ void PianoView::paint(QPainter *painter, const QSize &size, const Scene &scene)
         if (scene.showOctaves) paintOctaves();
         if (scene.measures) paintMeasures(); //behind the notes
         paintNotes();
+        if (scene.review) paintReviewMarks(); //above all the notes
     }
     paintPiano(); //above the notes, that go "under" it
 }
@@ -172,8 +174,9 @@ void PianoView::paintMeasures()
 void PianoView::paintNotes()
 {
     const float maxTime = scene->time + scene->visibleTime;
-    for (const SongNote &note : *scene->notes)
+    for (size_t i = 0; i < scene->notes->size(); i++)
     {
+        const SongNote &note = (*scene->notes)[i];
         const float start = note.start, end = note.end;
         if (start > maxTime + 0.05) continue;
         if (end < scene->time - 0.05) continue;
@@ -188,6 +191,12 @@ void PianoView::paintNotes()
         const qreal top = std::min<qreal>(timeToY(end) + visualOffset, bottom - 6);
         const QRectF rect(noteLeft(key) + 0.5, top, noteWidth(key) - 1, bottom - top);
         const qreal radius = std::min({5., rect.width() / 3, rect.height() / 3});
+        if (const NoteResult *result = resultOf(i))
+        {
+            paintReviewedNote(*result, rect, radius);
+            if (start < scene->time && end > scene->time) playedNotes[key] = colorOf(*result);
+            continue;
+        }
         painter->setPen(Qt::NoPen);
         painter->setBrush(isInactive ? QColor(Qt::gray) : isBlackKey(key) ? trackColor.darker(125) : trackColor);
         painter->drawRoundedRect(rect, radius, radius);
@@ -198,6 +207,76 @@ void PianoView::paintNotes()
             if (isInactive) playedNotes.insert({key, inactiveKeyColor}); //does not replace an active note
         }
     }
+}
+
+void PianoView::paintReviewedNote(const NoteResult &result, const QRectF &rect, qreal radius)
+{
+    const QColor color = colorOf(result);
+    QColor fill = color;
+    if (result.kind == NoteKind::WrongPitch || result.kind == NoteKind::Uncertain) fill.setAlpha(85);
+    if (result.kind == NoteKind::Missed) fill = Qt::transparent;
+    painter->setBrush(fill);
+    if (result.kind == NoteKind::Correct) painter->setPen(Qt::NoPen);
+    else painter->setPen(QPen(color, 1.6, result.kind == NoteKind::Missed ? Qt::DashLine : Qt::SolidLine));
+    painter->drawRoundedRect(result.kind == NoteKind::Correct ? rect : rect.adjusted(0.8, 0.8, -0.8, -0.8), radius, radius);
+}
+
+//when and where the player really played
+void PianoView::paintReviewMarks()
+{
+    const auto isVisible = [this](double time) { return time >= scene->time - 0.05 && time <= scene->time + scene->visibleTime + 0.05; };
+    std::vector<QPointF> labels;
+    const auto paintLabel = [&](const QPointF &at, const QString &text, const QColor &color) {
+        for (const QPointF &label : labels) if (std::abs(label.x() - at.x()) < 34 && std::abs(label.y() - at.y()) < 12) return;
+        labels.push_back(at);
+        painter->setPen(color);
+        painter->drawText(at, text);
+    };
+    QFont font = painter->font();
+    font.setPixelSize(12);
+    painter->setFont(font);
+
+    for (size_t i = 0; i < scene->notes->size(); i++)
+    {
+        const NoteResult *result = resultOf(i);
+        if (!result) continue;
+        const SongNote &note = (*scene->notes)[i];
+        const int key = note.transposed(scene->transpose);
+        if (key < 0 || key > 127 || !isVisible(note.start)) continue;
+        const qreal x = noteLeft(key), w = noteWidth(key), y = timeToY(note.start) + visualOffset - 1;
+
+        if (const PlayedNote *played = playedNote(*result))
+        {
+            const qreal playedY = timeToY(played->time) + visualOffset - 1;
+            if (isOff(*result))
+            {
+                painter->fillRect(QRectF(x - 1, playedY - 2.5, w + 2, 5), QColor(27, 27, 30));
+                painter->fillRect(QRectF(x - 1, playedY - 1, w + 2, 2), Qt::white);
+            }
+            if (result->kind == NoteKind::WrongPitch)
+            {
+                const QPointF cross(playedX(played->pitch), playedY);
+                painter->setPen(QPen(reviewColors.mistake, 1.5));
+                painter->drawLine(QPointF(x + w / 2, y), cross);
+                paintCross(painter, cross, 5);
+            }
+        }
+        if (w < 14) continue; //too many labels
+        const QString text = result->kind == NoteKind::Uncertain ? "?" : timingText(*result);
+        if (!text.isEmpty()) paintLabel({x + w + 4, y}, text, scene->lineColor(200));
+    }
+    for (const NoteResult *extra : extraNotes())
+    {
+        const PlayedNote *played = playedNote(*extra);
+        if (isVisible(played->time)) paintCross(painter, {playedX(played->pitch), qreal(timeToY(played->time) + visualOffset - 1)}, 5);
+    }
+}
+
+qreal PianoView::playedX(int pitch) const
+{
+    if (pitch < minNote) return 8;
+    if (pitch > maxNote) return width - 8;
+    return noteLeft(pitch) + noteWidth(pitch) / 2.;
 }
 
 QColor PianoView::pressedKeyColor(int key) const

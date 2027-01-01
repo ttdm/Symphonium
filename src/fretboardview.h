@@ -25,7 +25,8 @@ private:
     void paintNeck();
     void paintNotes();
     void paintFrame(const Place &place, const QColor &color, qreal opacity, qreal line);
-    void paintNote(const SongNote &note, const Place &place);
+    void paintNote(const SongNote &note, const Place &place, const NoteResult *result);
+    void paintExtraNotes();
     void paintPressedNotes();
     void paintUnreachableNotes();
     void paintText(const QPointF &center, const QString &text, qreal size, const QColor &color);

@@ -34,6 +34,7 @@ void DisplayArea::getParamsFromManager(GameManager *manager)
 
     scene.hasSong = manager->isMidiSelectedFileValid;
     scene.notes = manager->songNotes;
+    scene.review = manager->review;
     scene.time = manager->songTime;
     scene.visibleTime = options.visibleTime;
     scene.transpose = manager->transpose;

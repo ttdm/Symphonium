@@ -309,6 +309,7 @@ void GameManager::selectMIDIFile(QString path)
     //error should never happen since all files in library have already been opened by midifile but you never know.
     const bool success = readMIDIFile(midifile, path);
     songNotes = std::make_shared<SongNotes>();
+    review = nullptr; //its indexes are the ones of the previous notes
     if ( !success )
     {
         notify(QObject::tr("Unable to read this file."));

@@ -4,12 +4,14 @@
 #define INSTRUMENTVIEW_H
 
 #include <QColor>
+#include <QPointF>
 #include <QSize>
 #include <QVector>
 
 #include <set>
 #include <vector>
 
+#include "reviewresult.h"
 #include "songnotes.h"
 
 class QPainter;
@@ -20,6 +22,7 @@ struct Scene
 {
     bool hasSong = false;
     SharedNotes notes = std::make_shared<SongNotes>();
+    SharedReview review; // null outside of the Review mode
     double time = -2, visibleTime = 5; // in seconds
     int transpose = 0;
     int selectedTrack = 0; // 0 : all of them
@@ -51,6 +54,26 @@ public:
 
 protected:
     static const QColor wrongNoteColor;
+
+    // ---- Review mode ----
+    struct ReviewColors { QColor onTime, late, early, mistake, uncertain; };
+    static const ReviewColors reviewColors;
+
+    void readReview(const Scene &scene); // at the beginning of paint()
+    const NoteResult *resultOf(size_t note) const { return note < results.size() ? results[note] : nullptr; } // null: not in what was played
+    const std::vector<const NoteResult *> &extraNotes() const { return extras; } // their played note exists
+    const PlayedNote *playedNote(const NoteResult &result) const; // null if there is none
+
+    static bool isOff(const NoteResult &result); // too early or too late
+    static QColor colorOf(const NoteResult &result);
+    static QString timingText(const NoteResult &result); // empty if it is on time
+    static QString noteName(int pitch);
+    static void paintCross(QPainter *painter, const QPointF &center, qreal radius);
+
+private:
+    SharedReview review;
+    SharedNotes reviewedNotes;
+    std::vector<const NoteResult *> results, extras; // results: by note of the song
 };
 
 #endif // INSTRUMENTVIEW_H

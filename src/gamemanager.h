@@ -9,6 +9,7 @@
 #include "RTMIDI/RtMidi.h"
 
 #include "gameoptions.h"
+#include "reviewresult.h"
 #include "songnotes.h"
 
 #include <QElapsedTimer>
@@ -54,6 +55,7 @@ public:
     GameOptions options; //all game options that can be set up from config file.
 
     SharedNotes songNotes = std::make_shared<SongNotes>(); //of the midifile
+    SharedReview review; //what the Review mode displays, about songNotes. Null outside of this mode
     std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
 
     //Game live and moving variables

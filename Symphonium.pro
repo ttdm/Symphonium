@@ -84,6 +84,7 @@ HEADERS += \
     src/librarypanel.h \
     src/pianoview.h \
     src/preferences.h \
+    src/reviewresult.h \
     src/songnotes.h \
     src/symphonium.h \
     src/theme.h \

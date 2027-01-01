@@ -3,6 +3,8 @@
 #ifndef PIANOVIEW_H
 #define PIANOVIEW_H
 
+#include <QRectF>
+
 #include <map>
 
 #include "instrumentview.h"
@@ -19,6 +21,9 @@ private:
     void paintOctaves();
     void paintMeasures();
     void paintNotes();
+    void paintReviewedNote(const NoteResult &result, const QRectF &rect, qreal radius);
+    void paintReviewMarks();
+    qreal playedX(int pitch) const; //center of the key, or the side if it is not displayed
     void paintPiano();
     void paintKey(int note, const QColor &pressed, int alpha);
 
