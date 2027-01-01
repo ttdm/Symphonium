@@ -32,6 +32,16 @@ jobs:
           version: ${{ env.QT }}
           arch: linux_gcc_64
           cache: true
+      - name: Tests (with memory error detection)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          ASAN_OPTIONS: detect_leaks=0
+          UBSAN_OPTIONS: halt_on_error=1
+        run: |
+          mkdir build-tests && cd build-tests
+          qmake ../tests/tests.pro CONFIG+="debug sanitizer sanitize_address sanitize_undefined"
+          make -j"$(nproc)"
+          timeout 300 ./tests
       - name: Build
         run: |
           qmake PREFIX=/usr Symphonium.pro
@@ -76,6 +86,12 @@ jobs:
           tools: "tools_mingw1310,qt.tools.win64_mingw1310"
           add-tools-to-path: true
           cache: true
+      - name: Tests
+        run: |
+          mkdir build-tests | Out-Null; cd build-tests
+          qmake ../tests/tests.pro; if ($LASTEXITCODE) { exit 1 }
+          mingw32-make -j4; if ($LASTEXITCODE) { exit 1 }
+          ./release/tests.exe; if ($LASTEXITCODE) { exit 1 }
       - name: Build
         run: |
           qmake Symphonium.pro; if ($LASTEXITCODE) { exit 1 }
@@ -113,6 +129,12 @@ jobs:
           version: ${{ env.QT }}
           arch: clang_64
           cache: true
+      - name: Tests
+        run: |
+          mkdir build-tests && cd build-tests
+          qmake ../tests/tests.pro
+          make -j"$(sysctl -n hw.ncpu)"
+          ./tests
       - name: Build (Intel + Apple Silicon)
         run: |
           qmake Symphonium.pro QMAKE_APPLE_DEVICE_ARCHS="x86_64 arm64"

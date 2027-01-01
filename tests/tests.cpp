@@ -289,6 +289,27 @@ private slots:
         QCOMPARE(notesOn(m.midiout->sent)[60], 3); // at 0 s, about 1 s and about 2 s
     }
 
+    void library_everyNoteIsPlayedOnce()
+    {
+        int files = 0;
+        QDirIterator it(QFINDTESTDATA("../MIDIlibrary"), {"*.mid"}, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext())
+        {
+            const QString path = it.next();
+            GameManager m;
+            load(m, path);
+            QVERIFY2(m.isMidiSelectedFileValid, qPrintable(path));
+            size_t expected = 0, sent = 0;
+            for (int t = 0; t < m.midifile.getTrackCount(); t++)
+                for (int e = 0; e < m.midifile[t].getEventCount(); e++) if (m.midifile[t][e].isNoteOn()) expected++;
+            while (m.songTime < m.songDuration + 0.1) m.advance(0.05);
+            for (const MidiMsg &msg : m.midiout->sent) if (isOn(msg)) sent++;
+            QVERIFY2(sent == expected && sounding(m.midiout->sent).empty(), qPrintable(QString("%1: %2 notes, %3 sent").arg(path).arg(expected).arg(sent)));
+            files++;
+        }
+        QVERIFY(files > 0);
+    }
+
     // ---- MIDI messages ----
 
     void U13_transposeOutOfRange()
