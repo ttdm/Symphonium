@@ -102,7 +102,8 @@ def midi(tempo, notes):
     return chunk(b"MThd", b"".join(n.to_bytes(2, "big") for n in (0, 1, TICKS))) + chunk(b"MTrk", bytes(track))
 
 
-folder = Path(__file__).parent / "Bass exercises"
-folder.mkdir(exist_ok=True)
-for index, (name, (tempo, notes)) in enumerate(EXERCISES.items(), 1):
-    (folder / f"{index:02} {name}.mid").write_bytes(midi(tempo, notes))
+if __name__ == "__main__":
+    folder = Path(__file__).parent / "Bass exercises"
+    folder.mkdir(exist_ok=True)
+    for index, (name, (tempo, notes)) in enumerate(EXERCISES.items(), 1):
+        (folder / f"{index:02} {name}.mid").write_bytes(midi(tempo, notes))

@@ -179,10 +179,16 @@ private slots:
         QVERIFY(m.songTime > 1.4);
     }
 
+    void goodPlayerIsNeverBlocked_data()
+    {
+        QTest::addColumn<QString>("folder");
+        for (const char *folder : {"0 Beginner", "1 Intermediate 1"}) QTest::newRow(folder) << folder;
+    }
     void goodPlayerIsNeverBlocked()
     {
+        QFETCH(QString, folder);
         int files = 0;
-        QDirIterator it(QFINDTESTDATA("../../MIDIlibrary/1 Intermediate 1"), {"*.mid"}, QDir::Files);
+        QDirIterator it(QFINDTESTDATA("../../MIDIlibrary/" + folder), {"*.mid"}, QDir::Files);
         while (it.hasNext())
         {
             const QString path = it.next();
