@@ -257,6 +257,18 @@ private slots:
         QTRY_VERIFY(released(60) && released(64));
     }
 
+    void noNoteIsStuckAfterClosing()
+    {
+        launch({song({{0, 0.01, 9, 60}})});
+        child<QCheckBox>("forwardKeyboard")->setChecked(true);
+        refresh();
+        pressKey(70);
+        trigger("actionPlay_Pause");
+        QTRY_COMPARE(sounding(sent()), std::set<int>({60, 70}));
+        window.reset();
+        QVERIFY(sounding(sent()).empty());
+    }
+
     void pedalIsReleasedOnPause()
     {
         const MidiMsg pedalDown = {0xB5, 64, 127}, pedalUp = {0xB5, 64, 0};
@@ -437,6 +449,7 @@ private slots:
         QTRY_VERIFY(sounding(RtMidiOut::sent()).empty()); // the note is not stuck on the previous channel
         slider()->setValue(0);
         trigger("actionStop");
+        waitForTheEngine(); // the note may just have been played again
         trigger("actionPlay_Pause");
         QTRY_COMPARE(sounding(RtMidiOut::sent()), std::set<int>({3 * 128 + 60}));
         relaunch();
@@ -459,6 +472,7 @@ private slots:
         QTRY_VERIFY(sounding(RtMidiOut::sent()).empty()); // the note is not stuck on the previous channel
         slider()->setValue(0);
         trigger("actionStop");
+        waitForTheEngine(); // the note may just have been played again
         trigger("actionPlay_Pause");
         QTRY_COMPARE(sounding(RtMidiOut::sent()), std::set<int>({3 * 128 + 40}));
         trigger("actionPreferences");
@@ -722,14 +736,16 @@ private slots:
     {
         launch({song({{0, 5, 9, 60}})});
         QSlider *volume = child<QSlider>("volumeSlider");
+        waitForTheEngine(); // the messages of the new song
         const size_t before = sent().size();
-        int refreshes = 0;
-        for (int value = 100; value >= 20; value--, refreshes++) // dragged quickly
+        QElapsedTimer timer;
+        timer.start();
+        for (int value = 100; value >= 20; value--) // dragged quickly
         {
             volume->setValue(value);
             refresh();
         }
-        QVERIFY(sent().size() - before <= size_t(refreshes)); // the notes have to go through the same cable
+        QVERIFY(sent().size() - before <= size_t(timer.elapsed() / 4 + 2)); // the notes have to go through the same cable
         std::map<int, int> expected;
         for (int channel = 0; channel < 16; channel++) expected[channel] = 64 * 20 / 100;
         const auto last = []() {

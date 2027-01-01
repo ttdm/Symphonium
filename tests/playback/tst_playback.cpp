@@ -54,6 +54,13 @@ class TestPlayback : public QObject
         return changes;
     }
 
+    static std::map<int, int> volumes(const std::vector<MidiMsg> &sent) // last one of each channel
+    {
+        std::map<int, int> last;
+        for (const MidiMsg &msg : sent) if ((msg[0] & 0xf0) == 0xb0 && msg[1] == 7) last[msg[0] & 0x0f] = msg[2];
+        return last;
+    }
+
 private slots:
     void init() { sandbox.reset(new Sandbox); }
     void cleanup() { sandbox.reset(); }
@@ -62,7 +69,7 @@ private slots:
     {
         GameManager m;
         load(m, song({{0, 59, 60, 60}}));
-        m.songTime = 0;
+        m.seek(0);
         QElapsedTimer clock;
         clock.start();
         m.qtime.restart();
@@ -125,7 +132,7 @@ private slots:
         m.isIntervalOn = true;
         m.intInitTime = 5;
         m.intFinalTime = 10;
-        m.songTime = 2.5;
+        m.seek(2.5);
         play(m, 9); // 2.5 s before, 5 s, and not yet the next loop
         const auto count = notesOn(RtMidiOut::sent());
         for (int i = 0; i < 40; i++)
@@ -144,7 +151,7 @@ private slots:
         m.isIntervalOn = true;
         m.intInitTime = 1;
         m.intFinalTime = 3;
-        m.songTime = 0.5;
+        m.seek(0.5);
         while (m.songTime < 3.4) play(m, 0.004);
         play(m, 0.3);
         QVERIFY(m.songTime < 1.5); // looped
@@ -174,8 +181,8 @@ private slots:
         QCOMPARE(m.transpose, 0);
         QCOMPARE(m.restreamMIDIIn, false);
         QCOMPARE(m.isIntervalOn, false);
-        QCOMPARE(int(m.lastMIDIVolume[3]), 103);
-        for (int c = 0; c < 16; c++) if (c != 3) QCOMPARE(int(m.lastMIDIVolume[c]), 64);
+        const std::map<int, int> expected = {{3, 103}}; // the others are not sent again
+        QCOMPARE(volumes(RtMidiOut::sent()), expected);
     }
 
     void notesTransposedOutOfRangeAreNotSent()
@@ -185,7 +192,7 @@ private slots:
         for (int transpose : {50, -50})
         {
             m.transpose = transpose;
-            m.songTime = 0;
+            m.seek(0);
             play(m, 0.6);
         }
         for (const MidiMsg &msg : RtMidiOut::sent()) for (size_t i = 1; i < msg.size(); i++) QVERIFY(msg[i] < 128);
@@ -198,7 +205,7 @@ private slots:
     {
         GameManager m;
         load(m, band());
-        m.songTime = 0;
+        m.seek(0);
         play(m, 1.2);
         QCOMPARE(channelsOfNotes(RtMidiOut::sent()), std::set<int>({0, 9}));
         play(m, 1); // the end of the percussion does not stop the note of the melody
@@ -211,7 +218,7 @@ private slots:
     {
         GameManager m;
         load(m, band());
-        m.songTime = 0;
+        m.seek(0);
         play(m, 1.2);
         QCOMPARE(sounding(RtMidiOut::sent()).size(), size_t(3));
         m.silence();
@@ -223,7 +230,7 @@ private slots:
         GameManager m;
         load(m, band());
         m.transpose = 5;
-        m.songTime = 0;
+        m.seek(0);
         play(m, 1.2);
         QCOMPARE(sounding(RtMidiOut::sent()), std::set<int>({65, 69, 9 * 128 + 60}));
     }
@@ -233,7 +240,7 @@ private slots:
         GameManager m;
         load(m, band());
         m.options.separateChannelsChoice = true;
-        m.songTime = 0;
+        m.seek(0);
         play(m, 1.2);
         QCOMPARE(sounding(RtMidiOut::sent()), std::set<int>({60, 3 * 128 + 64, 9 * 128 + 60}));
         m.silence();
@@ -246,11 +253,11 @@ private slots:
         load(m, instruments());
         m.options.separateChannelsChoice = true;
         m.silence(); // called by every jump
-        m.songTime = 2.5;
+        m.seek(2.5);
         play(m, 0.1);
         const std::vector<MidiMsg> second = {{0xb3, 0, 8}, {0xc3, 41}};
         QCOMPARE(instrumentChanges(RtMidiOut::sent(), 3), second);
-        QCOMPARE(int(m.lastMIDIVolume[3]), 100);
+        QCOMPARE(volumes(RtMidiOut::sent())[3], 100);
 
         RtMidiOut::clearSent();
         m.silence(); // a pause: the device already knows the instruments
@@ -258,7 +265,7 @@ private slots:
         QVERIFY(instrumentChanges(RtMidiOut::sent(), 3).empty());
 
         m.silence();
-        m.songTime = 1;
+        m.seek(1);
         play(m, 0.1);
         const std::vector<MidiMsg> first = {{0xb3, 0, 0}, {0xc3, 40}};
         QCOMPARE(instrumentChanges(RtMidiOut::sent(), 3), first);
@@ -268,7 +275,7 @@ private slots:
     {
         GameManager m;
         load(m, instruments());
-        m.songTime = 0;
+        m.seek(0);
         play(m, 1);
         RtMidiOut::clearSent();
         m.selectMIDIFile(song({{0, 1, 2, 60}}));
@@ -294,7 +301,7 @@ private slots:
         m.options.separateChannelsChoice = separate;
         m.gameMode = mode;
         m.selectedTrack = 3;
-        m.songTime = 1;
+        m.seek(1);
         play(m, 2.2);
         const std::vector<MidiMsg> expected = {{0xc3, 40}, {0xb3, 0, 8}, {0xc3, 41}};
         QCOMPARE(instrumentChanges(RtMidiOut::sent(), 3), separate ? expected : std::vector<MidiMsg>());

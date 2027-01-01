@@ -46,7 +46,7 @@ private slots:
         load(m, song({{0, 0.1, 1, 60}, {1, 0.1, 1, 40}}, 2));
         m.gameMode = 2;
         m.selectedTrack = 1;
-        m.songTime = 0;
+        m.seek(0);
         play(m, 0.11);
         QCOMPARE(notesOn(RtMidiOut::sent())[40], 1);
         for (const MidiMsg &message : RtMidiOut::sent()) m.midiin->receive(message);
@@ -156,6 +156,21 @@ private slots:
         press(m, 60);
         m.connectRTMIDIobjects2ports(0, 0);
         QVERIFY(m.currPressedNotes.empty());
+    }
+
+    void noNoteIsStuckOnThePreviousDevice()
+    {
+        RtMidiOut::ports = {"Synth", "Other"};
+        GameManager m;
+        load(m, song({{0, 0.1, 5, 60}}));
+        m.restreamMIDIIn = true;
+        m.seek(0);
+        play(m, 0.2);
+        m.midiin->receive({0x95, 70, 80});
+        QCOMPARE(sounding(RtMidiOut::sent()), std::set<int>({60, 5 * 128 + 70}));
+        m.connectRTMIDIobjects2ports(0, 1);
+        QVERIFY(sounding(RtMidiOut::sent()).empty());
+        QCOMPARE(RtMidiOut::instance.load()->openedPort.load(), 1);
     }
 
     void keyReleasedAfterTheSongRestarted_data()
