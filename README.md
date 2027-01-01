@@ -1,8 +1,8 @@
-# Synphonium v1.0
+# Symphonium
 
 A tool to help when learning to play the piano.
 
-To download the latest versions on all platforms, see [this post](https://github.com/ttdm/Symphonium/issues/11).
+To download the latest versions on all platforms, see the [releases](https://github.com/ttdm/symphonium/releases/latest).
 You can also find around 40 MIDI files to download on the [website](https://symphonium.net/). 
 
 The following ReadMe is focused on technical users that would want to build the project from its sources.

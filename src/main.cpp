@@ -25,6 +25,7 @@ static int selfTest(QApplication &app, const QString &screenshotPath)
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
+    a.setApplicationVersion(APP_VERSION);
     const QStringList args = a.arguments();
     if (args.value(1) == "--self-test") return selfTest(a, args.value(2));
 
