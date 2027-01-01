@@ -215,6 +215,8 @@ void MidiEngine::read(NoteEvent &event)
     event.isEcho = event.source == Source::Keyboard && isEcho(event);
     event.songTime = current.at(event.time);
     event.speed = current.speed;
+    event.jump = current.jump;
+    event.restarts = current.restarts;
     if (isForwarding && event.source == Source::Keyboard && !event.isEcho) forward(event);
 
     const std::lock_guard lock(mutex);

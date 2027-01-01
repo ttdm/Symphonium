@@ -283,6 +283,282 @@
         <source>Unable to read this file.</source>
         <translation>Nie można odczytać tego pliku.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>Nie można zapisać tego, co grasz, w %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Ta zapisana sesja jest uszkodzona i została pominięta: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPanel</name>
+    <message>
+        <source>C C# D D# E F F# G G# A A# B</source>
+        <extracomment>The names of the 12 notes, separated by spaces</extracomment>
+        <translation>C C# D D# E F F# G G# A A# H</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <extracomment>milliseconds</extracomment>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <source>Well balanced (±%1)</source>
+        <translation>Wyważone (±%1)</translation>
+    </message>
+    <message>
+        <source>Too loud</source>
+        <translation>Za głośno</translation>
+    </message>
+    <message>
+        <source>Too quiet</source>
+        <translation>Za cicho</translation>
+    </message>
+    <message>
+        <source>On time (±%1)</source>
+        <translation>Na czas (±%1)</translation>
+    </message>
+    <message>
+        <source>Late</source>
+        <translation>Za późno</translation>
+    </message>
+    <message>
+        <source>Early</source>
+        <translation>Za wcześnie</translation>
+    </message>
+    <message>
+        <source>Missed</source>
+        <translation>Pominięte</translation>
+    </message>
+    <message>
+        <source>Wrong or extra</source>
+        <translation>Błędna lub dodatkowa</translation>
+    </message>
+    <message>
+        <source>Not sure</source>
+        <translation>Niepewne</translation>
+    </message>
+    <message>
+        <source>Trend</source>
+        <translation>Tendencja</translation>
+    </message>
+    <message>
+        <source>When it was played</source>
+        <translation>Moment zagrania</translation>
+    </message>
+    <message>
+        <source>mistakes</source>
+        <translation>błędy</translation>
+    </message>
+    <message>
+        <source>measure</source>
+        <translation>takt</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Czas</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Głośność</translation>
+    </message>
+    <message>
+        <source>List of mistakes</source>
+        <translation>Lista błędów</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>Gdzie</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Nuta</translation>
+    </message>
+    <message>
+        <source>What happened</source>
+        <translation>Co się stało</translation>
+    </message>
+    <message>
+        <source>Remove my usual difference (%1)</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Odejmij moje zwykłe odchylenie (%1)</translation>
+    </message>
+    <message>
+        <source>Comparing what you played with the song...</source>
+        <translation>Porównywanie Twojej gry z utworem...</translation>
+    </message>
+    <message>
+        <source>Nothing to review yet: choose Play, then play this song.</source>
+        <translation>Nie ma jeszcze czego przeglądać: wybierz „Graj” i zagraj ten utwór.</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Wszystkie</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Nuty</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <extracomment>%1 and %2 are numbers of notes</extracomment>
+        <translation>Poprawne</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 z %2</translation>
+    </message>
+    <message>
+        <source>%1 within %2</source>
+        <translation>%1 w granicach %2</translation>
+    </message>
+    <message>
+        <source>Wrong</source>
+        <translation>Błędne</translation>
+    </message>
+    <message>
+        <source>Extra</source>
+        <translation>Dodatkowe</translation>
+    </message>
+    <message>
+        <source>Not heard well enough: they are not counted</source>
+        <translation>Niedostatecznie słyszalne: nie są liczone</translation>
+    </message>
+    <message>
+        <source>You played in a higher octave: the notes are still right.</source>
+        <translation>Grano w wyższej oktawie: nuty nadal są poprawne.</translation>
+    </message>
+    <message>
+        <source>You played in a lower octave: the notes are still right.</source>
+        <translation>Grano w niższej oktawie: nuty nadal są poprawne.</translation>
+    </message>
+    <message>
+        <source>Usually late by</source>
+        <translation>Zwykłe spóźnienie</translation>
+    </message>
+    <message>
+        <source>Usually early by</source>
+        <translation>Zwykłe wyprzedzenie</translation>
+    </message>
+    <message>
+        <source>A part of it may come from your devices</source>
+        <translation>Część może wynikać z Twoich urządzeń</translation>
+    </message>
+    <message>
+        <source>Regularity</source>
+        <translation>Równomierność</translation>
+    </message>
+    <message>
+        <source>Variation from one note to another</source>
+        <translation>Różnice między kolejnymi nutami</translation>
+    </message>
+    <message>
+        <source>Nothing to compare: all the notes of this file, or of your keyboard, have the same volume.</source>
+        <translation>Nie ma czego porównać: wszystkie nuty tego pliku lub Twojej klawiatury mają tę samą głośność.</translation>
+    </message>
+    <message>
+        <source>Contrasts</source>
+        <translation>Dynamika</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>Compared to those of the song</source>
+        <translation>W porównaniu z utworem</translation>
+    </message>
+    <message>
+        <source>Balance of the tracks</source>
+        <translation>Balans ścieżek</translation>
+    </message>
+    <message>
+        <source>A bit too loud: %1</source>
+        <translation>Trochę za głośno: %1</translation>
+    </message>
+    <message>
+        <source>A bit too quiet: %1</source>
+        <translation>Trochę za cicho: %1</translation>
+    </message>
+    <message>
+        <source>Passages to work on</source>
+        <translation>Fragmenty do poćwiczenia</translation>
+    </message>
+    <message>
+        <source>Nothing stands out: the mistakes are isolated.</source>
+        <translation>Nic się nie wyróżnia: błędy są pojedyncze.</translation>
+    </message>
+    <message>
+        <source>Measure %1</source>
+        <translation>Takt %1</translation>
+    </message>
+    <message>
+        <source>Measures %1 to %2</source>
+        <translation>Takty od %1 do %2</translation>
+    </message>
+    <message>
+        <source>missed: %1</source>
+        <translation>pominięte: %1</translation>
+    </message>
+    <message>
+        <source>wrong: %1</source>
+        <translation>błędne: %1</translation>
+    </message>
+    <message>
+        <source>extra: %1</source>
+        <translation>dodatkowe: %1</translation>
+    </message>
+    <message>
+        <source>irregular</source>
+        <translation>nierówno</translation>
+    </message>
+    <message>
+        <source>Replay at %1%</source>
+        <translation>Powtórz z %1%</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Pokaż</translation>
+    </message>
+    <message>
+        <source>measure %1</source>
+        <translation>takt %1</translation>
+    </message>
+    <message>
+        <source>Not played</source>
+        <translation>Nie zagrano</translation>
+    </message>
+    <message>
+        <source>Extra note</source>
+        <translation>Dodatkowa nuta</translation>
+    </message>
+    <message>
+        <source>Not heard well enough</source>
+        <translation>Niedostatecznie słyszalna</translation>
+    </message>
+    <message>
+        <source>Played: %1</source>
+        <translation>Zagrano: %1</translation>
+    </message>
+    <message>
+        <source>On time</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Na czas</translation>
+    </message>
+    <message>
+        <source>%1 late</source>
+        <translation>%1 za późno</translation>
+    </message>
+    <message>
+        <source>%1 early</source>
+        <translation>%1 za wcześnie</translation>
+    </message>
+    <message>
+        <source>Volume in the balance of the song</source>
+        <translation>Głośność zgodna z utworem</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>
@@ -410,6 +686,11 @@
         <translation>Graj</translation>
     </message>
     <message>
+        <source>Review</source>
+        <comment>mode: see what was played, after playing</comment>
+        <translation>Przejrzyj</translation>
+    </message>
+    <message>
         <source>Listen to the song</source>
         <translation>Posłuchaj utworu</translation>
     </message>
@@ -420,6 +701,10 @@
     <message>
         <source>Play along with the song</source>
         <translation>Graj razem z utworem</translation>
+    </message>
+    <message>
+        <source>See what you played right, late or wrong</source>
+        <translation>Zobacz, co zagrano dobrze, za późno lub źle</translation>
     </message>
     <message>
         <source>Tracks to play</source>
@@ -570,6 +855,22 @@
     <message>
         <source>You can listen to the songs, but not play them.</source>
         <translation>Możesz słuchać utworów, ale nie możesz ich grać.</translation>
+    </message>
+    <message>
+        <source>What you played was compared with the song.</source>
+        <translation>Twoja gra została porównana z utworem.</translation>
+    </message>
+    <message>
+        <source>This passage is repeated at %1% of the speed.</source>
+        <translation>Ten fragment jest powtarzany z prędkością %1%.</translation>
+    </message>
+    <message>
+        <source>See the review</source>
+        <translation>Zobacz podsumowanie</translation>
+    </message>
+    <message>
+        <source>Back to the review</source>
+        <translation>Wróć do podsumowania</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>

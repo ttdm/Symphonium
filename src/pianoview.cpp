@@ -193,8 +193,12 @@ void PianoView::paintNotes()
         const qreal radius = std::min({5., rect.width() / 3, rect.height() / 3});
         if (const NoteResult *result = resultOf(i))
         {
+            painter->setOpacity(scene->isSelected(note) ? 1 : 0.18);
             paintReviewedNote(*result, rect, radius);
-            if (start < scene->time && end > scene->time) playedNotes[key] = colorOf(*result);
+            const QRectF visible = rect & QRectF(0, 0, width, timeToY(scene->time)); //the keys are above the notes
+            if (scene->isSelected(note) && !visible.isEmpty()) addSpot(result, visible);
+            painter->setOpacity(1);
+            if (start < scene->time && end > scene->time && scene->isSelected(note)) playedNotes[key] = colorOf(*result);
             continue;
         }
         painter->setPen(Qt::NoPen);
@@ -242,13 +246,13 @@ void PianoView::paintReviewMarks()
         if (!result) continue;
         const SongNote &note = (*scene->notes)[i];
         const int key = note.transposed(scene->transpose);
-        if (key < 0 || key > 127 || !isVisible(note.start)) continue;
+        if (key < 0 || key > 127 || !isVisible(note.start) || !scene->isSelected(note)) continue;
         const qreal x = noteLeft(key), w = noteWidth(key), y = timeToY(note.start) + visualOffset - 1;
 
         if (const PlayedNote *played = playedNote(*result))
         {
             const qreal playedY = timeToY(played->time) + visualOffset - 1;
-            if (isOff(*result))
+            if (isLate(*result))
             {
                 painter->fillRect(QRectF(x - 1, playedY - 2.5, w + 2, 5), QColor(27, 27, 30));
                 painter->fillRect(QRectF(x - 1, playedY - 1, w + 2, 2), Qt::white);
@@ -262,13 +266,16 @@ void PianoView::paintReviewMarks()
             }
         }
         if (w < 14) continue; //too many labels
-        const QString text = result->kind == NoteKind::Uncertain ? "?" : timingText(*result);
+        const QString text = result->kind == NoteKind::Uncertain ? "?" : differenceText(*result);
         if (!text.isEmpty()) paintLabel({x + w + 4, y}, text, scene->lineColor(200));
     }
     for (const NoteResult *extra : extraNotes())
     {
         const PlayedNote *played = playedNote(*extra);
-        if (isVisible(played->time)) paintCross(painter, {playedX(played->pitch), qreal(timeToY(played->time) + visualOffset - 1)}, 5);
+        if (!isVisible(played->time)) continue;
+        const QPointF center(playedX(played->pitch), timeToY(played->time) + visualOffset - 1);
+        paintCross(painter, center, 5);
+        addSpot(extra, center, 7);
     }
 }
 

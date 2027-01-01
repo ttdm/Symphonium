@@ -7,6 +7,9 @@
 #include "reviewresult.h"
 #include "songnotes.h"
 
+#include <cstddef>
+#include <functional>
+
 // What was played in one go: a jump, a turn of the loop, another track or another transposition starts a new take.
 // A pause does not, as the times are those of the song.
 struct Take
@@ -23,10 +26,16 @@ struct Take
 // A played note without result is not a mistake: outside of the take, for another track, or too unclear.
 SharedReview reviewTake(const Take &take);
 
-struct Bar { double time; int number; }; // start of a measure, in seconds of the song
+// The same review as if the player had been "offset" real seconds earlier
+SharedReview removeOffset(const Review &review, double offset);
+
+// The track that an extra note looks like, among the notes that were expected. -1 if there is none
+int closestTrack(const PlayedNote &played, const SongNotes &notes, int transpose, const std::function<bool(std::size_t)> &wasExpected);
 
 struct ReviewSummary
 {
+    struct Bar { double time; int number; }; // start of a measure, in seconds of the song
+
     // Notes in unison count once, as they need a single key press
     int expected = 0, correct = 0, wrongPitch = 0, missed = 0, uncertain = 0, extra = 0;
     int onTime = 0;          // correct, and within ON_TIME
@@ -53,6 +62,6 @@ struct ReviewSummary
 };
 
 // "review" must come from reviewTake(take). Without bars, the passages are slices of 4 seconds.
-ReviewSummary summarize(const Take &take, const Review &review, const std::vector<Bar> &bars = {});
+ReviewSummary summarize(const Take &take, const Review &review, const std::vector<ReviewSummary::Bar> &bars = {});
 
 #endif // REVIEW_H

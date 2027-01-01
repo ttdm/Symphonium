@@ -523,7 +523,7 @@ static double mistakes(const NoteResult &result)
     return std::isnan(result.timing) ? 0 : std::min(std::abs(result.timing - result.trend) / 0.15, 1.);
 }
 
-static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::pair<double, const NoteResult *>> &results, const std::vector<Bar> &bars, double end)
+static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::pair<double, const NoteResult *>> &results, const std::vector<ReviewSummary::Bar> &bars, double end)
 {
     std::vector<ReviewSummary::Passage> slices;
     if (results.empty()) return slices;
@@ -531,7 +531,7 @@ static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::p
         if (!slices.empty()) slices.back().end = begin;
         slices.push_back({begin, end, number, number, 0, 0, 0, 0, 0, 0});
     };
-    for (const Bar &bar : bars) add(bar.time, bar.number);
+    for (const ReviewSummary::Bar &bar : bars) add(bar.time, bar.number);
     if (bars.empty()) for (double time = std::floor(results.front().first / 4) * 4; time < end; time += 4) add(time, -1);
     if (slices.empty()) return slices;
 
@@ -588,7 +588,37 @@ static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::p
     return passages;
 }
 
-ReviewSummary summarize(const Take &take, const Review &review, const std::vector<Bar> &bars)
+int closestTrack(const PlayedNote &played, const SongNotes &notes, int transpose, const std::function<bool(std::size_t)> &wasExpected)
+{
+    int track = -1;
+    double smallest = INFINITY;
+    for (std::size_t i = 0; i < notes.size(); i++)
+    {
+        const double distance = std::abs(notes[i].start - played.time) * 20 + std::abs(notes[i].transposed(transpose) - played.pitch); // 50 ms are worth a semitone
+        if (distance >= smallest || !wasExpected(i)) continue;
+        smallest = distance;
+        track = notes[i].track;
+    }
+    return track;
+}
+
+SharedReview removeOffset(const Review &review, double offset)
+{
+    auto moved = std::make_shared<Review>(review);
+    for (PlayedNote &note : moved->played)
+    {
+        note.time -= offset * note.speed;
+        note.end -= offset * note.speed;
+    }
+    for (NoteResult &result : moved->results)
+    {
+        result.timing -= offset;
+        result.trend -= offset;
+    }
+    return moved;
+}
+
+ReviewSummary summarize(const Take &take, const Review &review, const std::vector<ReviewSummary::Bar> &bars)
 {
     ReviewSummary summary;
     const std::vector<Expected> expected = keyPresses(take);

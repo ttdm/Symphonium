@@ -283,6 +283,282 @@
         <source>Unable to read this file.</source>
         <translation>Не удалось прочитать этот файл.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>Не удалось сохранить вашу игру в %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Эта сохранённая запись повреждена и была пропущена: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPanel</name>
+    <message>
+        <source>C C# D D# E F F# G G# A A# B</source>
+        <extracomment>The names of the 12 notes, separated by spaces</extracomment>
+        <translation>До До# Ре Ре# Ми Фа Фа# Соль Соль# Ля Ля# Си</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <extracomment>milliseconds</extracomment>
+        <translation>%1 мс</translation>
+    </message>
+    <message>
+        <source>Well balanced (±%1)</source>
+        <translation>Сбалансировано (±%1)</translation>
+    </message>
+    <message>
+        <source>Too loud</source>
+        <translation>Слишком громко</translation>
+    </message>
+    <message>
+        <source>Too quiet</source>
+        <translation>Слишком тихо</translation>
+    </message>
+    <message>
+        <source>On time (±%1)</source>
+        <translation>Вовремя (±%1)</translation>
+    </message>
+    <message>
+        <source>Late</source>
+        <translation>Поздно</translation>
+    </message>
+    <message>
+        <source>Early</source>
+        <translation>Рано</translation>
+    </message>
+    <message>
+        <source>Missed</source>
+        <translation>Пропущено</translation>
+    </message>
+    <message>
+        <source>Wrong or extra</source>
+        <translation>Неверная или лишняя</translation>
+    </message>
+    <message>
+        <source>Not sure</source>
+        <translation>Неясно</translation>
+    </message>
+    <message>
+        <source>Trend</source>
+        <translation>Тенденция</translation>
+    </message>
+    <message>
+        <source>When it was played</source>
+        <translation>Момент нажатия</translation>
+    </message>
+    <message>
+        <source>mistakes</source>
+        <translation>ошибки</translation>
+    </message>
+    <message>
+        <source>measure</source>
+        <translation>такт</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Время</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Громкость</translation>
+    </message>
+    <message>
+        <source>List of mistakes</source>
+        <translation>Список ошибок</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>Где</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Нота</translation>
+    </message>
+    <message>
+        <source>What happened</source>
+        <translation>Что произошло</translation>
+    </message>
+    <message>
+        <source>Remove my usual difference (%1)</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Убрать моё обычное отклонение (%1)</translation>
+    </message>
+    <message>
+        <source>Comparing what you played with the song...</source>
+        <translation>Сравнение вашей игры с произведением...</translation>
+    </message>
+    <message>
+        <source>Nothing to review yet: choose Play, then play this song.</source>
+        <translation>Пока нечего разбирать: выберите «Играть» и сыграйте это произведение.</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Все</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Ноты</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <extracomment>%1 and %2 are numbers of notes</extracomment>
+        <translation>Верно</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 из %2</translation>
+    </message>
+    <message>
+        <source>%1 within %2</source>
+        <translation>%1 в пределах %2</translation>
+    </message>
+    <message>
+        <source>Wrong</source>
+        <translation>Неверно</translation>
+    </message>
+    <message>
+        <source>Extra</source>
+        <translation>Лишние</translation>
+    </message>
+    <message>
+        <source>Not heard well enough: they are not counted</source>
+        <translation>Плохо слышны: не учитываются</translation>
+    </message>
+    <message>
+        <source>You played in a higher octave: the notes are still right.</source>
+        <translation>Вы играли в более высокой октаве: ноты всё равно считаются верными.</translation>
+    </message>
+    <message>
+        <source>You played in a lower octave: the notes are still right.</source>
+        <translation>Вы играли в более низкой октаве: ноты всё равно считаются верными.</translation>
+    </message>
+    <message>
+        <source>Usually late by</source>
+        <translation>Обычное опоздание</translation>
+    </message>
+    <message>
+        <source>Usually early by</source>
+        <translation>Обычное опережение</translation>
+    </message>
+    <message>
+        <source>A part of it may come from your devices</source>
+        <translation>Частично может быть вызвано устройствами</translation>
+    </message>
+    <message>
+        <source>Regularity</source>
+        <translation>Ровность</translation>
+    </message>
+    <message>
+        <source>Variation from one note to another</source>
+        <translation>Разброс от ноты к ноте</translation>
+    </message>
+    <message>
+        <source>Nothing to compare: all the notes of this file, or of your keyboard, have the same volume.</source>
+        <translation>Сравнивать нечего: все ноты этого файла или вашей клавиатуры имеют одинаковую громкость.</translation>
+    </message>
+    <message>
+        <source>Contrasts</source>
+        <translation>Нюансы</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>Compared to those of the song</source>
+        <translation>По сравнению с произведением</translation>
+    </message>
+    <message>
+        <source>Balance of the tracks</source>
+        <translation>Баланс дорожек</translation>
+    </message>
+    <message>
+        <source>A bit too loud: %1</source>
+        <translation>Немного громче, чем нужно: %1</translation>
+    </message>
+    <message>
+        <source>A bit too quiet: %1</source>
+        <translation>Немного тише, чем нужно: %1</translation>
+    </message>
+    <message>
+        <source>Passages to work on</source>
+        <translation>Отрывки для работы</translation>
+    </message>
+    <message>
+        <source>Nothing stands out: the mistakes are isolated.</source>
+        <translation>Ничего не выделяется: ошибки единичны.</translation>
+    </message>
+    <message>
+        <source>Measure %1</source>
+        <translation>Такт %1</translation>
+    </message>
+    <message>
+        <source>Measures %1 to %2</source>
+        <translation>Такты с %1 по %2</translation>
+    </message>
+    <message>
+        <source>missed: %1</source>
+        <translation>пропущено: %1</translation>
+    </message>
+    <message>
+        <source>wrong: %1</source>
+        <translation>неверно: %1</translation>
+    </message>
+    <message>
+        <source>extra: %1</source>
+        <translation>лишние: %1</translation>
+    </message>
+    <message>
+        <source>irregular</source>
+        <translation>неровно</translation>
+    </message>
+    <message>
+        <source>Replay at %1%</source>
+        <translation>Повторить на %1%</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Показать</translation>
+    </message>
+    <message>
+        <source>measure %1</source>
+        <translation>такт %1</translation>
+    </message>
+    <message>
+        <source>Not played</source>
+        <translation>Не сыграна</translation>
+    </message>
+    <message>
+        <source>Extra note</source>
+        <translation>Лишняя нота</translation>
+    </message>
+    <message>
+        <source>Not heard well enough</source>
+        <translation>Плохо слышна</translation>
+    </message>
+    <message>
+        <source>Played: %1</source>
+        <translation>Сыграно: %1</translation>
+    </message>
+    <message>
+        <source>On time</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Вовремя</translation>
+    </message>
+    <message>
+        <source>%1 late</source>
+        <translation>на %1 позже</translation>
+    </message>
+    <message>
+        <source>%1 early</source>
+        <translation>на %1 раньше</translation>
+    </message>
+    <message>
+        <source>Volume in the balance of the song</source>
+        <translation>Громкость соответствует произведению</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>
@@ -410,6 +686,11 @@
         <translation>Играть</translation>
     </message>
     <message>
+        <source>Review</source>
+        <comment>mode: see what was played, after playing</comment>
+        <translation>Разбор</translation>
+    </message>
+    <message>
         <source>Listen to the song</source>
         <translation>Слушать произведение</translation>
     </message>
@@ -420,6 +701,10 @@
     <message>
         <source>Play along with the song</source>
         <translation>Играть вместе с произведением</translation>
+    </message>
+    <message>
+        <source>See what you played right, late or wrong</source>
+        <translation>Посмотреть, что сыграно верно, с опозданием или неверно</translation>
     </message>
     <message>
         <source>Tracks to play</source>
@@ -570,6 +855,22 @@
     <message>
         <source>You can listen to the songs, but not play them.</source>
         <translation>Вы можете слушать песни, но не играть их.</translation>
+    </message>
+    <message>
+        <source>What you played was compared with the song.</source>
+        <translation>Ваша игра сравнена с произведением.</translation>
+    </message>
+    <message>
+        <source>This passage is repeated at %1% of the speed.</source>
+        <translation>Этот отрывок повторяется со скоростью %1%.</translation>
+    </message>
+    <message>
+        <source>See the review</source>
+        <translation>Открыть разбор</translation>
+    </message>
+    <message>
+        <source>Back to the review</source>
+        <translation>Вернуться к разбору</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>

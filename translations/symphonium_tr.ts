@@ -283,6 +283,282 @@
         <source>Unable to read this file.</source>
         <translation>Bu dosya okunamıyor.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>Çaldıklarınız şuraya kaydedilemiyor: %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Bu kayıtlı oturum bozuk, yok sayıldı: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPanel</name>
+    <message>
+        <source>C C# D D# E F F# G G# A A# B</source>
+        <extracomment>The names of the 12 notes, separated by spaces</extracomment>
+        <translation>Do Do# Re Re# Mi Fa Fa# Sol Sol# La La# Si</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <extracomment>milliseconds</extracomment>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <source>Well balanced (±%1)</source>
+        <translation>Dengeli (±%1)</translation>
+    </message>
+    <message>
+        <source>Too loud</source>
+        <translation>Çok güçlü</translation>
+    </message>
+    <message>
+        <source>Too quiet</source>
+        <translation>Çok hafif</translation>
+    </message>
+    <message>
+        <source>On time (±%1)</source>
+        <translation>Zamanında (±%1)</translation>
+    </message>
+    <message>
+        <source>Late</source>
+        <translation>Geç</translation>
+    </message>
+    <message>
+        <source>Early</source>
+        <translation>Erken</translation>
+    </message>
+    <message>
+        <source>Missed</source>
+        <translation>Kaçırılan</translation>
+    </message>
+    <message>
+        <source>Wrong or extra</source>
+        <translation>Yanlış veya fazla</translation>
+    </message>
+    <message>
+        <source>Not sure</source>
+        <translation>Belirsiz</translation>
+    </message>
+    <message>
+        <source>Trend</source>
+        <translation>Eğilim</translation>
+    </message>
+    <message>
+        <source>When it was played</source>
+        <translation>Çalındığı an</translation>
+    </message>
+    <message>
+        <source>mistakes</source>
+        <translation>hatalar</translation>
+    </message>
+    <message>
+        <source>measure</source>
+        <translation>ölçü</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Zaman</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Ses düzeyi</translation>
+    </message>
+    <message>
+        <source>List of mistakes</source>
+        <translation>Hata listesi</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>Nerede</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Nota</translation>
+    </message>
+    <message>
+        <source>What happened</source>
+        <translation>Ne oldu</translation>
+    </message>
+    <message>
+        <source>Remove my usual difference (%1)</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Her zamanki farkımı çıkar (%1)</translation>
+    </message>
+    <message>
+        <source>Comparing what you played with the song...</source>
+        <translation>Çaldıklarınız parçayla karşılaştırılıyor...</translation>
+    </message>
+    <message>
+        <source>Nothing to review yet: choose Play, then play this song.</source>
+        <translation>Henüz incelenecek bir şey yok: “Çal” modunu seçip bu parçayı çalın.</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tümü</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notalar</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <extracomment>%1 and %2 are numbers of notes</extracomment>
+        <translation>Doğru</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>%1 within %2</source>
+        <translation>%2 içinde: %1</translation>
+    </message>
+    <message>
+        <source>Wrong</source>
+        <translation>Yanlış</translation>
+    </message>
+    <message>
+        <source>Extra</source>
+        <translation>Fazla</translation>
+    </message>
+    <message>
+        <source>Not heard well enough: they are not counted</source>
+        <translation>Yeterince iyi duyulmadı: sayılmaz</translation>
+    </message>
+    <message>
+        <source>You played in a higher octave: the notes are still right.</source>
+        <translation>Daha yüksek bir oktavda çaldınız: notalar yine de doğru.</translation>
+    </message>
+    <message>
+        <source>You played in a lower octave: the notes are still right.</source>
+        <translation>Daha alçak bir oktavda çaldınız: notalar yine de doğru.</translation>
+    </message>
+    <message>
+        <source>Usually late by</source>
+        <translation>Genelde gecikme</translation>
+    </message>
+    <message>
+        <source>Usually early by</source>
+        <translation>Genelde erkenlik</translation>
+    </message>
+    <message>
+        <source>A part of it may come from your devices</source>
+        <translation>Bir kısmı cihazlarınızdan kaynaklanabilir</translation>
+    </message>
+    <message>
+        <source>Regularity</source>
+        <translation>Düzenlilik</translation>
+    </message>
+    <message>
+        <source>Variation from one note to another</source>
+        <translation>Notadan notaya değişim</translation>
+    </message>
+    <message>
+        <source>Nothing to compare: all the notes of this file, or of your keyboard, have the same volume.</source>
+        <translation>Karşılaştırılacak bir şey yok: bu dosyadaki veya klavyenizdeki tüm notaların ses düzeyi aynı.</translation>
+    </message>
+    <message>
+        <source>Contrasts</source>
+        <translation>Nüanslar</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%%1</translation>
+    </message>
+    <message>
+        <source>Compared to those of the song</source>
+        <translation>Parçadakilere göre</translation>
+    </message>
+    <message>
+        <source>Balance of the tracks</source>
+        <translation>Parçaların dengesi</translation>
+    </message>
+    <message>
+        <source>A bit too loud: %1</source>
+        <translation>Biraz fazla güçlü: %1</translation>
+    </message>
+    <message>
+        <source>A bit too quiet: %1</source>
+        <translation>Biraz fazla hafif: %1</translation>
+    </message>
+    <message>
+        <source>Passages to work on</source>
+        <translation>Çalışılacak bölümler</translation>
+    </message>
+    <message>
+        <source>Nothing stands out: the mistakes are isolated.</source>
+        <translation>Öne çıkan bir şey yok: hatalar tek tük.</translation>
+    </message>
+    <message>
+        <source>Measure %1</source>
+        <translation>Ölçü %1</translation>
+    </message>
+    <message>
+        <source>Measures %1 to %2</source>
+        <translation>Ölçü %1 - %2</translation>
+    </message>
+    <message>
+        <source>missed: %1</source>
+        <translation>kaçırılan: %1</translation>
+    </message>
+    <message>
+        <source>wrong: %1</source>
+        <translation>yanlış: %1</translation>
+    </message>
+    <message>
+        <source>extra: %1</source>
+        <translation>fazla: %1</translation>
+    </message>
+    <message>
+        <source>irregular</source>
+        <translation>düzensiz</translation>
+    </message>
+    <message>
+        <source>Replay at %1%</source>
+        <translation>%%1 hızda tekrarla</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Göster</translation>
+    </message>
+    <message>
+        <source>measure %1</source>
+        <translation>ölçü %1</translation>
+    </message>
+    <message>
+        <source>Not played</source>
+        <translation>Çalınmadı</translation>
+    </message>
+    <message>
+        <source>Extra note</source>
+        <translation>Fazla nota</translation>
+    </message>
+    <message>
+        <source>Not heard well enough</source>
+        <translation>Yeterince iyi duyulmadı</translation>
+    </message>
+    <message>
+        <source>Played: %1</source>
+        <translation>Çalınan: %1</translation>
+    </message>
+    <message>
+        <source>On time</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Zamanında</translation>
+    </message>
+    <message>
+        <source>%1 late</source>
+        <translation>%1 geç</translation>
+    </message>
+    <message>
+        <source>%1 early</source>
+        <translation>%1 erken</translation>
+    </message>
+    <message>
+        <source>Volume in the balance of the song</source>
+        <translation>Ses düzeyi parçayla dengeli</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>
@@ -410,6 +686,11 @@
         <translation>Çal</translation>
     </message>
     <message>
+        <source>Review</source>
+        <comment>mode: see what was played, after playing</comment>
+        <translation>İncele</translation>
+    </message>
+    <message>
         <source>Listen to the song</source>
         <translation>Eseri dinle</translation>
     </message>
@@ -420,6 +701,10 @@
     <message>
         <source>Play along with the song</source>
         <translation>Eserle birlikte çal</translation>
+    </message>
+    <message>
+        <source>See what you played right, late or wrong</source>
+        <translation>Doğru, geç veya yanlış çaldıklarınızı görün</translation>
     </message>
     <message>
         <source>Tracks to play</source>
@@ -570,6 +855,22 @@
     <message>
         <source>You can listen to the songs, but not play them.</source>
         <translation>Şarkıları dinleyebilirsiniz ama çalamazsınız.</translation>
+    </message>
+    <message>
+        <source>What you played was compared with the song.</source>
+        <translation>Çaldıklarınız parçayla karşılaştırıldı.</translation>
+    </message>
+    <message>
+        <source>This passage is repeated at %1% of the speed.</source>
+        <translation>Bu bölüm %%1 hızda tekrarlanıyor.</translation>
+    </message>
+    <message>
+        <source>See the review</source>
+        <translation>İncelemeyi gör</translation>
+    </message>
+    <message>
+        <source>Back to the review</source>
+        <translation>İncelemeye dön</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>

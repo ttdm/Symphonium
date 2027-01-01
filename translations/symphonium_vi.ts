@@ -283,6 +283,282 @@
         <source>Unable to read this file.</source>
         <translation>Không thể đọc tệp này.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>Không thể lưu phần chơi của bạn vào %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Phiên đã lưu này bị hỏng nên đã được bỏ qua: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPanel</name>
+    <message>
+        <source>C C# D D# E F F# G G# A A# B</source>
+        <extracomment>The names of the 12 notes, separated by spaces</extracomment>
+        <translation>Đô Đô# Rê Rê# Mi Fa Fa# Sol Sol# La La# Si</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <extracomment>milliseconds</extracomment>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <source>Well balanced (±%1)</source>
+        <translation>Cân bằng (±%1)</translation>
+    </message>
+    <message>
+        <source>Too loud</source>
+        <translation>Quá mạnh</translation>
+    </message>
+    <message>
+        <source>Too quiet</source>
+        <translation>Quá nhẹ</translation>
+    </message>
+    <message>
+        <source>On time (±%1)</source>
+        <translation>Đúng nhịp (±%1)</translation>
+    </message>
+    <message>
+        <source>Late</source>
+        <translation>Muộn</translation>
+    </message>
+    <message>
+        <source>Early</source>
+        <translation>Sớm</translation>
+    </message>
+    <message>
+        <source>Missed</source>
+        <translation>Bỏ sót</translation>
+    </message>
+    <message>
+        <source>Wrong or extra</source>
+        <translation>Sai hoặc thừa</translation>
+    </message>
+    <message>
+        <source>Not sure</source>
+        <translation>Không chắc</translation>
+    </message>
+    <message>
+        <source>Trend</source>
+        <translation>Xu hướng</translation>
+    </message>
+    <message>
+        <source>When it was played</source>
+        <translation>Lúc đã chơi</translation>
+    </message>
+    <message>
+        <source>mistakes</source>
+        <translation>lỗi</translation>
+    </message>
+    <message>
+        <source>measure</source>
+        <translation>ô nhịp</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Thời gian</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Âm lượng</translation>
+    </message>
+    <message>
+        <source>List of mistakes</source>
+        <translation>Danh sách lỗi</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>Ở đâu</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Nốt</translation>
+    </message>
+    <message>
+        <source>What happened</source>
+        <translation>Điều đã xảy ra</translation>
+    </message>
+    <message>
+        <source>Remove my usual difference (%1)</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Bỏ độ lệch thường lệ của tôi (%1)</translation>
+    </message>
+    <message>
+        <source>Comparing what you played with the song...</source>
+        <translation>Đang so sánh phần chơi của bạn với bản nhạc...</translation>
+    </message>
+    <message>
+        <source>Nothing to review yet: choose Play, then play this song.</source>
+        <translation>Chưa có gì để xem lại: hãy chọn “Chơi”, rồi chơi bản nhạc này.</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tất cả</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Nốt</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <extracomment>%1 and %2 are numbers of notes</extracomment>
+        <translation>Đúng</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 trên %2</translation>
+    </message>
+    <message>
+        <source>%1 within %2</source>
+        <translation>%1 lệch dưới %2</translation>
+    </message>
+    <message>
+        <source>Wrong</source>
+        <translation>Sai</translation>
+    </message>
+    <message>
+        <source>Extra</source>
+        <translation>Thừa</translation>
+    </message>
+    <message>
+        <source>Not heard well enough: they are not counted</source>
+        <translation>Không nghe đủ rõ: không được tính</translation>
+    </message>
+    <message>
+        <source>You played in a higher octave: the notes are still right.</source>
+        <translation>Bạn đã chơi ở quãng tám cao hơn: các nốt vẫn đúng.</translation>
+    </message>
+    <message>
+        <source>You played in a lower octave: the notes are still right.</source>
+        <translation>Bạn đã chơi ở quãng tám thấp hơn: các nốt vẫn đúng.</translation>
+    </message>
+    <message>
+        <source>Usually late by</source>
+        <translation>Thường muộn</translation>
+    </message>
+    <message>
+        <source>Usually early by</source>
+        <translation>Thường sớm</translation>
+    </message>
+    <message>
+        <source>A part of it may come from your devices</source>
+        <translation>Một phần có thể do thiết bị của bạn</translation>
+    </message>
+    <message>
+        <source>Regularity</source>
+        <translation>Độ đều</translation>
+    </message>
+    <message>
+        <source>Variation from one note to another</source>
+        <translation>Mức thay đổi giữa các nốt</translation>
+    </message>
+    <message>
+        <source>Nothing to compare: all the notes of this file, or of your keyboard, have the same volume.</source>
+        <translation>Không có gì để so sánh: mọi nốt của tệp này, hoặc của đàn của bạn, đều có cùng âm lượng.</translation>
+    </message>
+    <message>
+        <source>Contrasts</source>
+        <translation>Sắc thái</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>Compared to those of the song</source>
+        <translation>So với bản nhạc</translation>
+    </message>
+    <message>
+        <source>Balance of the tracks</source>
+        <translation>Cân bằng giữa các track</translation>
+    </message>
+    <message>
+        <source>A bit too loud: %1</source>
+        <translation>Hơi quá mạnh: %1</translation>
+    </message>
+    <message>
+        <source>A bit too quiet: %1</source>
+        <translation>Hơi quá nhẹ: %1</translation>
+    </message>
+    <message>
+        <source>Passages to work on</source>
+        <translation>Đoạn cần luyện</translation>
+    </message>
+    <message>
+        <source>Nothing stands out: the mistakes are isolated.</source>
+        <translation>Không có gì nổi bật: các lỗi nằm rải rác.</translation>
+    </message>
+    <message>
+        <source>Measure %1</source>
+        <translation>Ô nhịp %1</translation>
+    </message>
+    <message>
+        <source>Measures %1 to %2</source>
+        <translation>Ô nhịp %1 đến %2</translation>
+    </message>
+    <message>
+        <source>missed: %1</source>
+        <translation>bỏ sót: %1</translation>
+    </message>
+    <message>
+        <source>wrong: %1</source>
+        <translation>sai: %1</translation>
+    </message>
+    <message>
+        <source>extra: %1</source>
+        <translation>thừa: %1</translation>
+    </message>
+    <message>
+        <source>irregular</source>
+        <translation>không đều</translation>
+    </message>
+    <message>
+        <source>Replay at %1%</source>
+        <translation>Chơi lại ở %1%</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Xem</translation>
+    </message>
+    <message>
+        <source>measure %1</source>
+        <translation>ô nhịp %1</translation>
+    </message>
+    <message>
+        <source>Not played</source>
+        <translation>Không chơi</translation>
+    </message>
+    <message>
+        <source>Extra note</source>
+        <translation>Nốt thừa</translation>
+    </message>
+    <message>
+        <source>Not heard well enough</source>
+        <translation>Không nghe đủ rõ</translation>
+    </message>
+    <message>
+        <source>Played: %1</source>
+        <translation>Đã chơi: %1</translation>
+    </message>
+    <message>
+        <source>On time</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>Đúng nhịp</translation>
+    </message>
+    <message>
+        <source>%1 late</source>
+        <translation>muộn %1</translation>
+    </message>
+    <message>
+        <source>%1 early</source>
+        <translation>sớm %1</translation>
+    </message>
+    <message>
+        <source>Volume in the balance of the song</source>
+        <translation>Âm lượng cân bằng với bản nhạc</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>
@@ -410,6 +686,11 @@
         <translation>Chơi</translation>
     </message>
     <message>
+        <source>Review</source>
+        <comment>mode: see what was played, after playing</comment>
+        <translation>Xem lại</translation>
+    </message>
+    <message>
         <source>Listen to the song</source>
         <translation>Nghe bản nhạc</translation>
     </message>
@@ -420,6 +701,10 @@
     <message>
         <source>Play along with the song</source>
         <translation>Chơi cùng bản nhạc</translation>
+    </message>
+    <message>
+        <source>See what you played right, late or wrong</source>
+        <translation>Xem bạn đã chơi đúng, muộn hay sai những nốt nào</translation>
     </message>
     <message>
         <source>Tracks to play</source>
@@ -570,6 +855,22 @@
     <message>
         <source>You can listen to the songs, but not play them.</source>
         <translation>Bạn có thể nghe các bài hát nhưng không thể chơi chúng.</translation>
+    </message>
+    <message>
+        <source>What you played was compared with the song.</source>
+        <translation>Phần chơi của bạn đã được so sánh với bản nhạc.</translation>
+    </message>
+    <message>
+        <source>This passage is repeated at %1% of the speed.</source>
+        <translation>Đoạn này được lặp lại ở tốc độ %1%.</translation>
+    </message>
+    <message>
+        <source>See the review</source>
+        <translation>Xem kết quả</translation>
+    </message>
+    <message>
+        <source>Back to the review</source>
+        <translation>Quay lại kết quả</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>

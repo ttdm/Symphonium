@@ -97,6 +97,7 @@ class MessageBar : public QWidget
 public:
     explicit MessageBar(QWidget *parent = nullptr);
     void add(const QString &text, const QString &actionText = QString(), std::function<void()> action = {});
+    void remove(const QString &text);
     QStringList messages() const;
     void clear();
 };

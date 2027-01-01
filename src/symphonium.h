@@ -17,6 +17,7 @@ class ElidedLabel;
 class LibraryPanel;
 class MessageBar;
 class Preferences;
+class ReviewPanel;
 class SeekBar;
 class QButtonGroup;
 class QComboBox;
@@ -64,6 +65,7 @@ protected:
     void closeEvent(QCloseEvent *event) override;
     void changeEvent(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
 
 private:
     QWidget *createTopBar();
@@ -76,6 +78,10 @@ private:
     void connectDevices();
     void selectSong(const QString &path);
     void selectMode(int mode);
+    void showMode();
+    void forgetReviewMessages();
+    void takeReviewed(); // by the manager
+    void replay(double begin, double end);
     void selectTrack(int track); // 0 : all of them
     void moveTo(int position);   // of the seek bar
     void setLoop();              // from the button and the two times
@@ -99,6 +105,7 @@ private:
     QSplitter *splitter = nullptr; // null until the window is created
     LibraryPanel *library;
     DisplayArea *displayArea;
+    ReviewPanel *reviewPanel;
     Preferences *preferences = nullptr; // created when it is needed
 
     ElidedLabel *title, *composer;

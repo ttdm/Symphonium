@@ -283,6 +283,282 @@
         <source>Unable to read this file.</source>
         <translation>このファイルを読み込めません。</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>演奏を %1 に保存できません</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>保存されたこの演奏記録は壊れているため、無視されました：%1</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPanel</name>
+    <message>
+        <source>C C# D D# E F F# G G# A A# B</source>
+        <extracomment>The names of the 12 notes, separated by spaces</extracomment>
+        <translation>ド ド# レ レ# ミ ファ ファ# ソ ソ# ラ ラ# シ</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <extracomment>milliseconds</extracomment>
+        <translation>%1 ミリ秒</translation>
+    </message>
+    <message>
+        <source>Well balanced (±%1)</source>
+        <translation>バランスが良い（±%1）</translation>
+    </message>
+    <message>
+        <source>Too loud</source>
+        <translation>強すぎる</translation>
+    </message>
+    <message>
+        <source>Too quiet</source>
+        <translation>弱すぎる</translation>
+    </message>
+    <message>
+        <source>On time (±%1)</source>
+        <translation>タイミングが合っている（±%1）</translation>
+    </message>
+    <message>
+        <source>Late</source>
+        <translation>遅い</translation>
+    </message>
+    <message>
+        <source>Early</source>
+        <translation>早い</translation>
+    </message>
+    <message>
+        <source>Missed</source>
+        <translation>弾き忘れ</translation>
+    </message>
+    <message>
+        <source>Wrong or extra</source>
+        <translation>間違いまたは余分</translation>
+    </message>
+    <message>
+        <source>Not sure</source>
+        <translation>不確か</translation>
+    </message>
+    <message>
+        <source>Trend</source>
+        <translation>傾向</translation>
+    </message>
+    <message>
+        <source>When it was played</source>
+        <translation>弾いた瞬間</translation>
+    </message>
+    <message>
+        <source>mistakes</source>
+        <translation>ミス</translation>
+    </message>
+    <message>
+        <source>measure</source>
+        <translation>小節</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>タイミング</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>List of mistakes</source>
+        <translation>ミスの一覧</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>場所</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>音</translation>
+    </message>
+    <message>
+        <source>What happened</source>
+        <translation>内容</translation>
+    </message>
+    <message>
+        <source>Remove my usual difference (%1)</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>いつものずれを除く（%1）</translation>
+    </message>
+    <message>
+        <source>Comparing what you played with the song...</source>
+        <translation>演奏を曲と比較しています...</translation>
+    </message>
+    <message>
+        <source>Nothing to review yet: choose Play, then play this song.</source>
+        <translation>振り返る演奏がまだありません：「演奏」を選んで、この曲を弾いてください。</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>音</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <extracomment>%1 and %2 are numbers of notes</extracomment>
+        <translation>正しい</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1／%2</translation>
+    </message>
+    <message>
+        <source>%1 within %2</source>
+        <translation>%2 以内：%1</translation>
+    </message>
+    <message>
+        <source>Wrong</source>
+        <translation>間違い</translation>
+    </message>
+    <message>
+        <source>Extra</source>
+        <translation>余分</translation>
+    </message>
+    <message>
+        <source>Not heard well enough: they are not counted</source>
+        <translation>はっきり聞き取れなかったため、数えていません</translation>
+    </message>
+    <message>
+        <source>You played in a higher octave: the notes are still right.</source>
+        <translation>高いオクターブで弾きましたが、音は正しいものとして数えています。</translation>
+    </message>
+    <message>
+        <source>You played in a lower octave: the notes are still right.</source>
+        <translation>低いオクターブで弾きましたが、音は正しいものとして数えています。</translation>
+    </message>
+    <message>
+        <source>Usually late by</source>
+        <translation>いつもの遅れ</translation>
+    </message>
+    <message>
+        <source>Usually early by</source>
+        <translation>いつもの早さ</translation>
+    </message>
+    <message>
+        <source>A part of it may come from your devices</source>
+        <translation>一部は機器によるものかもしれません</translation>
+    </message>
+    <message>
+        <source>Regularity</source>
+        <translation>安定度</translation>
+    </message>
+    <message>
+        <source>Variation from one note to another</source>
+        <translation>音ごとのばらつき</translation>
+    </message>
+    <message>
+        <source>Nothing to compare: all the notes of this file, or of your keyboard, have the same volume.</source>
+        <translation>比較できません：このファイル、またはお使いのキーボードの音は、すべて同じ音量です。</translation>
+    </message>
+    <message>
+        <source>Contrasts</source>
+        <translation>強弱</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>Compared to those of the song</source>
+        <translation>曲の強弱との比較</translation>
+    </message>
+    <message>
+        <source>Balance of the tracks</source>
+        <translation>トラックのバランス</translation>
+    </message>
+    <message>
+        <source>A bit too loud: %1</source>
+        <translation>少し強すぎます：%1</translation>
+    </message>
+    <message>
+        <source>A bit too quiet: %1</source>
+        <translation>少し弱すぎます：%1</translation>
+    </message>
+    <message>
+        <source>Passages to work on</source>
+        <translation>練習したい部分</translation>
+    </message>
+    <message>
+        <source>Nothing stands out: the mistakes are isolated.</source>
+        <translation>目立つ部分はありません：ミスは散発的です。</translation>
+    </message>
+    <message>
+        <source>Measure %1</source>
+        <translation>%1 小節目</translation>
+    </message>
+    <message>
+        <source>Measures %1 to %2</source>
+        <translation>%1～%2 小節目</translation>
+    </message>
+    <message>
+        <source>missed: %1</source>
+        <translation>弾き忘れ：%1</translation>
+    </message>
+    <message>
+        <source>wrong: %1</source>
+        <translation>間違い：%1</translation>
+    </message>
+    <message>
+        <source>extra: %1</source>
+        <translation>余分：%1</translation>
+    </message>
+    <message>
+        <source>irregular</source>
+        <translation>不安定</translation>
+    </message>
+    <message>
+        <source>Replay at %1%</source>
+        <translation>%1% で弾き直す</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <source>measure %1</source>
+        <translation>%1 小節目</translation>
+    </message>
+    <message>
+        <source>Not played</source>
+        <translation>弾いていない</translation>
+    </message>
+    <message>
+        <source>Extra note</source>
+        <translation>余分な音</translation>
+    </message>
+    <message>
+        <source>Not heard well enough</source>
+        <translation>はっきり聞き取れませんでした</translation>
+    </message>
+    <message>
+        <source>Played: %1</source>
+        <translation>弾いた音：%1</translation>
+    </message>
+    <message>
+        <source>On time</source>
+        <extracomment>%1 is a duration, like &quot;32 ms&quot;</extracomment>
+        <translation>タイミングが合っている</translation>
+    </message>
+    <message>
+        <source>%1 late</source>
+        <translation>%1 遅い</translation>
+    </message>
+    <message>
+        <source>%1 early</source>
+        <translation>%1 早い</translation>
+    </message>
+    <message>
+        <source>Volume in the balance of the song</source>
+        <translation>曲に合った音量</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>
@@ -410,6 +686,11 @@
         <translation>演奏</translation>
     </message>
     <message>
+        <source>Review</source>
+        <comment>mode: see what was played, after playing</comment>
+        <translation>振り返り</translation>
+    </message>
+    <message>
         <source>Listen to the song</source>
         <translation>曲を聴く</translation>
     </message>
@@ -420,6 +701,10 @@
     <message>
         <source>Play along with the song</source>
         <translation>曲に合わせて演奏する</translation>
+    </message>
+    <message>
+        <source>See what you played right, late or wrong</source>
+        <translation>正しく弾けた音、遅れた音、間違えた音を確認します</translation>
     </message>
     <message>
         <source>Tracks to play</source>
@@ -570,6 +855,22 @@
     <message>
         <source>You can listen to the songs, but not play them.</source>
         <translation>曲を聴くことはできますが、演奏はできません。</translation>
+    </message>
+    <message>
+        <source>What you played was compared with the song.</source>
+        <translation>演奏を曲と比較しました。</translation>
+    </message>
+    <message>
+        <source>This passage is repeated at %1% of the speed.</source>
+        <translation>この部分を %1% の速さで繰り返します。</translation>
+    </message>
+    <message>
+        <source>See the review</source>
+        <translation>振り返りを見る</translation>
+    </message>
+    <message>
+        <source>Back to the review</source>
+        <translation>振り返りに戻る</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>

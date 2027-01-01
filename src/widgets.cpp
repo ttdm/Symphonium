@@ -258,6 +258,16 @@ void MessageBar::clear()
     hide();
 }
 
+void MessageBar::remove(const QString &text)
+{
+    for (QFrame *row : findChildren<QFrame *>("message")) if (row->findChild<QLabel *>()->text() == text)
+    {
+        row->setParent(nullptr);
+        row->deleteLater(); // it may be the action of this message that removes it
+    }
+    setVisible(!messages().isEmpty());
+}
+
 void MessageBar::add(const QString &text, const QString &actionText, std::function<void()> action)
 {
     if (messages().contains(text)) return;

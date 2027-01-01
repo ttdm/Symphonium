@@ -459,6 +459,27 @@ private slots:
         QVERIFY(!resultOf(*reviewTake(stopped), 8));
     }
 
+    void offsetCanBeRemoved()
+    {
+        const Take late = take(scale(5), playAll(scale(5), 0.2));
+        const SharedReview review = reviewTake(late), moved = removeOffset(*review, 0.2);
+        QCOMPARE(moved->results.size(), review->results.size());
+        for (const NoteResult &result : moved->results) QVERIFY(std::abs(result.timing) < 1e-6 && std::abs(result.trend) < 1e-6);
+        QVERIFY(std::abs(moved->played[0].time - review->played[0].time + 0.2) < 1e-6);
+        QVERIFY(std::abs(review->results[0].timing - 0.2) < 1e-6);
+    }
+
+    void closestTrackOfAnExtraNote()
+    {
+        const SongNotes notes = {note(1, 72, 0), note(1, 40, 1), note(3, 41, 0)};
+        const auto all = [](size_t) { return true; };
+        QCOMPARE(closestTrack(press(1.1, 71), notes, 0, all), 0);
+        QCOMPARE(closestTrack(press(1.1, 41), notes, 0, all), 1);
+        QCOMPARE(closestTrack(press(1.1, 41), notes, 30, all), 1);
+        QCOMPARE(closestTrack(press(1.1, 41), notes, 0, [](size_t i) { return i != 1; }), 0);
+        QCOMPARE(closestTrack(press(1.1, 41), notes, 0, [](size_t) { return false; }), -1);
+    }
+
     void slowSong() // the more time between two notes, the more the player can hesitate
     {
         SongNotes notes;
@@ -593,7 +614,7 @@ private slots:
     void passages()
     {
         const SongNotes notes = scale(160); //40 s, measures of 2 s
-        std::vector<Bar> bars;
+        std::vector<ReviewSummary::Bar> bars;
         for (int i = 0; i < 20; i++) bars.push_back({i * 2., i + 1});
         std::vector<PlayedNote> played;
         for (size_t i = 0; i < notes.size(); i++)

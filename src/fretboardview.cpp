@@ -261,10 +261,11 @@ void FretboardView::paintNote(const SongNote &note, const Place &place, const No
     painter->setPen(isPlayed && isFilled ? QPen(Theme::ivory, 4) : QPen(outline, isFilled ? 1.5 : 3, result && result->kind == NoteKind::Missed ? Qt::DashLine : Qt::SolidLine));
     painter->setBrush(fill);
     painter->drawRoundedRect(rect, 9 * scale, 9 * scale);
+    if (result) addSpot(result, rect);
 
     const qreal textSize = std::min({30., target.height() * (isOpen ? 0.9 : 0.62), fretWidth * 0.5}) * scale;
-    //what was found, next to the number: the difference in milliseconds, or the note that was played instead
-    QString found = result ? timingText(*result) : QString();
+    //what was found, next to the number: the difference, or the note that was played instead
+    QString found = result ? differenceText(*result) : QString();
     if (result && result->kind == NoteKind::Uncertain) found = "?";
     if (result && result->kind == NoteKind::WrongPitch && played) found = noteName(played->pitch);
     const qreal foundSize = std::max(textSize * 0.6, std::min(textSize, 9.)), shift = found.isEmpty() ? 0 : std::min(rect.width() * 0.2, textSize * 1.4);
@@ -283,6 +284,7 @@ void FretboardView::paintExtraNotes()
     {
         const double time = playedNote(*extras[i])->time, delay = time - scene->time;
         QStringList names;
+        const size_t first = i;
         for (; i < extras.size() && std::abs(playedNote(*extras[i])->time - time) <= sameTime; i++) names << noteName(playedNote(*extras[i])->pitch);
         if (delay < 0 || delay > scene->visibleTime) continue;
 
@@ -297,6 +299,7 @@ void FretboardView::paintExtraNotes()
         const qreal textWidth = QFontMetricsF(font).horizontalAdvance(names.join(" "));
         const QPointF cross(std::min(end.x() + size, width - textWidth - size * 1.5), end.y() - size * 0.8);
         paintCross(painter, cross, size * 0.35);
+        for (size_t j = first; j < i; j++) addSpot(extras[j], QRectF(cross.x() + size * (j == first ? -0.5 : 0.8) + textWidth * (j - first) / (i - first), cross.y() - size / 2, textWidth / (i - first) + (j == first ? size * 1.3 : 0), size));
         paintText(cross + QPointF(size * 0.8 + textWidth / 2, 0), names.join(" "), size, reviewColors.mistake.lighter(140));
     }
 }

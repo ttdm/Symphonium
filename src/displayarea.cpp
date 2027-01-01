@@ -37,8 +37,9 @@ void DisplayArea::getParamsFromManager(GameManager *manager)
     scene.review = manager->review;
     scene.time = manager->songTime;
     scene.visibleTime = options.visibleTime;
-    scene.transpose = manager->transpose;
-    scene.selectedTrack = manager->selectedTrack;
+    scene.transpose = manager->shownTranspose();
+    scene.selectedTrack = manager->shownTrack();
+    scene.isLevelReview = manager->isLevelReview;
     scene.isPlayMode = manager->gameMode == 2;
 
     scene.isLoopOn = manager->isIntervalOn;
@@ -64,4 +65,18 @@ void DisplayArea::paintEvent(QPaintEvent *event)
     painter.setRenderHint(QPainter::Antialiasing);
     painter.fillRect(event->rect(), scene.backgroundColor);
     view->paint(&painter, size(), scene);
+
+    const QRectF note = highlighted ? view->spotOf(highlighted) : QRectF();
+    if (note.isNull()) return;
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(Qt::white, 2));
+    painter.drawRoundedRect(note, 5, 5);
+}
+
+const NoteResult *DisplayArea::resultAt(const QPointF &position) const { return view->resultAt(position); }
+
+void DisplayArea::setHighlighted(const NoteResult *result)
+{
+    highlighted = result;
+    update();
 }

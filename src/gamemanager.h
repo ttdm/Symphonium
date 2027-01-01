@@ -11,9 +11,12 @@
 #include "gameoptions.h"
 #include "midiengine.h"
 #include "midiportoutput.h"
-#include "reviewresult.h"
+#include "recorder.h"
+#include "review.h"
+#include "sessions.h"
 #include "songnotes.h"
 #include "synthoutput.h"
+#include "worker.h"
 
 #include <QElapsedTimer>
 #include <functional>
@@ -24,6 +27,15 @@
 
 
 struct Measure { double time; int number; int beats; }; //start of the measure, in seconds
+
+//A take that was compared with the song
+struct ReviewedTake
+{
+    Take take;
+    TakeEnd reason;
+    SharedReview review; //never null
+    ReviewSummary summary;
+};
 
 class GameManager
 {
@@ -39,7 +51,8 @@ public:
     void connectRTMIDIToDefault();
     bool createRTMIDIobjects();
     bool connectRTMIDIobjects2ports(int inId, int outId, bool remember = true); //-1 : none
-    std::function<void(const QString &)> notify = [](const QString &) {}; //how to tell something to the user
+    std::function<void(const QString &)> notify = [](const QString &) {}; //how to tell something about the devices to the user
+    std::function<void(const QString &)> notifyAboutSessions = [](const QString &) {}; //the saved ones
     void applyOptions(); //volume, transposition... of the last session
     static double durationInSeconds(smf::MidiFile &midifile); //until the last note
     static int transposed(const smf::MidiEvent &event, int transpose); //pitch of a note
@@ -69,6 +82,21 @@ public:
 
     SharedNotes songNotes = std::make_shared<SongNotes>(); //of the midifile
     SharedReview review; //what the Review mode displays, about songNotes. Null outside of this mode
+    std::shared_ptr<const ReviewedTake> reviewed; //the last take of this song, null if there is none
+    std::function<void()> takeReviewed = []() {}; //"reviewed" is a new one. Called by update()
+    bool isReviewing() { return worker.isBusy(); } //"reviewed" will soon change
+    void waitForReviews();
+    //Review mode: the song can be listened to again, with the results on its notes
+    static constexpr int REVIEW = 3; //gameMode
+    void startReview();
+    void showTake(std::shared_ptr<const ReviewedTake> take); //of this song, instead of the last one
+    void showReview(); //after changing one of these
+    bool isOffsetRemoved = false; //show the timings without the usual difference of the player
+    bool isLevelReview = false; //show the volumes instead of the timings
+    int reviewedTrack = 0; //the only one whose results are shown, 0 for all of them
+    int shownTrack() const, shownTranspose() const; //those of the take in Review mode
+
+    void reviewPreviousSession(); //the last take of the last time this song was played, if nothing was played since. Then "reviewed" may still be null
     std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
 
     std::vector<PlayableSong::Beat> beats; //for the metronome, empty at the same time as the measures
@@ -80,7 +108,7 @@ public:
     //Game Live Parameters (reset when closing the app)
     bool isMidiSelectedFileValid;
     bool isMIDIPlaying;
-    int gameMode; //0 : list to song, 1 : pratice song ; 2 : play song
+    int gameMode; //0 : list to song, 1 : pratice song ; 2 : play song ; 3 : review what was played
     int selectedTrack; // which track will be taken into account when checking inputs vs midifile
     int handsInplay; //0 : left hand, 1 : right hand, 2 both
     double RTFactor; //factor that is used to
@@ -122,6 +150,17 @@ private:
     int jump = 0, restarts = 0; //see SongPosition
     void readPosition();
     void songRestarted();
+
+    //what is played in Play mode, for the review
+    Recorder recorder;
+    SongPosition readRecording();
+    void startTake();
+    void stopTake();
+    void reviewTakes(); //those that are finished
+    Session session; //everything that was played since the song was chosen
+    bool saveFailed = false;
+    int reviewNumber = 0; //the results asked before its last change are ignored
+    Worker worker;
 
     bool isInInterval(double time) const;
 

@@ -1,5 +1,7 @@
 #include "instrumentview.h"
 
+#include "review.h"
+
 #include <QPainter>
 
 #include <algorithm>
@@ -23,7 +25,27 @@ QColor Scene::lineColor(int alpha) const
 
 void InstrumentView::readReview(const Scene &scene)
 {
-    if (review == scene.review && reviewedNotes == scene.notes) return;
+    spots.clear();
+    isLevelReview = scene.isLevelReview;
+    if (review != scene.review || reviewedNotes != scene.notes) sortResults(scene);
+    shownExtras.clear();
+    for (const auto &[result, track] : extras) if (scene.selectedTrack == 0 || track == scene.selectedTrack - 1) shownExtras.push_back(result);
+}
+
+const NoteResult *InstrumentView::resultAt(const QPointF &position) const
+{
+    for (auto spot = spots.rbegin(); spot != spots.rend(); ++spot) if (spot->second.adjusted(-3, -3, 3, 3).contains(position)) return spot->first; // the last one is above
+    return nullptr;
+}
+
+QRectF InstrumentView::spotOf(const NoteResult *result) const
+{
+    for (const auto &[each, rect] : spots) if (each == result) return rect;
+    return QRectF();
+}
+
+void InstrumentView::sortResults(const Scene &scene)
+{
     review = scene.review;
     reviewedNotes = scene.notes;
     results.assign(review ? reviewedNotes->size() : 0, nullptr);
@@ -31,10 +53,11 @@ void InstrumentView::readReview(const Scene &scene)
     if (!review) return;
     for (const NoteResult &result : review->results)
     {
-        if (result.kind == NoteKind::Extra) { if (playedNote(result) && std::isfinite(playedNote(result)->time)) extras.push_back(&result); }
+        if (result.kind == NoteKind::Extra) { if (playedNote(result) && std::isfinite(playedNote(result)->time)) extras.push_back({&result, -1}); }
         else if (result.expected >= 0 && result.expected < int(results.size())) results[result.expected] = &result;
     }
-    std::stable_sort(extras.begin(), extras.end(), [this](const NoteResult *a, const NoteResult *b) { return playedNote(*a)->time < playedNote(*b)->time; });
+    std::stable_sort(extras.begin(), extras.end(), [this](const auto &a, const auto &b) { return playedNote(*a.first)->time < playedNote(*b.first)->time; });
+    for (auto &[result, track] : extras) track = closestTrack(*playedNote(*result), *reviewedNotes, scene.transpose, [this](size_t note) { return resultOf(note) != nullptr; });
 }
 
 const PlayedNote *InstrumentView::playedNote(const NoteResult &result) const
@@ -42,26 +65,26 @@ const PlayedNote *InstrumentView::playedNote(const NoteResult &result) const
     return review && result.played >= 0 && result.played < int(review->played.size()) ? &review->played[result.played] : nullptr;
 }
 
-bool InstrumentView::isOff(const NoteResult &result)
+bool InstrumentView::isOff(const NoteResult &result) const
 {
-    return result.kind == NoteKind::Correct && std::abs(result.timing) > ON_TIME; // false if it is NAN
+    return result.kind == NoteKind::Correct && std::abs(valueOf(result)) > (isLevelReview ? BALANCED : ON_TIME); // false if it is NAN
 }
 
-QColor InstrumentView::colorOf(const NoteResult &result)
+QColor InstrumentView::colorOf(const NoteResult &result) const
 {
     switch (result.kind)
     {
-        case NoteKind::Correct: return !isOff(result) ? reviewColors.onTime : result.timing > 0 ? reviewColors.late : reviewColors.early;
+        case NoteKind::Correct: return !isOff(result) ? reviewColors.onTime : valueOf(result) > 0 ? reviewColors.late : reviewColors.early;
         case NoteKind::Uncertain: return reviewColors.uncertain;
         case NoteKind::WrongPitch: case NoteKind::Missed: case NoteKind::Extra: break;
     }
     return reviewColors.mistake;
 }
 
-QString InstrumentView::timingText(const NoteResult &result)
+QString InstrumentView::differenceText(const NoteResult &result) const
 {
     if (!isOff(result)) return QString();
-    return (result.timing > 0 ? "+" : "\u2212") + QString::number(std::lround(std::abs(result.timing) * 1000));
+    return (valueOf(result) > 0 ? "+" : "\u2212") + QString::number(std::lround(std::abs(valueOf(result)) * (isLevelReview ? 1 : 1000)));
 }
 
 QString InstrumentView::noteName(int pitch)

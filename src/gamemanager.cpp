@@ -3,7 +3,9 @@
 #include "soundbanks.h"
 
 #include <QRegularExpression>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QStringDecoder>
 
 #include <algorithm>
@@ -35,6 +37,7 @@ GameManager::GameManager()
 GameManager::~GameManager()
 {
     silence();
+    stopTake();
     delete midiin; //first : it gives messages to the engine
     engine.setOutput(nullptr);
     engine.sync([this]() { midiOutput.reset(); });
@@ -46,6 +49,22 @@ void GameManager::startEngine()
     engine.start();
 }
 
+//The speed can change during a take, and a pause does not end it
+static bool isSameTake(PlaybackSettings a, const PlaybackSettings &b)
+{
+    a.isPlaying = b.isPlaying;
+    a.speed = b.speed;
+    a.separateChannels = b.separateChannels;
+    a.volume = b.volume;
+    a.hasDevice = b.hasDevice;
+    if (!a.isLoopOn && !b.isLoopOn)
+    {
+        a.loopBegin = b.loopBegin;
+        a.loopEnd = b.loopEnd;
+    }
+    return a == b;
+}
+
 void GameManager::sendSettings()
 {
     if (isForwarding != restreamMIDIIn)
@@ -55,18 +74,21 @@ void GameManager::sendSettings()
     }
     const PlaybackSettings current = playback();
     if (sentPlayback == current) return;
+    const bool isOtherTake = !isSameTake(sentPlayback, current);
+    if (isOtherTake) stopTake();
     sentPlayback = current;
     engine.setPlayback(current);
+    if (isOtherTake) startTake();
 }
 
 PlaybackSettings GameManager::playback() const
 {
     PlaybackSettings settings;
     settings.isPlaying = isMIDIPlaying;
-    settings.mode = gameMode;
+    settings.mode = gameMode == REVIEW ? int(PlaybackSettings::Listen) : gameMode;
     settings.track = selectedTrack;
     settings.speed = RTFactor;
-    settings.transpose = transpose;
+    settings.transpose = shownTranspose();
     settings.isLoopOn = isIntervalOn;
     settings.loopBegin = intInitTime;
     settings.loopEnd = intFinalTime;
@@ -391,6 +413,10 @@ bool GameManager::trackHasNotes(int track)
 void GameManager::selectMIDIFile(QString path)
 {
     silence();
+    stopTake();
+    reviewed = nullptr;
+    reviewNumber++;
+    session = Session();
 
     //read selected MIDI file and deal with error
     //error should never happen since all files in library have already been opened by midifile but you never know.
@@ -406,6 +432,7 @@ void GameManager::selectMIDIFile(QString path)
 
     //change the selected file to VALID since it is read by the midifile reader :
     isMidiSelectedFileValid = true;
+    session = {Sessions::fingerprint(path), QFileInfo(path).completeBaseName(), QDateTime::currentDateTime(), {}};
 
     midifile.doTimeAnalysis(); //get time in second for all events
     midifile.linkNotePairs(); //get note durations
@@ -424,6 +451,7 @@ void GameManager::selectMIDIFile(QString path)
     songTime = - options.timeB4Restart/2.0;
     selectedTrack = 0;
     engine.setSong(playableSong(), songTime, ++jump);
+    startTake();
 }
 
 std::shared_ptr<const PlayableSong> GameManager::playableSong()
@@ -453,6 +481,8 @@ void GameManager::update()
     // Whatever the state, read MIDI IN.
     // it update currPressedNotes which allow to display the pressed keys
     readMIDIin();
+    worker.applyResults();
+    if (gameMode != REVIEW) review = nullptr;
 
     const double elapsed = qtime.nsecsElapsed()/1e9; //not in ms : at 250Hz, the truncation slows the song down
     qtime.restart();
@@ -462,12 +492,132 @@ void GameManager::update()
 //where the song is for the engine, except in Learn mode
 void GameManager::readPosition()
 {
-    const SongPosition position = engine.position();
+    const SongPosition position = readRecording();
     if (position.jump != jump) return; //the engine did not read the last jump yet
     songTime = position.at(engine.hasThread() ? now() : engineTime);
     if (restarts != position.restarts) songRestarted();
     restarts = position.restarts;
+    recorder.follow(position, songTime);
+    reviewTakes();
 }
+
+// ---- Recording of the player ----
+
+//the position is read first: what was received before it must be recorded before following it
+SongPosition GameManager::readRecording()
+{
+    const SongPosition position = engine.position();
+    for (const NoteEvent &event : engine.takeRecording()) recorder.add(event);
+    return position;
+}
+
+void GameManager::startTake()
+{
+    const bool isOn = sentPlayback.mode == PlaybackSettings::Play && !songNotes->empty();
+    engine.setRecording(isOn);
+    if (isOn) recorder.start(songNotes, songDuration, sentPlayback, jump, songTime);
+}
+
+void GameManager::stopTake()
+{
+    if (!recorder.isOn()) return;
+    readRecording();
+    recorder.stop(songTime);
+    reviewTakes();
+}
+
+static std::shared_ptr<const ReviewedTake> compare(const RecordedTake &recorded, const std::vector<Measure> &measures)
+{
+    std::vector<ReviewSummary::Bar> bars;
+    for (const Measure &measure : measures) bars.push_back({measure.time, measure.number});
+    const SharedReview review = reviewTake(recorded.take);
+    return std::make_shared<const ReviewedTake>(ReviewedTake{recorded.take, recorded.reason, review, summarize(recorded.take, *review, bars)});
+}
+
+void GameManager::reviewTakes()
+{
+    std::vector<RecordedTake> finished = recorder.takeFinished();
+    if (finished.empty()) return;
+    for (const RecordedTake &recorded : finished)
+    {
+        session.takes.push_back(recorded.take);
+        worker.add([this, recorded, measures = measures, number = reviewNumber]() -> Worker::Result {
+            const auto take = compare(recorded, measures);
+            return [this, take, number]() {
+                if (number != reviewNumber) return;
+                reviewed = take;
+                showReview();
+                takeReviewed();
+            };
+        });
+    }
+    worker.add([this, session = session]() -> Worker::Result {
+        if (Sessions::save(session)) return {};
+        return [this]() {
+            if (!saveFailed) notifyAboutSessions(QObject::tr("Unable to save what you play in %1").arg(QDir::toNativeSeparators(Sessions::folder())));
+            saveFailed = true;
+        };
+    });
+}
+
+void GameManager::startReview()
+{
+    isMIDIPlaying = false;
+    gameMode = REVIEW;
+    silence(); //ends the take: its review will come soon
+    showReview();
+}
+
+void GameManager::showTake(std::shared_ptr<const ReviewedTake> take)
+{
+    if (!take || take->take.notes != songNotes) return;
+    reviewNumber++;
+    reviewed = take;
+    showReview();
+}
+
+void GameManager::showReview()
+{
+    if (gameMode != REVIEW || !reviewed) review = nullptr;
+    else if (isOffsetRemoved && !std::isnan(reviewed->summary.offset)) review = removeOffset(*reviewed->review, reviewed->summary.offset);
+    else review = reviewed->review;
+}
+
+int GameManager::shownTranspose() const { return gameMode == REVIEW && reviewed ? reviewed->take.transpose : transpose; }
+
+int GameManager::shownTrack() const
+{
+    if (gameMode != REVIEW || !reviewed) return selectedTrack;
+    return reviewed->take.track != -1 ? reviewed->take.track + 1 : reviewedTrack;
+}
+
+void GameManager::reviewPreviousSession()
+{
+    if (reviewed || isReviewing() || session.song.isEmpty()) return;
+    worker.add([this, song = session.song, notes = songNotes, measures = measures, number = reviewNumber]() -> Worker::Result {
+        std::shared_ptr<const ReviewedTake> take;
+        QStringList damaged;
+        for (const QString &file : Sessions::files(song))
+        {
+            const std::optional<Session> previous = Sessions::load(file, notes);
+            if (!previous) damaged << QFileInfo(file).fileName();
+            else if (!previous->takes.empty())
+            {
+                take = compare({previous->takes.back(), TakeEnd::Stopped}, measures);
+                break;
+            }
+        }
+        return [this, take, damaged, number]() {
+            for (const QString &name : damaged) notifyAboutSessions(QObject::tr("This saved session is damaged, it was ignored: %1").arg(name));
+            if (!take || reviewed || number != reviewNumber) return;
+            reviewed = take;
+            showReview();
+            takeReviewed();
+        };
+    });
+}
+
+void GameManager::waitForReviews() { worker.wait(); }
 
 void GameManager::songRestarted()
 {
@@ -648,8 +798,10 @@ void GameManager::silence()
 void GameManager::seek(double time)
 {
     silence();
+    stopTake();
     songTime = time;
     engine.jumpTo(time, ++jump);
+    startTake();
 }
 
 void GameManager::sendStopMessage()
