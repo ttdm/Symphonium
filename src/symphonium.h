@@ -45,6 +45,7 @@ private slots:
     void on_actionSkip_Back_triggered();
     void on_actionLibrary_Panel_triggered();
     void on_actionFull_Screen_triggered();
+    void on_actionShow_Measures_triggered(bool checked);
     void on_actionAbout_triggered();
     void on_actionOnline_FAQ_triggered();
     void selectMode(int);

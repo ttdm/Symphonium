@@ -54,6 +54,7 @@ bool GameOptions::saveConfig()
 
     //save time B4 restart
     settings.setValue("timeB4Restart", timeB4Restart);
+    settings.setValue("showMeasures", showMeasures);
 
 
     //save colors ;
@@ -114,6 +115,8 @@ bool GameOptions::loadConfig()
     if (settings.contains("MIDIinPortName")) MIDIinPortName = settings.value("MIDIinPortName").toString();
     if (settings.contains("MIDIoutPortName")) MIDIoutPortName = settings.value("MIDIoutPortName").toString();
     if (settings.contains("timeB4Restart")) timeB4Restart = settings.value("timeB4Restart").toDouble();
+
+    showMeasures = settings.value("showMeasures", showMeasures).toBool();
 
     if (settings.contains("backgroundColor")) backgroundColor = QColor::fromRgba(settings.value("backgroundColor").toUInt());
     if (settings.contains("keyboardNoteColor")) keyboardNoteColor = QColor::fromRgba(settings.value("keyboardNoteColor").toUInt());

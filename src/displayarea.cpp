@@ -7,6 +7,7 @@
 #include <QDebug>
 #include <QMessageBox>
 
+static const int visualOffset = -2; // With a visual small offset, the sound and the visual seems to be better synchronized.
 static const QColor wrongNoteColor(220, 30, 30);
 static const QColor inactiveKeyColor(130, 130, 130);
 
@@ -187,6 +188,22 @@ void DisplayArea::paintPiano(QPainter *painter)
     return;
 }
 
+//a line and a number at the beginning of each measure
+void DisplayArea::paintMeasures(QPainter *painter)
+{
+    QColor color = backgroundColor.lightness() > 128 ? Qt::black : Qt::white;
+    for (const Measure &measure : *measures)
+    {
+        if (measure.time < songTime || measure.time > songTime + songTimeShowed) continue;
+        const int y = getHeightForTime(measure.time) + visualOffset;
+        color.setAlpha(70);
+        painter->fillRect(0, y, width(), 1, color);
+        color.setAlpha(170);
+        painter->setPen(color);
+        painter->drawText(4, y - 3, QString::number(measure.number));
+    }
+}
+
 void DisplayArea::paintNotes(QPainter *painter)
 {
     // update the curent keypressed
@@ -217,7 +234,6 @@ void DisplayArea::paintNotes(QPainter *painter)
 
                 QPainterPath path;
                 // -.5 below improve the quality of the borders, see https://stackoverflow.com/questions/29196610/qt-drawing-a-filled-rounded-rectangle-with-border#29196812
-                int visualOffset = -2; // With a visual small offset, the sound and the visual seems to be better synchronized.
                 path.addRoundedRect(QRectF(getNoteX0(currNote)-0.5, getHeightForTime(endNoteTime)-0.5+visualOffset, noteSize-1, getHeightForTime(startNoteTime)-getHeightForTime(endNoteTime)-1+visualOffset), 4, 4);
                 QPen pen(Qt::black, 2);
                 painter->setPen(pen);
@@ -288,6 +304,7 @@ void DisplayArea::paintEvent(QPaintEvent *event)
     //qDebug() << "why does a Qdebug here make it work ???? ";
     painter.fillRect(event->rect(), backgroundColor); //create the uniform colored background
     this->setOneLoopDisplayParameters(); //(mainly) update key sizes depending on window width
+    if (isMidiSelectedFileValid && measures) this->paintMeasures(&painter); //behind the notes
     if (isMidiSelectedFileValid) this->paintNotes(&painter); //add all the notes if there are some
     this->paintPiano(&painter); //add the keyboard above the notes (to have proper boarders, the notes goes "under" the keyboard)
 
@@ -306,6 +323,7 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
     for (int note : manager->currPressedNotes) //a wrong key that is not displayed is shown by paintPiano
         if (!wrongNotes.count(note) || (note >= minNote && note <= maxNote)) currPressedNotes.insert(note);
     transpose = manager->transpose;
+    measures = manager->options.showMeasures ? &manager->measures : nullptr;
 
     backgroundColor = manager->options.backgroundColor;
     keyboardNoteColor = manager->options.keyboardNoteColor;

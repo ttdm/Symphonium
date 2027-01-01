@@ -16,6 +16,8 @@
 #include <vector>
 
 
+struct Measure { double time; int number; }; //start of the measure, in seconds
+
 class GameManager
 {
 public:
@@ -41,6 +43,8 @@ public:
     int midiInPort, midiOutPort;
 
     GameOptions options; //all game options that can be set up from config file.
+
+    std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
 
     //Game live and moving variables
     double songTime = 0, prevsongTime = 0, songDuration = 0;
@@ -79,6 +83,7 @@ public:
     std::set<int> wrongNotes; //Learn mode : keys held that were not expected
 
 private:
+    void findMeasures();
     void send(const std::vector<unsigned char> &message);
     void sendEvent(const smf::MidiEvent &event);
     bool isInInterval(double time) const;

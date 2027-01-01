@@ -36,6 +36,7 @@ protected:
 
 private:
     void paintNotes(QPainter *painter);
+    void paintMeasures(QPainter *painter);
     void paintPiano(QPainter *painter);
     int getPianoHeight();
     int getNoteAreaHeight();
@@ -55,6 +56,7 @@ private:
 
     smf::MidiFile *midifile = nullptr;
     int whiteKeySize, blackKeySize;
+    const std::vector<Measure> *measures = nullptr; //null if they are hidden
     std::map<int, QColor> midiCurrentNotes; //notes being played, with the color of their track
     std::set<int> currPressedNotes, wrongNotes;
 

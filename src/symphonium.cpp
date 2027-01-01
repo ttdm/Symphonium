@@ -39,6 +39,7 @@ Symphonium::Symphonium(QWidget *parent)
 
     //if there is one load the config stored in memory
     manager.options.loadConfig();
+    ui->actionShow_Measures->setChecked(manager.options.showMeasures);
 
     //create the toolbar (since the QTdesigner doesnt give much options to do so)
     setupToolbar();
@@ -555,6 +556,12 @@ void Symphonium::on_actionFull_Screen_triggered()
       } else {
          this->setWindowState(Qt::WindowFullScreen);
       }
+}
+
+void Symphonium::on_actionShow_Measures_triggered(bool checked)
+{
+    manager.options.showMeasures = checked;
+    manager.options.isConfigModified = true;
 }
 
 void Symphonium::on_actionAbout_triggered()

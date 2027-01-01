@@ -33,6 +33,8 @@ public:
     double positiveTimeErrorAllowed; //delta delay allowed between midiin and midifile before considering a note missed;
     double negativeTimeErrorAllowed; //delta delay allowed between midiin and midifile before considering a note missed;
 
+    bool showMeasures = true;
+
     //colors
     QColor keyboardNoteColor, backgroundColor;
     QVector<QColor> MIDINoteColors;

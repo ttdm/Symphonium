@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QStringDecoder>
 
+#include <cmath>
 #include <sstream>
 
 GameManager::GameManager()
@@ -194,6 +195,51 @@ bool GameManager::readMIDIFile(smf::MidiFile &midifile, const QString &path)
     return midifile.read(content);
 }
 
+//The measures are counted in ticks, so they follow the changes of tempo of the performance.
+void GameManager::findMeasures()
+{
+    measures.clear();
+
+    std::map<int, double> signatures; //tick, length of a measure in ticks
+    std::set<int> noteTicks;
+    for (int i = 0; i < midifile.getTrackCount(); i++)
+    {
+        for (int j = 0; j < midifile[i].getEventCount(); j++)
+        {
+            const smf::MidiEvent &event = midifile[i][j];
+            if (event.isNoteOn()) noteTicks.insert(event.tick);
+            if (event.isTimeSignature() && event.size() >= 5 && event[3] > 0 && event[4] < 8)
+                signatures[event.tick] = 4. * midifile.getTicksPerQuarterNote() * event[3] / (1 << event[4]);
+        }
+    }
+    if (signatures.empty() || noteTicks.empty()) return; //guessing 4/4 would often be wrong
+
+    int measuresOnANote = 0;
+    int number = 1;
+    const double tolerance = midifile.getTicksPerQuarterNote() / 16.;
+    for (auto signature = signatures.begin(); signature != signatures.end(); ++signature)
+    {
+        const auto next = std::next(signature);
+        const double length = signature->second;
+        const double end = next != signatures.end() ? next->first : *noteTicks.rbegin() + 1;
+        if (length < 1) { measures.clear(); return; }
+
+        //a single measure shorter than the following ones is a pickup, numbered 0 in the scores
+        if (signature == signatures.begin() && next != signatures.end() && end - signature->first <= length && length < next->second) number = 0;
+
+        for (int i = 0; signature->first + i * length < end; i++)
+        {
+            const double tick = signature->first + i * length;
+            measures.push_back({midifile.getTimeInSeconds((int)std::lround(tick)), number++});
+            const auto note = noteTicks.lower_bound((int)std::ceil(tick - tolerance));
+            if (note != noteTicks.end() && *note <= tick + tolerance) measuresOnANote++;
+        }
+    }
+
+    //when a song is recorded without a metronome, the signature is only the default one of the software
+    if (measuresOnANote < 0.7 * measures.size()) measures.clear();
+}
+
 QString GameManager::trackName(int track)
 {
     for (int j = 0; j < midifile[track].getEventCount(); j++)
@@ -246,6 +292,8 @@ void GameManager::selectMIDIFile(QString path)
     }
     songDuration = totalTime; //note : this is way longer than just checking for the last event of each track;
     // but quite often this last event is irrelevant and the midi file is way longer than the last note
+
+    findMeasures();
 
     //if we have a MIDI device, its controller should have been modified to correspond to the previously played music piece so we
     if (isMIDIDeviceReady)

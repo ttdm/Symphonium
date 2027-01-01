@@ -96,6 +96,7 @@
      <string>View</string>
     </property>
     <addaction name="actionLibrary_Panel"/>
+    <addaction name="actionShow_Measures"/>
     <addaction name="separator"/>
     <addaction name="actionFull_Screen"/>
    </widget>
@@ -181,6 +182,14 @@
   <action name="actionMain_Toolbar">
    <property name="text">
     <string>Main Toolbar</string>
+   </property>
+  </action>
+  <action name="actionShow_Measures">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Show Measures</string>
    </property>
   </action>
   <action name="actionLibrary_Panel">
