@@ -121,7 +121,8 @@ void Symphonium::update()
 
         //place the scroll bar cursor according to currentSongTime vs maxSongTime;
         double timeRatio = manager.songDuration > 0 ? manager.songTime/manager.songDuration : 0;
-        ui->slider->setValue((int)(timeRatio*1000));
+        const QSignalBlocker blocker(ui->slider); //only the user moves the song through the slider
+        ui->slider->setValue(qRound(timeRatio*1000));
     }
 }
 
