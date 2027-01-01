@@ -1,0 +1,103 @@
+// Small widgets of the main window.
+
+#ifndef WIDGETS_H
+#define WIDGETS_H
+
+#include <QAbstractSpinBox>
+#include <QComboBox>
+#include <QFrame>
+#include <QLabel>
+#include <QSlider>
+#include <QVariant>
+
+#include <functional>
+#include <vector>
+
+struct Measure;
+
+QString timeText(double seconds); // 1:04
+
+// Makes the value of a spin box easy to type: click on it, type, then Enter. Escape cancels.
+// A double click sets the default value back, if there is one.
+class ClickToEdit : public QObject
+{
+    Q_OBJECT
+public:
+    explicit ClickToEdit(QAbstractSpinBox *spin, const QVariant &defaultValue = QVariant());
+protected:
+    bool eventFilter(QObject *object, QEvent *event) override;
+private:
+    QAbstractSpinBox *spin;
+    QVariant defaultValue, valueBefore;
+};
+
+// [-] value [+]
+class Stepper : public QFrame
+{
+    Q_OBJECT
+public:
+    explicit Stepper(QAbstractSpinBox *spin, const QVariant &defaultValue = QVariant());
+};
+
+// Label cut with "..." when there is not enough room
+class ElidedLabel : public QLabel
+{
+    Q_OBJECT
+public:
+    using QLabel::QLabel;
+    QSize minimumSizeHint() const override { return QSize(40, QLabel::minimumSizeHint().height()); }
+protected:
+    void paintEvent(QPaintEvent *event) override;
+};
+
+// The style sheet removes the arrow
+class ComboBox : public QComboBox
+{
+    Q_OBJECT
+public:
+    using QComboBox::QComboBox;
+protected:
+    void paintEvent(QPaintEvent *event) override;
+};
+
+// Position in the song, with the part that is repeated
+class SeekBar : public QSlider
+{
+    Q_OBJECT
+public:
+    explicit SeekBar(QWidget *parent = nullptr);
+    void setSong(double duration, const std::vector<Measure> *measures); // duration 0 : no song
+    void setLoop(bool on, int begin, int end); // in seconds
+    QSize sizeHint() const override { return QSize(300, 36); }
+    QSize minimumSizeHint() const override { return QSize(120, 36); }
+signals:
+    void loopChanged(int begin, int end); // the user moved one of its bounds
+protected:
+    void paintEvent(QPaintEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+private:
+    double timeAt(double x) const;
+    double xAt(double time) const;
+    void drag(double x);
+    enum Part { None, Position, LoopBegin, LoopEnd } dragged = None;
+    Part partAt(double x) const;
+    double duration = 0;
+    const std::vector<Measure> *measures = nullptr;
+    bool isLoopOn = false;
+    int loopBegin = 0, loopEnd = 0;
+};
+
+// Messages shown in the window, without stopping the user
+class MessageBar : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit MessageBar(QWidget *parent = nullptr);
+    void add(const QString &text, const QString &actionText = QString(), std::function<void()> action = {});
+    QStringList messages() const;
+    void clear();
+};
+
+#endif // WIDGETS_H

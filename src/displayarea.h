@@ -37,10 +37,16 @@ protected:
 private:
     void paintNotes(QPainter *painter);
     void paintMeasures(QPainter *painter);
+    void paintOctaves(QPainter *painter);
+    void paintEffects(QPainter *painter);
     void paintPiano(QPainter *painter);
+    void paintKey(QPainter *painter, int note, const QColor &pressed, int alpha);
     int getPianoHeight();
     int getNoteAreaHeight();
+    int whiteKeyIndex(int note);
+    int whiteKeyEdge(int index);
     int getNoteX0(int note);
+    int getNoteWidth(int note);
     int getHeightForTime(float t);
     bool isBlackKey(int keyId);
     QColor getTrackColor(int track);
@@ -57,9 +63,10 @@ private:
     int maxNote;
 
     smf::MidiFile *midifile = nullptr;
-    int whiteKeySize, blackKeySize;
+    int whiteKeySize, blackKeySize, whiteKeyNumber = 52;
     const std::vector<Measure> *measures = nullptr; //null if they are hidden
     std::map<int, QColor> midiCurrentNotes; //notes being played, with the color of their track
+    std::map<int, double> activeNoteStarts; //start time of those of the active tracks
     std::set<int> currPressedNotes, wrongNotes;
 
     double songTime;
@@ -71,6 +78,8 @@ private:
 
     int transpose = 0;
     bool useTrackColorForKeys = false;
+    bool showOctaves = true;
+    int noteEffect = 0;
 
 };
 

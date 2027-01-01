@@ -1,0 +1,209 @@
+#include "preferences.h"
+#include "gamemanager.h"
+#include "widgets.h"
+
+#include <QAction>
+#include <QCheckBox>
+#include <QColorDialog>
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QTimer>
+#include <QVBoxLayout>
+
+static QLabel *softLabel(const QString &text)
+{
+    QLabel *label = new QLabel(text);
+    label->setProperty("soft", true);
+    label->setWordWrap(true);
+    return label;
+}
+
+static void addRow(QWidget *section, const QString &name, QWidget *widget)
+{
+    QHBoxLayout *row = new QHBoxLayout;
+    row->addWidget(new QLabel(name), 1);
+    row->addWidget(widget);
+    static_cast<QVBoxLayout *>(section->layout())->addLayout(row);
+}
+
+Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayActions, const QList<QAction *> &effects, QWidget *parent)
+    : QDialog(parent), manager(manager), effects(effects)
+{
+    setWindowTitle(tr("Preferences"));
+    resize(520, 620);
+
+    QWidget *page = new QWidget;
+    content = new QVBoxLayout(page);
+    content->setContentsMargins(24, 20, 24, 24);
+    content->setSpacing(28);
+    scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setWidget(page);
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(scroll);
+
+    // ---- MIDI devices ----
+    QWidget *midi = addSection(tr("MIDI devices"));
+    inputs = new ComboBox;
+    inputs->setObjectName("midiInput");
+    outputs = new ComboBox;
+    outputs->setObjectName("midiOutput");
+    for (QComboBox *combo : {inputs, outputs})
+    {
+        combo->setFixedWidth(270);
+        connect(combo, &QComboBox::activated, this, &Preferences::connectDevices);
+    }
+    addRow(midi, tr("Keyboard (input)"), inputs);
+    addRow(midi, tr("Sound (output)"), outputs);
+    midi->layout()->addWidget(softLabel(tr("Symphonium has no sound of its own: the output is your piano or a synthesizer.")));
+
+    // ---- Display ----
+    QWidget *display = addSection(tr("Display"));
+    for (QAction *action : displayActions)
+    {
+        QCheckBox *box = new QCheckBox(action->text());
+        box->setChecked(action->isChecked());
+        connect(box, &QCheckBox::toggled, action, [action](bool checked) { if (action->isChecked() != checked) action->trigger(); });
+        connect(action, &QAction::toggled, box, &QCheckBox::setChecked);
+        display->layout()->addWidget(box);
+    }
+    effectCombo = new ComboBox;
+    effectCombo->setObjectName("noteEffect");
+    effectCombo->setFixedWidth(160);
+    for (QAction *effect : effects) effectCombo->addItem(effect->text());
+    connect(effectCombo, &QComboBox::activated, this, [this](int index) { this->effects[index]->trigger(); });
+    addRow(display, tr("Effect when a note is played"), effectCombo);
+    updateEffect();
+
+    // ---- Colors ----
+    QWidget *colors = addSection(tr("Colors"));
+    GameOptions &options = manager.options;
+    addColor(colors, tr("Background"), [&options]() -> QColor & { return options.backgroundColor; });
+    addColor(colors, tr("Keys I press"), [&options]() -> QColor & { return options.keyboardNoteColor; });
+    QCheckBox *useTrackColor = new QCheckBox(tr("Use the color of the track for the keys I press"));
+    useTrackColor->setObjectName("useTrackColor");
+    useTrackColor->setChecked(options.useTrackColorForKeys);
+    connect(useTrackColor, &QCheckBox::toggled, this, [&options](bool checked) {
+        options.useTrackColorForKeys = checked;
+        options.isConfigModified = true;
+    });
+    colors->layout()->addWidget(useTrackColor);
+    for (int i = 0; i < options.MIDINoteColors.size(); i++)
+        addColor(colors, i < options.MIDINoteColors.size() - 1 ? tr("Track %1").arg(i) : tr("Track %1 and more").arg(i),
+                 [&options, i]() -> QColor & { return options.MIDINoteColors[i]; });
+    QPushButton *reset = new QPushButton(tr("Reset the colors"));
+    reset->setObjectName("resetColors");
+    connect(reset, &QPushButton::clicked, this, [this]() {
+        if (colorDialog) colorDialog->close();
+        this->manager.options.resetColors();
+        this->manager.options.isConfigModified = true;
+        updateSwatches();
+        emit colorsChanged();
+    });
+    static_cast<QVBoxLayout *>(colors->layout())->addWidget(reset, 0, Qt::AlignLeft);
+    updateSwatches();
+    content->addStretch(1);
+}
+
+QWidget *Preferences::addSection(const QString &title)
+{
+    QWidget *section = new QWidget;
+    QVBoxLayout *layout = new QVBoxLayout(section);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(10);
+    QLabel *label = new QLabel(title);
+    QFont font = label->font();
+    font.setPointSizeF(font.pointSizeF() * 1.3);
+    label->setFont(font);
+    label->setProperty("section", true);
+    layout->addWidget(label);
+    content->addWidget(section);
+    sections << section;
+    return section;
+}
+
+void Preferences::showSection(Section section)
+{
+    fillDevices();
+    show();
+    raise();
+    activateWindow();
+    QTimer::singleShot(0, this, [this, section]() { scroll->verticalScrollBar()->setValue(sections[section]->y() - 20); }); //once the layout is done
+}
+
+void Preferences::updateEffect()
+{
+    for (int i = 0; i < effects.size(); i++) if (effects[i]->isChecked()) effectCombo->setCurrentIndex(i);
+}
+
+template <class Port> static void fillPorts(QComboBox *combo, Port *port, const QString &none, const QString &current)
+{
+    combo->clear();
+    combo->addItem(none, -1);
+    for (unsigned int i = 0; i < port->getPortCount(); i++)
+    {
+        QString name;
+        try { name = QString::fromStdString(port->getPortName(i)); }
+        catch (RtMidiError &) { continue; }
+        if (name.contains("RtMidi")) continue; //ours
+        combo->addItem(name, int(i));
+        if (name == current) combo->setCurrentIndex(combo->count() - 1);
+    }
+}
+
+void Preferences::fillDevices()
+{
+    fillPorts(inputs, manager.midiin, tr("None"), manager.midiInName);
+    fillPorts(outputs, manager.midiout, tr("None"), manager.midiOutName);
+}
+
+void Preferences::connectDevices()
+{
+    manager.silence(); //on the previous device
+    manager.connectRTMIDIobjects2ports(inputs->currentData().toInt(), outputs->currentData().toInt());
+    emit devicesChanged();
+}
+
+void Preferences::addColor(QWidget *section, const QString &name, std::function<QColor &()> color)
+{
+    QPushButton *swatch = new QPushButton;
+    swatch->setObjectName("color " + name);
+    swatch->setToolTip(tr("Change this color"));
+    swatch->setAccessibleName(name);
+    connect(swatch, &QPushButton::clicked, this, [this, name, color]() { chooseColor(name, color); });
+    addRow(section, name, swatch);
+    swatches.push_back({swatch, color});
+}
+
+void Preferences::updateSwatches()
+{
+    for (auto &[swatch, color] : swatches)
+        swatch->setStyleSheet(QString("QPushButton { background: %1; border: 1px solid #55555C; border-radius: 7px; min-height: 26px; min-width: 50px; padding: 0; }"
+                                      "QPushButton:hover, QPushButton:focus { border-color: #F4F0E6; }").arg(color().name()));
+}
+
+void Preferences::chooseColor(const QString &name, std::function<QColor &()> color)
+{
+    if (colorDialog) { colorDialog->accept(); colorDialog->deleteLater(); } //keep the color chosen before this one
+    const QColor before = color();
+    colorDialog = new QColorDialog(before, this);
+    colorDialog->setWindowTitle(name);
+    colorDialog->setOption(QColorDialog::DontUseNativeDialog, true);
+    colorDialog->setOption(QColorDialog::ShowAlphaChannel, true);
+    colorDialog->setCurrentColor(before); //with its transparency
+    auto apply = [this, color](const QColor &chosen) {
+        color() = chosen;
+        manager.options.isConfigModified = true;
+        updateSwatches();
+        emit colorsChanged();
+    };
+    connect(colorDialog, &QColorDialog::currentColorChanged, this, apply); //the change is visible behind the dialog
+    connect(colorDialog, &QDialog::rejected, this, [apply, before]() { apply(before); });
+    colorDialog->show();
+}

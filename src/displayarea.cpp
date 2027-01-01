@@ -1,15 +1,18 @@
 #include "displayarea.h"
+#include "theme.h"
 
 #include <QPainter>
 #include <QPainterPath>
 #include <QPaintEvent>
 #include <QTimer>
-#include <QDebug>
-#include <QMessageBox>
+
+#include <algorithm>
+#include <cmath>
 
 static const int visualOffset = -2; // With a visual small offset, the sound and the visual seems to be better synchronized.
 static const QColor wrongNoteColor(220, 30, 30);
 static const QColor inactiveKeyColor(130, 130, 130);
+static const int keyLine = 2; //height of the line above the piano
 
 DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent)
 {
@@ -84,7 +87,7 @@ void DisplayArea::setOneLoopDisplayParameters()
     midiCurrentNotes.clear(); // clear this vector that holds data from the previous midifile
 
     //Get the notes and keys sizes.
-    int whiteKeyNumber = 0;
+    whiteKeyNumber = 0;
     for (int i = this->minNote; i <= this->maxNote; i++)
     {
         if (!isBlackKey(i)) whiteKeyNumber++;
@@ -103,89 +106,148 @@ bool DisplayArea::isBlackKey(int keyId)
     return false;
 }
 
+//"pressed" is drawn above the key if it is valid
+void DisplayArea::paintKey(QPainter *painter, int note, const QColor &pressed, int alpha)
+{
+    const int top = height() - getPianoHeight() + keyLine;
+    const bool black = isBlackKey(note);
+    const int length = black ? (height() - top) * 0.65 : height() - top - 2;
+    const QRectF key(getNoteX0(note) + (black ? 0 : 0.5), top, getNoteWidth(note) - (black ? 0 : 1), length);
+    const double radius = std::min(4., key.width() / 4);
+
+    //the top is hidden under the line
+    auto shape = [&](const QRectF &r) { QPainterPath path; path.addRoundedRect(r.adjusted(0, -2 * radius, 0, 0), radius, radius); return path; };
+    painter->setClipRect(QRect(0, top, width(), height() - top));
+    if (!pressed.isValid())
+    {
+        if (black)
+        {
+            painter->fillPath(shape(key), QColor(16, 16, 18));
+            const double side = key.width() * 0.16;
+            painter->fillPath(shape(key.adjusted(side, 0, -side, -key.height() * 0.08)), QColor(56, 56, 62)); //the light on its top
+        }
+        else
+        {
+            QLinearGradient light(0, top, 0, height());
+            light.setColorAt(0, QColor(0xD9, 0xD5, 0xCA)); //shadow of the line
+            light.setColorAt(0.08, QColor(0xF8, 0xF5, 0xEE));
+            light.setColorAt(1, QColor(0xFF, 0xFD, 0xF8));
+            painter->fillPath(shape(key), light);
+        }
+    }
+    else
+    {
+        QColor color = pressed;
+        color.setAlpha(alpha);
+        painter->fillPath(shape(key), color);
+    }
+    painter->setClipping(false);
+}
+
 void DisplayArea::paintPiano(QPainter *painter)
-{   
-    int h = this->height();
-    int w = this->width();
-    int ph = getPianoHeight();
-    int h0 = h - ph;
+{
+    const int h = height(), w = width(), ph = getPianoHeight(), h0 = h - ph;
+    painter->fillRect(0, h0, w, ph, QColor(12, 12, 14));
 
-    //draw black background
-    painter->fillRect(0,h0, w, ph, Qt::black);
-
-    //draw red line above the piano
-    int redLineHeight = std::max(2,ph/50);
-    painter->fillRect(0,h0, w, redLineHeight, Qt::red);
-    int h0rl = h0 + redLineHeight;
-
-    int keyBorderWidth = std::min(1,whiteKeySize/10);
-
-    // draw all the white keys
-    for(int i = keyBorderWidth; i < w ; i += whiteKeySize )
+    for (bool black : {false, true}) //the black keys are above the white ones
     {
-        painter->fillRect(i,h0rl, whiteKeySize-keyBorderWidth, h - h0rl, Qt::white);
+        for (int i = minNote; i <= maxNote; i++) if (isBlackKey(i) == black) paintKey(painter, i, QColor(), 255);
+        for (const auto &note : midiCurrentNotes) if (isBlackKey(note.first) == black) paintKey(painter, note.first, note.second, 190);
+        for (int note : currPressedNotes)
+            if (isBlackKey(note) == black) paintKey(painter, note, wrongNotes.count(note) ? wrongNoteColor : getPressedKeyColor(note), 220);
     }
 
-    //paint MIDIWhitekeyPressed if there are some.
-    for (const auto &note : midiCurrentNotes)
-    {
-        if (!isBlackKey(note.first))
-        {
-            QColor keyColor = note.second;
-            keyColor.setAlpha(170);
-            painter->fillRect(getNoteX0(note.first), h0rl, whiteKeySize, h - h0rl, QBrush(keyColor));
-        }
-    }
-    //paint PIANO WhitekeyPressed if there are some.
-    std::set<int>::iterator iter;
-    for(iter=currPressedNotes.begin(); iter!=currPressedNotes.end();++iter){
-        if (!isBlackKey(*iter))
-        {
-            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : getPressedKeyColor(*iter);
-            keyColor.setAlpha(220);
-            painter->fillRect(getNoteX0(*iter), h0rl, whiteKeySize, h - h0rl, QBrush(keyColor));
-        }
-    }
+    //name of the C keys, if there is enough room for all of them
+    QFont font = painter->font();
+    font.setPixelSize(std::clamp(whiteKeySize / 2, 9, 13));
+    font.setWeight(QFont::DemiBold);
+    painter->setFont(font);
+    painter->setPen(QColor(0x7A, 0x6C, 0x50));
+    if (QFontMetrics(font).horizontalAdvance("C4") <= whiteKeySize + 2)
+        for (int i = minNote; i <= maxNote; i++)
+            if (i % 12 == 0)
+            {
+                QRect text(getNoteX0(i) - 3, h - 24, getNoteWidth(i) + 6, 18);
+                text.moveRight(std::min(text.right(), w - 1));
+                painter->drawText(text, Qt::AlignCenter, QString("C%1").arg(i / 12 - 1));
+            }
 
-    //Draw the black keys above the white ones
-    for (int i = this->minNote; i <= this->maxNote; i++)
-    {
-        if (isBlackKey(i))
-        {
-            painter->fillRect(getNoteX0(i),h0rl, blackKeySize, (h - h0rl)*0.65, Qt::black);
-        }
-    }
-
-
-    //paint the midiBlackKeyPressed if there are some.
-    for (const auto &note : midiCurrentNotes)
-    {
-        if (isBlackKey(note.first))
-        {
-            QColor keyColor = note.second;
-            keyColor.setAlpha(170);
-            painter->fillRect(getNoteX0(note.first), h0rl, blackKeySize, (h - h0rl)*0.65, QBrush(keyColor));
-        }
-    }
-    //and finally paint the keyboard back key pressed
-    for(iter=currPressedNotes.begin(); iter!=currPressedNotes.end();++iter){
-        if (isBlackKey(*iter))
-        {
-            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : getPressedKeyColor(*iter);
-            keyColor.setAlpha(220);
-            painter->fillRect(getNoteX0(*iter), h0rl, blackKeySize, (h - h0rl)*0.65, QBrush(keyColor));
-        }
-    }
+    painter->fillRect(0, h0, w, keyLine, Theme::ivory);
 
     //wrong keys outside of the displayed keyboard : red strip on their side
     if (!wrongNotes.empty())
     {
         const int strip = std::max(8, whiteKeySize/3);
-        if (*wrongNotes.begin() < minNote) painter->fillRect(0, h0rl, strip, h - h0rl, wrongNoteColor);
-        if (*wrongNotes.rbegin() > maxNote) painter->fillRect(w - strip, h0rl, strip, h - h0rl, wrongNoteColor);
+        if (*wrongNotes.begin() < minNote) painter->fillRect(0, h0 + keyLine, strip, ph - keyLine, wrongNoteColor);
+        if (*wrongNotes.rbegin() > maxNote) painter->fillRect(w - strip, h0 + keyLine, strip, ph - keyLine, wrongNoteColor);
     }
+}
 
-    return;
+//a vertical line on the left of each C
+void DisplayArea::paintOctaves(QPainter *painter)
+{
+    QColor color = backgroundColor.lightness() > 128 ? Qt::black : Qt::white;
+    color.setAlpha(40);
+    for (int i = minNote + 1; i <= maxNote; i++)
+        if (i % 12 == 0) painter->fillRect(getNoteX0(i), 0, 1, getNoteAreaHeight(), color);
+}
+
+//what happens above the keys that the song is playing. It only depends on the time in the song : it stops with it.
+void DisplayArea::paintEffects(QPainter *painter)
+{
+    if (noteEffect == GameOptions::NoEffect) return;
+    const double bottom = getNoteAreaHeight();
+    painter->save();
+    painter->setClipRect(QRectF(0, 0, width(), bottom));
+    painter->setPen(Qt::NoPen);
+    for (const auto &[note, start] : activeNoteStarts)
+    {
+        const QColor color = midiCurrentNotes[note];
+        const double size = whiteKeySize, x = getNoteX0(note) + getNoteWidth(note) / 2., elapsed = songTime - start;
+        auto withAlpha = [&](double alpha) { QColor c = color.lighter(120); c.setAlphaF(std::clamp(alpha, 0., 1.)); return c; };
+        if (noteEffect == GameOptions::Glow)
+        {
+            QRadialGradient light(QPointF(x, bottom), size * 2.4);
+            light.setColorAt(0, withAlpha(0.8));
+            light.setColorAt(1, withAlpha(0));
+            painter->fillRect(QRectF(x - size * 2.4, bottom - size * 2.4, size * 4.8, size * 2.4), light);
+        }
+        if (noteEffect == GameOptions::Beam)
+        {
+            QLinearGradient light(0, bottom, 0, bottom * 0.45);
+            light.setColorAt(0, withAlpha(0.55));
+            light.setColorAt(1, withAlpha(0));
+            painter->fillRect(QRectF(getNoteX0(note), bottom * 0.45, getNoteWidth(note), bottom * 0.55), light);
+        }
+        if (noteEffect == GameOptions::Ripple)
+        {
+            for (double age : {elapsed, elapsed - 0.15})
+            {
+                if (age < 0 || age > 0.6) continue;
+                painter->setPen(QPen(withAlpha(0.9 * (1 - age / 0.6)), 2));
+                painter->setBrush(Qt::NoBrush);
+                painter->drawEllipse(QPointF(x, bottom), size * (0.5 + 5 * age), size * (0.3 + 3 * age));
+            }
+            painter->setPen(Qt::NoPen);
+        }
+        if (noteEffect == GameOptions::Sparks)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                //pseudo random, but always the same for a given note
+                const double r1 = std::abs(std::fmod(std::sin(note * 12.9898 + start * 7.13 + i * 78.233) * 43758.5453, 1.));
+                const double r2 = std::abs(std::fmod(std::sin(note * 39.3467 + start * 3.71 + i * 11.135) * 24634.6345, 1.));
+                const double life = 0.35 + 0.35 * r2, age = elapsed / life;
+                if (age < 0 || age > 1) continue;
+                const double sx = x + (r1 - 0.5) * size * 5 * age;
+                const double sy = bottom - size * (1.5 + 3.5 * r2) * (1.6 * age - age * age);
+                painter->setBrush(withAlpha(1 - age));
+                const double radius = std::max(1.5, size * 0.11) * (1 - age / 2);
+                painter->drawEllipse(QPointF(sx, sy), radius, radius);
+            }
+        }
+    }
+    painter->restore();
 }
 
 //a line and a number at the beginning of each measure
@@ -208,6 +270,7 @@ void DisplayArea::paintNotes(QPainter *painter)
 {
     // update the curent keypressed
     midiCurrentNotes.clear();
+    activeNoteStarts.clear();
 
     // paint the keys.
     float maxTime = songTime + songTimeShowed;
@@ -225,29 +288,28 @@ void DisplayArea::paintNotes(QPainter *painter)
                 if (startNoteTime > maxTime + 0.05) continue;
                 if (endNoteTime < songTime - 0.05 ) continue;
 
-                int noteSize = isBlackKey(currNote) ? blackKeySize : whiteKeySize;
                 const QColor trackColor = getTrackColor(i);
-                QColor thismidiNoteColor = isBlackKey(currNote) ? trackColor.darker() : trackColor;
+                QColor thismidiNoteColor = isBlackKey(currNote) ? trackColor.darker(125) : trackColor;
                 const bool isInactive = (selectedTrack != 0 && i != selectedTrack - 1)
                                      || (isIntervalOn && (startNoteTime < intInitTime || startNoteTime > intFinalTime));
                 if (isInactive) thismidiNoteColor = Qt::gray;
 
-                QPainterPath path;
-                // -.5 below improve the quality of the borders, see https://stackoverflow.com/questions/29196610/qt-drawing-a-filled-rounded-rectangle-with-border#29196812
-                const qreal bottom = getHeightForTime(startNoteTime) - 1.5 + 2*visualOffset;
-                //very short notes (trills) stay visible : 4 pixels, plus the border and its antialiasing
-                const qreal top = std::min(getHeightForTime(endNoteTime) - 0.5 + visualOffset, bottom - 7);
-                path.addRoundedRect(QRectF(QPointF(getNoteX0(currNote)-0.5, top), QPointF(getNoteX0(currNote)-0.5 + noteSize-1, bottom)), 4, 4);
-                QPen pen(Qt::black, 2);
-                painter->setPen(pen);
-                painter->fillPath(path, thismidiNoteColor);
-                painter->drawPath(path);
-
-                //painter->fillRect(getNoteX0(currNote),getHeightForTime(endNoteTime), noteSize-1, getHeightForTime(startNoteTime)-getHeightForTime(endNoteTime) -1 , midiNoteColor);
+                //a small space between two notes ; very short notes (trills) stay visible
+                const qreal bottom = getHeightForTime(startNoteTime) + visualOffset - 1;
+                const qreal top = std::min<qreal>(getHeightForTime(endNoteTime) + visualOffset, bottom - 6);
+                const QRectF rect(getNoteX0(currNote) + 0.5, top, getNoteWidth(currNote) - 1, bottom - top);
+                const qreal radius = std::min({5., rect.width() / 3, rect.height() / 3});
+                painter->setPen(Qt::NoPen);
+                painter->setBrush(thismidiNoteColor);
+                painter->drawRoundedRect(rect, radius, radius);
 
                 if (startNoteTime < songTime && endNoteTime > songTime )
                 {
-                    if (!isInactive) midiCurrentNotes[currNote] = trackColor;
+                    if (!isInactive)
+                    {
+                        midiCurrentNotes[currNote] = trackColor;
+                        activeNoteStarts[currNote] = startNoteTime;
+                    }
                     else midiCurrentNotes.insert({currNote, inactiveKeyColor}); //does not replace an active note
                 }
             }
@@ -289,30 +351,32 @@ int DisplayArea::getHeightForTime(float t)
     return (timeAt0 - t) * h / (timeAt0 - timeAtH);
 }
 
+//number of white keys between the first key of the display and this note
+int DisplayArea::whiteKeyIndex(int note)
+{
+    static const int before[12] = {0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6}; //white keys of the octave before each note
+    return (note / 12 - minNote / 12) * 7 + before[note % 12] - before[minNote % 12];
+}
+
+//the white keys share the whole width, in whole pixels : some of them are 1 pixel wider than the others
+int DisplayArea::whiteKeyEdge(int index)
+{
+    return std::floor(double(index) * width() / whiteKeyNumber);
+}
+
 int DisplayArea::getNoteX0(int note)
 {
-    int numberOfWhiteNotesB4Note = 0; //not counting current note.
-    for (int i = minNote; i < note; i++)
-    {
-        if (!isBlackKey(i)) numberOfWhiteNotesB4Note ++;
-    }
-    if (!isBlackKey(note))
-    {
-        return numberOfWhiteNotesB4Note*whiteKeySize;
-    }
-    else if (note%12 == 8) //centered black key between 2 white
-    {
-        return numberOfWhiteNotesB4Note*whiteKeySize-blackKeySize/2;
-    }
-    else if (note%12 == 1 || note%12 == 6) //black keys more on the left white key
-    {
-        return numberOfWhiteNotesB4Note*whiteKeySize-blackKeySize/4*3;
-    }
-    else //black keys more on the right white key
-    {
-        return numberOfWhiteNotesB4Note*whiteKeySize-blackKeySize/4;
-    }
-    return -1;
+    const int x = whiteKeyEdge(whiteKeyIndex(note));
+    if (!isBlackKey(note)) return x;
+    if (note%12 == 8) return x - blackKeySize/2; //centered black key between 2 white
+    if (note%12 == 1 || note%12 == 6) return x - blackKeySize*3/4; //black keys more on the left white key
+    return x - blackKeySize/4; //black keys more on the right white key
+}
+
+int DisplayArea::getNoteWidth(int note)
+{
+    if (isBlackKey(note)) return blackKeySize;
+    return whiteKeyEdge(whiteKeyIndex(note) + 1) - whiteKeyEdge(whiteKeyIndex(note));
 }
 
 int DisplayArea::getNoteAreaHeight()
@@ -333,8 +397,10 @@ void DisplayArea::paintEvent(QPaintEvent *event)
     //qDebug() << "why does a Qdebug here make it work ???? ";
     painter.fillRect(event->rect(), backgroundColor); //create the uniform colored background
     this->setOneLoopDisplayParameters(); //(mainly) update key sizes depending on window width
+    if (isMidiSelectedFileValid && showOctaves) this->paintOctaves(&painter);
     if (isMidiSelectedFileValid && measures) this->paintMeasures(&painter); //behind the notes
     if (isMidiSelectedFileValid) this->paintNotes(&painter); //add all the notes if there are some
+    if (isMidiSelectedFileValid) this->paintEffects(&painter);
     this->paintPiano(&painter); //add the keyboard above the notes (to have proper boarders, the notes goes "under" the keyboard)
 
     painter.end();
@@ -353,6 +419,9 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
         if (!wrongNotes.count(note) || (note >= minNote && note <= maxNote)) currPressedNotes.insert(note);
     transpose = manager->transpose;
     useTrackColorForKeys = manager->options.useTrackColorForKeys;
+    showOctaves = manager->options.showOctaves;
+    noteEffect = manager->options.noteEffect;
+    songTimeShowed = manager->options.visibleTime;
     measures = manager->options.showMeasures ? &manager->measures : nullptr;
 
     backgroundColor = manager->options.backgroundColor;

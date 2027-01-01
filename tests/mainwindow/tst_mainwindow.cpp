@@ -2,17 +2,25 @@
 #include "testsupport.h"
 
 #include <QAction>
+#include <QDoubleSpinBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMenu>
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSlider>
 #include <QSpinBox>
-#include <QTableWidget>
 #include <QTimeEdit>
+#include <QToolButton>
+#include <QTreeWidget>
 
+#include "librarypanel.h"
 #include "symphonium.h"
+#include "widgets.h"
 
 class TestMainWindow : public QObject
 {
@@ -37,7 +45,14 @@ class TestMainWindow : public QObject
         for (const QString &file : files) options.fileLibrary << file;
         QVERIFY(options.saveConfig());
         window.reset(new Symphonium);
-        if (!files.isEmpty()) selectRow(0);
+        if (!files.isEmpty()) selectSong(LibraryPanel::songTitle(files[0]));
+    }
+
+    void relaunch()
+    {
+        window->close(); // saves the settings
+        window.reset(); // before creating the other one: there is only one fake MIDI port
+        window.reset(new Symphonium);
     }
 
     template <class T> T *child(const char *name)
@@ -48,20 +63,39 @@ class TestMainWindow : public QObject
     }
     void trigger(const char *action) { child<QAction>(action)->trigger(); }
     QSlider *slider() { return child<QSlider>("slider"); }
-    int emptyRow() { return child<QTableWidget>("libraryTableWidget")->rowCount() - 1; }
-    void selectRow(int row) { child<QTableWidget>("libraryTableWidget")->setCurrentCell(row, 0); }
-    void choose(const QString &firstItem, int index) // in the combo box that starts with this item
+    QTreeWidget *library() { return child<QTreeWidget>("library"); }
+    QStringList songs(bool visibleOnly = false) // "group/title"
     {
-        for (QComboBox *combo : window->findChildren<QComboBox *>())
-            if (combo->itemText(0) == firstItem) { combo->setCurrentIndex(index); emit combo->activated(index); return; }
-        QFAIL("combo box not found");
+        QStringList names;
+        for (int i = 0; i < library()->topLevelItemCount(); i++)
+            for (int j = 0; j < library()->topLevelItem(i)->childCount(); j++)
+                if (!visibleOnly || !library()->topLevelItem(i)->child(j)->isHidden())
+                    names << library()->topLevelItem(i)->text(0) + "/" + library()->topLevelItem(i)->child(j)->text(0);
+        return names;
     }
-    void transpose(int halftones)
+    void selectSong(const QString &title) // the library is sorted
     {
-        for (QSpinBox *spin : window->findChildren<QSpinBox *>())
-            if (spin->prefix().startsWith("Transpose")) { spin->setValue(halftones); return; }
-        QFAIL("transposition not found");
+        const QList<QTreeWidgetItem *> found = library()->findItems(title, Qt::MatchExactly | Qt::MatchRecursive);
+        QCOMPARE(found.size(), 1);
+        library()->setCurrentItem(found[0]);
     }
+    void removeSelectedSong()
+    {
+        for (QShortcut *shortcut : library()->findChildren<QShortcut *>()) if (shortcut->key() == QKeySequence(QKeySequence::Delete)) emit shortcut->activated();
+    }
+    void chooseMode(const QString &name)
+    {
+        for (QPushButton *button : window->findChildren<QPushButton *>()) if (button->text() == name) { button->click(); return; }
+        QFAIL("mode not found");
+    }
+    void chooseTrack(int index)
+    {
+        QComboBox *tracks = child<QComboBox>("tracks");
+        tracks->setCurrentIndex(index);
+        emit tracks->activated(index);
+    }
+    void transpose(int semitones) { child<QSpinBox>("transpose")->setValue(semitones); }
+    QStringList messages() { return window->findChild<MessageBar *>()->messages(); }
     void refresh() { QVERIFY(QMetaObject::invokeMethod(window.data(), "update", Qt::DirectConnection)); }
     void pressKey(int note) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, 80}); refresh(); }
     void releaseKey(int note) { RtMidiIn::instance->queue.push_back({128, (unsigned char)note, 0}); refresh(); }
@@ -76,13 +110,18 @@ class TestMainWindow : public QObject
     {
         return [track](const QColor &c) { return std::abs(c.hsvHue() - track.hsvHue()) < 8 && c.hsvSaturation() > 60; };
     }
+    void openColor(const QString &name)
+    {
+        trigger("actionColors");
+        child<QPushButton>(qPrintable("color " + name))->click();
+    }
     QColor background() { return child<DisplayArea>("displayArea")->grab().toImage().pixelColor(50, 50); }
     bool isAKeyColored(std::function<bool(const QColor &)> expected)
     {
         const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
         int count = 0;
         for (int y = image.height() * 0.9; y < image.height(); y++)
-            for (int x = 0; x < image.width(); x++) if (expected(image.pixelColor(x, y))) count++;
+            for (int x = 0; x < image.width(); x++) if (x > 1 && x < image.width() - 2 && expected(image.pixelColor(x, y)) && expected(image.pixelColor(x - 2, y)) && expected(image.pixelColor(x + 2, y))) count++; // not the space between two keys
         return count > 20;
     }
     static bool isGray(const QColor &c) { return c.red() > 90 && c.red() < 200 && std::abs(c.red() - c.blue()) < 10 && std::abs(c.red() - c.green()) < 10; }
@@ -185,7 +224,7 @@ private slots:
     void noNoteIsStuckAfter_data()
     {
         QTest::addColumn<QString>("action");
-        for (const char *action : {"pause", "stop", "forward", "back", "slider", "transpose", "track", "mode", "other song", "empty row"})
+        for (const char *action : {"pause", "stop", "forward", "back", "slider", "transpose", "track", "mode", "other song", "song removed"})
             QTest::newRow(action) << QString(action);
     }
     void noNoteIsStuckAfter()
@@ -202,10 +241,10 @@ private slots:
         if (action == "back") trigger("actionSkip_Back");
         if (action == "slider") slider()->setValue(900);
         if (action == "transpose") transpose(3);
-        if (action == "track") choose("All Tracks", 1);
-        if (action == "mode") choose("Listen to the song", 1);
-        if (action == "other song") selectRow(1);
-        if (action == "empty row") selectRow(emptyRow());
+        if (action == "track") chooseTrack(1);
+        if (action == "mode") chooseMode("Learn");
+        if (action == "other song") selectSong("other");
+        if (action == "song removed") removeSelectedSong();
         QVERIFY(sounding(sent()).empty());
     }
 
@@ -219,14 +258,14 @@ private slots:
         QVERIFY(sent().back() == pedalUp);
     }
 
-    void emptyRowStopsTheSong()
+    void removingTheSongStopsIt()
     {
         QList<Note> notes;
         for (int i = 0; i < 500; i++) notes << Note{0, i * 0.01, i * 0.01 + 0.005, 60};
         launch({song(notes)});
         trigger("actionPlay_Pause");
         QTRY_VERIFY(notesOn(sent())[60] > 3);
-        selectRow(emptyRow());
+        removeSelectedSong();
         const int count = notesOn(sent())[60];
         QTest::qWait(150);
         QCOMPARE(notesOn(sent())[60], count);
@@ -251,7 +290,7 @@ private slots:
         QFETCH(double, height);
         QFETCH(bool, red);
         launch({song({{0, 3, 3.5, 60}, {0, 9, 10, 55}, {0, 9, 10, 72}})});
-        choose("Listen to the song", 1);
+        chooseMode("Learn");
         trigger("actionPlay_Pause");
         refresh();
         QVERIFY(!isAKeyRed(height));
@@ -281,11 +320,11 @@ private slots:
             f.addTrackName(1, 0, "Piano right");
         })});
         QStringList tracks;
-        for (QComboBox *combo : window->findChildren<QComboBox *>())
-            if (combo->itemText(0) == "All Tracks") for (int i = 1; i < combo->count(); i++) tracks << combo->itemText(i);
+        QComboBox *combo = child<QComboBox>("tracks");
+        for (int i = 1; i < combo->count(); i++) tracks << combo->itemText(i);
         QCOMPARE(tracks, QStringList({"1: Piano right", "Track 3"})); // those without notes are hidden
 
-        choose("All Tracks", 2); // track 3
+        chooseTrack(2); // track 3
         trigger("actionPlay_Pause");
         QTRY_VERIFY(notesOn(sent()).count(40));
         QVERIFY(!notesOn(sent()).count(60));
@@ -307,7 +346,7 @@ private slots:
         trigger("actionPlay_Pause");
         QTest::qWait(50);
         QVERIFY(!isAKeyColored(isGray));
-        choose("All Tracks", 1);
+        chooseTrack(1);
         refresh();
         QVERIFY(isAKeyColored(isGray));
     }
@@ -319,7 +358,7 @@ private slots:
         QTest::qWait(50);
         for (int track : {1, 2})
         {
-            choose("All Tracks", track);
+            chooseTrack(track);
             refresh();
             QVERIFY(!isAKeyColored(isGray));
         }
@@ -342,7 +381,7 @@ private slots:
     void colorDialogStartsFromTheCurrentColor()
     {
         launch();
-        trigger("actionColors");
+        openColor("Background");
         QCOMPARE(dialogChild<QColorDialog>()->currentColor().rgb(), GameOptions().backgroundColor.rgb());
         QCOMPARE(background().rgb(), GameOptions().backgroundColor.rgb());
         dialogChild<QColorDialog>()->setCurrentColor(QColor(10, 60, 120));
@@ -353,7 +392,7 @@ private slots:
     void backgroundIsNeverTransparent()
     {
         launch();
-        trigger("actionColors");
+        openColor("Background");
         dialogChild<QColorDialog>()->setCurrentColor(QColor(10, 60, 120, 30));
         refresh();
         QCOMPARE(background(), QColor(10, 60, 120));
@@ -367,12 +406,12 @@ private slots:
         QVERIFY(isAKeyColored(like(options.keyboardNoteColor)));
 
         trigger("actionColors");
-        dialogChild<QCheckBox>()->setChecked(true);
+        child<QCheckBox>("useTrackColor")->setChecked(true);
         refresh();
         QVERIFY(!isAKeyColored(like(options.keyboardNoteColor)));
         QVERIFY(isAKeyColored(like(options.MIDINoteColors[1]))); // the track that has this note
 
-        choose("All Tracks", 1);
+        chooseTrack(1);
         refresh();
         QVERIFY(isAKeyColored(like(options.MIDINoteColors[0]))); // the track being played
     }
@@ -408,9 +447,7 @@ private slots:
         QFETCH(double, duration);
         QFETCH(QTime, end);
         launch({song({{0, 0, duration, 60}})});
-        const QList<QTimeEdit *> edits = window->findChildren<QTimeEdit *>();
-        QCOMPARE(edits.size(), 2);
-        QTimeEdit *from = edits[0], *to = edits[1];
+        QTimeEdit *from = child<QTimeEdit>("loopBegin"), *to = child<QTimeEdit>("loopEnd");
         QCOMPARE(from->time(), QTime(0, 0, 0));
         QCOMPARE(to->time(), end);
         if (duration < 62) return;
@@ -449,17 +486,283 @@ private slots:
         if (throughDialog)
         {
             trigger("actionselect_MIDI_device");
-            QPushButton *apply = nullptr;
-            for (QWidget *widget : QApplication::topLevelWidgets())
-                if (widget->isVisible())
-                    for (QPushButton *button : widget->findChildren<QPushButton *>()) if (button->text() == "Apply") apply = button;
-            QVERIFY(apply);
-            apply->click();
+            for (const char *name : {"midiInput", "midiOutput"})
+            {
+                QComboBox *combo = child<QComboBox>(name);
+                combo->setCurrentIndex(combo->count() - 1); // the only device, or "None"
+                emit combo->activated(combo->currentIndex());
+            }
         }
-        for (const QString &text : dialogs) QVERIFY2(!text.contains("/issue\""), "dead link");
-        dialogs.clear();
-        choose("Listen to the song", 1);
-        QCOMPARE(dialogs.isEmpty(), available); // otherwise a message asks for a device
+        QCOMPARE(dialogs, QStringList()); // nothing to close
+        window->findChild<MessageBar *>()->clear();
+        chooseMode("Learn");
+        QCOMPARE(messages().isEmpty(), available); // otherwise a message asks for a device
+    }
+
+    void savedDeviceIsNotForgottenWhenItIsUnplugged()
+    {
+        launch();
+        window.reset();
+        RtMidiIn::ports = RtMidiOut::ports = {"Other"};
+        window.reset(new Symphonium);
+        QCOMPARE(RtMidiOut::instance->openedPort, 0);
+        QCOMPARE(messages().size(), 1);
+        window->close(); // saves the settings
+        window.reset();
+        GameOptions options;
+        options.loadConfig();
+        QCOMPARE(options.MIDIinPortName, QString("Keyboard"));
+        QCOMPARE(options.MIDIoutPortName, QString("Synth"));
+    }
+
+    // ---- Library ----
+
+    void songsAreGroupedByFolderAndSorted()
+    {
+        QDir(sandbox->path("")).mkdir("B folder");
+        QDir(sandbox->path("")).mkdir("A folder");
+        for (const char *name : {"B folder/Chopin - Waltz.mid", "B folder/Bach - Minuet.mid", "A folder/No composer.mid", "Alone.mid"})
+            song({{0, 0, 1, 60}}, 1, {}, name);
+        GameOptions options;
+        options.dirLibrary << QDir(sandbox->path("B folder")) << QDir(sandbox->path("A folder"));
+        options.fileLibrary << sandbox->path("Alone.mid") << sandbox->path("B folder/Bach - Minuet.mid"); // the last one twice
+        QVERIFY(options.saveConfig());
+        window.reset(new Symphonium);
+        QCOMPARE(songs(), QStringList({"A folder/No composer", "B folder/Minuet", "B folder/Waltz", "My files/Alone"}));
+
+        QLineEdit *search = window->findChild<LibraryPanel *>()->findChild<QLineEdit *>();
+        search->setText("chop");
+        QCOMPARE(songs(true), QStringList({"B folder/Waltz"}));
+        search->clear();
+        QCOMPARE(songs(true).size(), 4);
+    }
+
+    void removedSongStaysRemovedUntilItIsAddedAgain()
+    {
+        QDir(sandbox->path("")).mkdir("folder");
+        const QString a = song({{0, 0, 1, 60}}, 1, {}, "folder/a.mid");
+        song({{0, 0, 1, 60}}, 1, {}, "folder/b.mid");
+        GameOptions options;
+        options.dirLibrary << QDir(sandbox->path("folder"));
+        QVERIFY(options.saveConfig());
+        window.reset(new Symphonium);
+        selectSong("a");
+        removeSelectedSong();
+        QCOMPARE(songs(), QStringList({"folder/b"}));
+        QVERIFY(QFile::exists(a));
+        relaunch();
+        QCOMPARE(songs(), QStringList({"folder/b"}));
+        window->findChild<LibraryPanel *>()->addFiles({a, a});
+        QCOMPARE(songs(), QStringList({"folder/a", "folder/b"}));
+    }
+
+    void removalCanBeUndoneAndIsSaved()
+    {
+        launch({song({{0, 0, 1, 60}})});
+        removeSelectedSong();
+        QCOMPARE(songs(), QStringList());
+        QCOMPARE(messages().size(), 1);
+        for (QPushButton *button : window->findChildren<QPushButton *>()) if (button->text() == "Undo") { button->click(); break; }
+        QCOMPARE(songs(), QStringList({"My files/song"}));
+        QCOMPARE(messages(), QStringList());
+
+        selectSong("song");
+        removeSelectedSong();
+        relaunch();
+        QCOMPARE(songs(), QStringList()); // the last song of the list too
+    }
+
+    void invalidFilesAndFoldersAreReportedWithoutBlocking()
+    {
+        QFile file(sandbox->path("text.mid"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("not MIDI");
+        file.close();
+        GameOptions options;
+        options.fileLibrary << file.fileName();
+        options.dirLibrary << QDir(sandbox->path("missing"));
+        QVERIFY(options.saveConfig());
+        window.reset(new Symphonium);
+        QCOMPARE(messages().size(), 2);
+        window->findChild<LibraryPanel *>()->addFiles({file.fileName()});
+        QCOMPARE(messages().size(), 3);
+        trigger("actionPlay_Pause"); // no song
+        QCOMPARE(messages().size(), 4);
+        QCOMPARE(dialogs, QStringList());
+    }
+
+    // ---- Values typed with the keyboard, shortcuts ----
+
+    void valuesCanBeTyped()
+    {
+        launch();
+        window->show();
+        QVERIFY(QTest::qWaitForWindowActive(window.data()));
+        QSpinBox *speed = child<QSpinBox>("speed");
+        QLineEdit *edit = speed->findChild<QLineEdit *>();
+        QTest::mouseClick(edit, Qt::LeftButton);
+        QTest::qWait(20);
+        QTest::keyClicks(edit, "75");
+        QCOMPARE(speed->value(), 100); // not before Enter
+        QTest::keyClick(speed, Qt::Key_Return);
+        QCOMPARE(speed->value(), 75);
+        QVERIFY(!speed->hasFocus());
+
+        QTest::mouseClick(edit, Qt::LeftButton);
+        QTest::qWait(20);
+        QTest::keyClicks(edit, "20");
+        QTest::keyClick(speed, Qt::Key_Escape);
+        QCOMPARE(speed->value(), 75);
+        QCOMPARE(edit->text(), QString("Speed 75%"));
+
+        QTest::mouseDClick(edit, Qt::LeftButton);
+        QCOMPARE(speed->value(), 100);
+
+        QSpinBox *volume = child<QSpinBox>("volume");
+        volume->setValue(450);
+        QCOMPARE(child<QSlider>("volumeSlider")->value(), 200);
+        QCOMPARE(volume->value(), 450);
+    }
+
+    void shortcutsDoNotDisturbTheSearch()
+    {
+        launch({song({{0, 0, 10, 60}})});
+        window->show();
+        QVERIFY(QTest::qWaitForWindowActive(window.data()));
+        trigger("actionPlay_Pause");
+        QLineEdit *search = window->findChild<LibraryPanel *>()->findChild<QLineEdit *>();
+        search->setFocus();
+        QTest::keyClicks(search, "s s");
+        QCOMPARE(search->text(), QString("s s"));
+        QCOMPARE(child<QAction>("actionPlay_Pause")->text(), QString("Play")); // not refreshed yet
+        refresh();
+        QCOMPARE(child<QAction>("actionPlay_Pause")->text(), QString("Pause")); // still playing
+        search->clearFocus();
+        QTest::keyClick(window.data(), Qt::Key_S);
+        refresh();
+        QCOMPARE(child<QAction>("actionPlay_Pause")->text(), QString("Play"));
+    }
+
+    // ---- Seek bar ----
+
+    void clickOnTheSeekBarMovesTheSong()
+    {
+        launch({song({{0, 0, 100, 60}})});
+        window->show();
+        SeekBar *bar = window->findChild<SeekBar *>();
+        QTest::mouseClick(bar, Qt::LeftButton, {}, QPoint(bar->width() / 2, bar->height() / 2));
+        QVERIFY2(std::abs(bar->value() - 500) < 5, qPrintable(QString::number(bar->value())));
+        refresh();
+        QCOMPARE(child<QLabel>("time")->text(), QString("0:50 / 1:40"));
+    }
+
+    void loopIsMovedWithTheMouse()
+    {
+        launch({song({{0, 0, 100, 60}})});
+        window->resize(1200, 800);
+        window->show();
+        SeekBar *bar = window->findChild<SeekBar *>();
+        QTimeEdit *from = child<QTimeEdit>("loopBegin"), *to = child<QTimeEdit>("loopEnd");
+        QVERIFY(!from->isVisible());
+        child<QPushButton>("loop")->click();
+        QTest::qWait(20);
+        QVERIFY(from->isVisible());
+        auto x = [&](double ratio) { return QPoint(7 + ratio * (bar->width() - 14), bar->height() / 2); };
+        auto drag = [&](double a, double b) {
+            QTest::mousePress(bar, Qt::LeftButton, {}, x(a));
+            QTest::mouseMove(bar, x(b));
+            QTest::mouseRelease(bar, Qt::LeftButton, {}, x(b));
+        };
+        drag(1, 0.6);
+        drag(0, 0.2);
+        QVERIFY(std::abs(QTime(0, 0).secsTo(from->time()) - 20) <= 1);
+        QVERIFY(std::abs(QTime(0, 0).secsTo(to->time()) - 60) <= 1);
+        drag(0.2, 0.9); // the beginning stays before the end
+        QCOMPARE(from->time().secsTo(to->time()), 1);
+        drag(0.5, 0.4); // not a bound: the position
+        QCOMPARE(from->time().secsTo(to->time()), 1);
+        QVERIFY(std::abs(bar->value() - 400) < 10);
+    }
+
+    // ---- Display ----
+
+    void pianoFillsTheWidth()
+    {
+        launch({song({{0, 0, 5, 60}, {0, 0, 5, 83}})}); // from B3 to C6
+        DisplayArea *area = child<DisplayArea>("displayArea");
+        for (int i = 0; i < 4; i++)
+        {
+            window->resize(1100 + 7 * i, 700);
+            refresh();
+            const QImage image = area->grab().toImage();
+            const int y = image.height() - 32;
+            int keys = 0;
+            bool inKey = false;
+            for (int x = 0; x < image.width(); x++)
+            {
+                const QColor c = image.pixelColor(x, y);
+                const bool isKey = c.lightness() > 200 || c.hsvSaturation() > 60; // white, or colored when played
+                if (isKey && !inKey) keys++;
+                inKey = isKey;
+            }
+            QCOMPARE(keys, 16); // all complete
+            QVERIFY(image.pixelColor(image.width() - 3, y).lightness() > 200);
+        }
+    }
+
+    void effectsAreOffByDefaultAndVisibleWhenChosen()
+    {
+        QCOMPARE(GameOptions().noteEffect, int(GameOptions::NoEffect));
+        launch({song({{0, 0, 5, 60}, {0, 9, 10, 72}})});
+        slider()->setValue(10); // 0.1 s
+        refresh();
+        DisplayArea *area = child<DisplayArea>("displayArea");
+        QList<QImage> images = {area->grab().toImage()};
+        for (QAction *effect : window->findChild<QMenu *>("menuEffects")->actions().mid(1))
+        {
+            effect->trigger();
+            refresh();
+            images << area->grab().toImage();
+            for (int i = 0; i < images.size() - 1; i++) QVERIFY2(images[i] != images.last(), qPrintable(effect->text()));
+        }
+        QCOMPARE(images.size(), 5);
+    }
+
+    // ---- Settings and full screen ----
+
+    void settingsAreKeptWithoutAsking()
+    {
+        launch();
+        child<QSpinBox>("speed")->setValue(80);
+        child<QSpinBox>("volume")->setValue(150);
+        transpose(-3);
+        child<QDoubleSpinBox>("visibleTime")->setValue(8);
+        trigger("actionShow_Octaves");
+        relaunch();
+        QCOMPARE(dialogs, QStringList());
+        QCOMPARE(child<QSpinBox>("speed")->value(), 80);
+        QCOMPARE(child<QSpinBox>("volume")->value(), 150);
+        QCOMPARE(child<QSpinBox>("transpose")->value(), -3);
+        QCOMPARE(child<QDoubleSpinBox>("visibleTime")->value(), 8.0);
+        QVERIFY(!child<QAction>("actionShow_Octaves")->isChecked());
+        const MidiMsg volume = {176, 7, 96}; // 64 * 150 %
+        QVERIFY(std::count(sent().begin(), sent().end(), volume) > 0); // applied, not only displayed
+    }
+
+    void fullScreenOnlyKeepsThePlaybackBar()
+    {
+        launch();
+        window->show();
+        trigger("actionFull_Screen");
+        QTRY_VERIFY(window->isFullScreen());
+        QVERIFY(child<QFrame>("playBar")->isVisible());
+        QVERIFY(!child<QFrame>("topBar")->isVisible());
+        QVERIFY(!library()->isVisible());
+        QVERIFY(QTest::qWaitForWindowActive(window.data()));
+        QTest::keyClick(window.data(), Qt::Key_Escape);
+        QTRY_VERIFY(!window->isFullScreen());
+        QVERIFY(child<QFrame>("topBar")->isVisible());
+        QVERIFY(library()->isVisible());
     }
 };
 

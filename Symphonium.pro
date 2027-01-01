@@ -2,7 +2,7 @@ QT += core gui
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
-CONFIG += c++11
+CONFIG += c++20
 
 # Shown in Help > About, and in the properties of the Windows and macOS applications
 VERSION = 1.1.0
@@ -46,8 +46,12 @@ SOURCES += \
     src/displayarea.cpp \
     src/gamemanager.cpp \
     src/gameoptions.cpp \
+    src/librarypanel.cpp \
     src/main.cpp \
-    src/symphonium.cpp
+    src/preferences.cpp \
+    src/symphonium.cpp \
+    src/theme.cpp \
+    src/widgets.cpp
 
 HEADERS += \
     libs/MIDIFile/include/Binasc.h \
@@ -59,7 +63,11 @@ HEADERS += \
     src/displayarea.h \
     src/gamemanager.h \
     src/gameoptions.h \
-    src/symphonium.h
+    src/librarypanel.h \
+    src/preferences.h \
+    src/symphonium.h \
+    src/theme.h \
+    src/widgets.h
 
 FORMS += \
     src/symphonium.ui
@@ -75,7 +83,10 @@ linux-g++ {
     icon.path = $$PREFIX/share/icons/hicolor/64x64/apps
     icon.files += resources/symphonium.png
 
-    INSTALLS += icon
+    vectoricon.path = $$PREFIX/share/icons/hicolor/scalable/apps
+    vectoricon.files += resources/symphonium.svg
+
+    INSTALLS += icon vectoricon
     INSTALLS += desktop
     INSTALLS += target
 }

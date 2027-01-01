@@ -7,6 +7,8 @@ DESTDIR = $$OUT_PWD/../lib
 
 APP = $$PWD/../..
 SOURCES += $$files($$APP/libs/MIDIFile/src/*.cpp) \
-    $$APP/src/displayarea.cpp $$APP/src/gamemanager.cpp $$APP/src/gameoptions.cpp $$APP/src/symphonium.cpp
-HEADERS += $$APP/src/displayarea.h $$APP/src/gamemanager.h $$APP/src/gameoptions.h $$APP/src/symphonium.h
+    $$APP/src/displayarea.cpp $$APP/src/gamemanager.cpp $$APP/src/gameoptions.cpp $$APP/src/symphonium.cpp \
+    $$APP/src/librarypanel.cpp $$APP/src/preferences.cpp $$APP/src/theme.cpp $$APP/src/widgets.cpp
+HEADERS += $$APP/src/displayarea.h $$APP/src/gamemanager.h $$APP/src/gameoptions.h $$APP/src/symphonium.h \
+    $$APP/src/librarypanel.h $$APP/src/preferences.h $$APP/src/theme.h $$APP/src/widgets.h
 FORMS += $$APP/src/symphonium.ui
