@@ -15,7 +15,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
-RC_ICONS = symphonium.ico
+RC_ICONS = resources/symphonium.ico
 
 #TODO choose your MIDI intput/output library
 #TODO LIBS and INCLUDEPATH must be edited to link your chosen MIDI intput/output library
@@ -30,7 +30,7 @@ macx: LIBS += -framework CoreMIDI -framework CoreAudio -framework CoreFoundation
 # Dummy MIDI API, used when the system MIDI is unavailable
 DEFINES += __RTMIDI_DUMMY__
 
-INCLUDEPATH += libs/
+INCLUDEPATH += src/ libs/
 
 SOURCES += \
     libs/MIDIFile/src/Binasc.cpp \
@@ -39,11 +39,11 @@ SOURCES += \
     libs/MIDIFile/src/MidiFile.cpp \
     libs/MIDIFile/src/MidiMessage.cpp \
     libs/RTMIDI/RtMidi.cpp \
-    displayarea.cpp \
-    gamemanager.cpp \
-    gameoptions.cpp \
-    main.cpp \
-    symphonium.cpp
+    src/displayarea.cpp \
+    src/gamemanager.cpp \
+    src/gameoptions.cpp \
+    src/main.cpp \
+    src/symphonium.cpp
 
 HEADERS += \
     libs/MIDIFile/include/Binasc.h \
@@ -52,13 +52,13 @@ HEADERS += \
     libs/MIDIFile/include/MidiFile.h \
     libs/MIDIFile/include/MidiMessage.h \
     libs/RTMIDI/RtMidi.h \
-    displayarea.h \
-    gamemanager.h \
-    gameoptions.h \
-    symphonium.h
+    src/displayarea.h \
+    src/gamemanager.h \
+    src/gameoptions.h \
+    src/symphonium.h
 
 FORMS += \
-    symphonium.ui
+    src/symphonium.ui
 
 linux-g++ {
     isEmpty(PREFIX) {
@@ -67,9 +67,9 @@ linux-g++ {
     target.path = $$PREFIX/bin
 
     desktop.path = $$PREFIX/share/applications/
-    desktop.files += symphonium.desktop
+    desktop.files += resources/symphonium.desktop
     icon.path = $$PREFIX/share/icons/hicolor/64x64/apps
-    icon.files += symphonium.png
+    icon.files += resources/symphonium.png
 
     INSTALLS += icon
     INSTALLS += desktop

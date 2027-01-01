@@ -1,0 +1,16 @@
+# Builds
+build*/
+*.o
+*.a
+moc_*
+ui_*.h
+qrc_*
+Makefile*
+.qmake.stash
+/Symphonium
+*.app/
+AppDir/
+*.AppImage
+
+# Qt Creator
+*.pro.user*
