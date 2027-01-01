@@ -298,6 +298,7 @@ void GameManager::selectMIDIFile(QString path)
     //read selected MIDI file and deal with error
     //error should never happen since all files in library have already been opened by midifile but you never know.
     const bool success = readMIDIFile(midifile, path);
+    songNotes = std::make_shared<SongNotes>();
     if ( !success )
     {
         notify(QObject::tr("Unable to read this MIDI file."));
@@ -309,6 +310,7 @@ void GameManager::selectMIDIFile(QString path)
 
     midifile.doTimeAnalysis(); //get time in second for all events
     midifile.linkNotePairs(); //get note durations
+    songNotes = readNotes(midifile);
 
     songDuration = durationInSeconds(midifile);
 

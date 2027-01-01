@@ -46,10 +46,13 @@ SOURCES += \
     src/displayarea.cpp \
     src/gamemanager.cpp \
     src/gameoptions.cpp \
+    src/instrumentview.cpp \
     src/language.cpp \
     src/librarypanel.cpp \
     src/main.cpp \
+    src/pianoview.cpp \
     src/preferences.cpp \
+    src/songnotes.cpp \
     src/symphonium.cpp \
     src/theme.cpp \
     src/widgets.cpp
@@ -64,9 +67,12 @@ HEADERS += \
     src/displayarea.h \
     src/gamemanager.h \
     src/gameoptions.h \
+    src/instrumentview.h \
     src/language.h \
     src/librarypanel.h \
+    src/pianoview.h \
     src/preferences.h \
+    src/songnotes.h \
     src/symphonium.h \
     src/theme.h \
     src/widgets.h

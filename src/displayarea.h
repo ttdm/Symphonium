@@ -1,84 +1,30 @@
-// This class only draw on the "displayArea" (where the "notes are drawn")
-// it receive info from pianoLearning and gameManager.
+// The widget where the notes are drawn. It reads the state of the game, and the view of the instrument does the drawing.
 
 #ifndef DISPLAYAREA_H
 #define DISPLAYAREA_H
 
 #include <QWidget>
-#include <QColor>
-#include <QImage>
-#include <QPoint>
-#include <QPen>
-#include "MIDIFile/include/MidiFile.h"
 
-#include "gamemanager.h"
+#include <memory>
 
+#include "instrumentview.h"
+
+class GameManager;
 
 class DisplayArea : public QWidget
 {
     Q_OBJECT
 
 public:
-    DisplayArea(QWidget *parent = 0);
-    virtual ~DisplayArea() {};
-    bool createInitialDisplay(smf::MidiFile *midifile);
+    DisplayArea(QWidget *parent = nullptr);
     void getParamsFromManager(GameManager *manager);
-    double songTimeShowed;
-    QColor keyboardNoteColor;
-    QColor backgroundColor;
-    QVector<QColor> trackColors;
-
-public slots:
-    void animate();
 
 protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
-    void paintNotes(QPainter *painter);
-    void paintMeasures(QPainter *painter);
-    void paintOctaves(QPainter *painter);
-    void paintPiano(QPainter *painter);
-    void paintKey(QPainter *painter, int note, const QColor &pressed, int alpha);
-    int getPianoHeight();
-    int getNoteAreaHeight();
-    int whiteKeyIndex(int note);
-    int whiteKeyEdge(int index);
-    int getNoteX0(int note);
-    int getNoteWidth(int note);
-    int getHeightForTime(float t);
-    bool isBlackKey(int keyId);
-    QColor getTrackColor(int track);
-    QColor getPressedKeyColor(int note);
-    void setOneLoopDisplayParameters();
-
-    bool isMidiSelectedFileValid = false;
-
-    QBrush background;
-    int elapsed = 0;
-
-    //display parameters :
-    int minNote;
-    int maxNote;
-
-    smf::MidiFile *midifile = nullptr;
-    int whiteKeySize, blackKeySize, whiteKeyNumber = 52;
-    const std::vector<Measure> *measures = nullptr; //null if they are hidden
-    std::map<int, QColor> midiCurrentNotes; //notes being played, with the color of their track
-    int gameMode = 0;
-    std::set<int> currPressedNotes, wrongNotes;
-
-    double songTime;
-    int selectedTrack;
-
-    //interval
-    bool isIntervalOn;
-    double intInitTime, intFinalTime;
-
-    int transpose = 0;
-    bool useTrackColorForKeys = false;
-    bool showOctaves = true;
-
+    Scene scene;
+    std::unique_ptr<InstrumentView> view;
 };
 
 #endif // DISPLAYAREA_H
