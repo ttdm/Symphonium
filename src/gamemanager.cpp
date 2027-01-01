@@ -703,7 +703,7 @@ bool GameManager::hasPress(int note)
 //Some devices, and "Midi Through" on Linux, send back what they receive : these messages do not come from the player
 bool GameManager::isEcho(const std::vector<unsigned char> &message)
 {
-    const qint64 maxDelay = 100; //ms
+    const qint64 maxDelay = 30; //ms. A device answers in a few ms, nobody repeats a key that fast
     while (!sentMessages.empty() && midiClock.elapsed() - sentMessages.front().second > maxDelay) sentMessages.pop_front();
     for (auto sent = sentMessages.begin(); sent != sentMessages.end(); ++sent)
     {

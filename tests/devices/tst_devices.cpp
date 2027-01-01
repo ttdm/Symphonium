@@ -74,6 +74,23 @@ private slots:
         QCOMPARE(m.currPressedNotes, std::set<int>({60}));
     }
 
+    void repeatedKeyIsNotAnEcho()
+    {
+        GameManager m;
+        m.createRTMIDIobjects();
+        m.restreamMIDIIn = true;
+        for (int i = 0; i < 4; i++) // always with the same velocity, like a pad
+        {
+            press(m, 60);
+            QCOMPARE(m.currPressedNotes, std::set<int>({60}));
+            QTest::qSleep(20);
+            release(m, 60);
+            QVERIFY(m.currPressedNotes.empty());
+            QTest::qSleep(20);
+        }
+        QCOMPARE(m.midiout->sent.size(), size_t(8));
+    }
+
     void twoIdenticalDevicesAreNotMixedUp()
     {
         RtMidiIn::ports = {"Piano:Piano MIDI 1 20:0", "Piano:Piano MIDI 1 24:0"};
