@@ -258,6 +258,42 @@ private slots:
     }
 
     void unknownInstrumentIsAPiano() { QCOMPARE(Instrument::find("theremin").id, QString("piano")); }
+
+    // ---- Exercises given with the application ----
+
+    void exercisesKeepTheirPlaces_data()
+    {
+        QTest::addColumn<QString>("path");
+        const QFileInfoList files = QDir(LIBRARY "/Bass exercises").entryInfoList({"*.mid"});
+        QCOMPARE(int(files.size()), 12);
+        for (const QFileInfo &file : files) QTest::newRow(qPrintable(file.baseName())) << file.filePath();
+    }
+    void exercisesKeepTheirPlaces()
+    {
+        QFETCH(QString, path);
+        smf::MidiFile midifile;
+        QVERIFY(GameManager::readMIDIFile(midifile, path));
+        midifile.doTimeAnalysis();
+        midifile.linkNotePairs();
+        const SharedNotes notes = readNotes(midifile);
+        QCOMPARE(findTrack(midifile, 32, 39), 0);
+        QVERIFY(notes->size() >= 30);
+
+        std::vector<int> tuning;
+        for (const Instrument::String &string : Instrument::find("bass4").strings) tuning.push_back(string.pitch);
+        const Fingering fingering = findFingering(*notes, tuning, 20, 0, 0);
+        QVERIFY(fingering.tuning == tuning);
+        for (size_t i = 0; i < notes->size(); i++)
+        {
+            const SongNote &note = (*notes)[i];
+            QCOMPARE(fingering.places[i].string, note.string);
+            QCOMPARE(fingering.places[i].fret, note.fret);
+            QCOMPARE(tuning[note.string] + note.fret, note.pitch);
+            QVERIFY(note.fret >= 0 && note.fret <= 12);
+            if (i > 0) QVERIFY(note.start >= (*notes)[i - 1].end);
+        }
+        QCOMPARE(std::lround(midifile.getFileDurationInQuarters()) % 4, 0L); // whole bars
+    }
 };
 
 QTEST_MAIN(TestStrings)
