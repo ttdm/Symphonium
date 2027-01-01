@@ -741,8 +741,7 @@ void Symphonium::finishMIDIdeviceSelection()
     for ( unsigned int i=0; i<nOutPorts+1; i++ ) {
         if ( manager.midiout->getPortName(i) == midioutCombo->currentText().toStdString() ) outPortNumber = i;
     }
-    manager.connectRTMIDIobjects2ports(inPortNumber,outPortNumber);
-    manager.isMIDIDeviceReady = true;
+    manager.connectRTMIDIobjects2ports(inPortNumber,outPortNumber); //updates isMIDIDeviceReady
 }
 
 void Symphonium::cancelMIDIdeviceSelection()

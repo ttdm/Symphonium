@@ -2,6 +2,7 @@
 
 #include "QMessageBox"
 #include <QDebug>
+#include <QRegularExpression>
 
 GameManager::GameManager()
 {
@@ -34,67 +35,66 @@ GameManager::~GameManager()
     delete midiout;
 }
 
-void GameManager::connectRTMIDIatStart()
+//ALSA adds the "client:port" numbers at the end of the names, and they change from one launch to another.
+static QString portNameWithoutNumber(QString name)
 {
-    unsigned int nInPorts = midiin->getPortCount();
-    int inId = -1;
-    for (  uint i=0;  i <nInPorts; i++ ) {
-          try {
-              std::string portName = midiin->getPortName(i);
-              if (!QString::compare(options.MIDIinPortName, QString::fromStdString(portName), Qt::CaseInsensitive ))
-              {
-                  inId = i;
-                  break;
-              }
+    static const QRegularExpression number(" \\d+:\\d+$");
+    return name.remove(number).toLower();
+}
 
-        }
-              catch ( RtMidiError &error ) {
-              }
-    }
-    unsigned int nOutPorts = midiout->getPortCount();
-    int outId = -1;
-    for ( unsigned int i=0; i<nOutPorts; i++ )
+//returns -1 if the port is not found
+template <class Port> static int findPort(Port *port, const QString &wantedName)
+{
+    std::vector<QString> names;
+    for (unsigned int i = 0; i < port->getPortCount(); i++)
     {
         try {
-            std::string portName = midiout->getPortName(i);
-            if (!QString::compare(options.MIDIoutPortName, QString::fromStdString(portName), Qt::CaseInsensitive ))
-            {
-                outId = i;
-                break;
-            }
+            names.push_back(QString::fromStdString(port->getPortName(i)));
         }
         catch ( RtMidiError &error ) {
+            names.push_back(QString());
         }
     }
+    if (wantedName.isEmpty()) return -1;
+    //the exact name first : two identical devices only differ by their number
+    for (size_t i = 0; i < names.size(); i++) if (!names[i].compare(wantedName, Qt::CaseInsensitive)) return i;
+    for (size_t i = 0; i < names.size(); i++) if (portNameWithoutNumber(names[i]) == portNameWithoutNumber(wantedName)) return i;
+    return -1;
+}
+
+void GameManager::connectRTMIDIatStart()
+{
+    const int inId = findPort(midiin, options.MIDIinPortName);
+    const int outId = findPort(midiout, options.MIDIoutPortName);
 
     //exit if no correspoding port has been found :
     if (inId == -1 || outId == -1) return;
 
-    //connect the RTmidi objects to the channel stored in the options; exit if there is a problem
-    if (!connectRTMIDIobjects2ports(inId,outId)) return;
-
-    isMIDIDeviceReady = true;
+    connectRTMIDIobjects2ports(inId,outId);
 }
 
 void GameManager::connectRTMIDIToDefault(){
     // if we have at least an output MIDI port, connect to it.
     // else display a message box
-    if (unsigned int nOutPorts = midiout->getPortCount() == 0) {
+    if (midiout->getPortCount() == 0) {
         QMessageBox Msgbox;
         Msgbox.setWindowTitle("No MIDI port detected");
         Msgbox.setTextFormat(Qt::RichText);
         Msgbox.setText("<center>We were unable to find a MIDI device. Please connect your MIDI devices or try to reconnect it.<br>"
-                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issue\">github issue</a>.</center>");
+                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issues\">github issue</a>.</center>");
         Msgbox.exec();
         return;
     }
-        connectRTMIDIobjects2ports(0,0);
+    connectRTMIDIobjects2ports(0,0);
 }
 
 bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
 {
     bool inFail = false;
     bool outFail = false;
+    //RtMidi ignores openPort if a port is already open
+    if (midiin->isPortOpen()) midiin->closePort();
+    if (midiout->isPortOpen()) midiout->closePort();
     try {
         midiin->openPort(inId);
     }
@@ -110,12 +110,15 @@ bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
       outFail = true;
     }
 
+    //one port is enough : an output to listen to the songs, or an input to play them
+    isMIDIDeviceReady = midiin->isPortOpen() || midiout->isPortOpen();
+
     if (outFail){
         QMessageBox Msgbox;
         Msgbox.setWindowTitle("Error while connecting to the selected MIDI devices");
         Msgbox.setTextFormat(Qt::RichText);
         Msgbox.setText("<center>Error while connecting to the selected devices. Please try to connect to another MIDI device.<br>"
-                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issue\">github issue</a>.</center>");
+                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issues\">github issue</a>.</center>");
         Msgbox.exec();
     }
     else if (inFail) {
@@ -124,22 +127,18 @@ bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
         Msgbox.setTextFormat(Qt::RichText);
         Msgbox.setText("<center>You are connected to an output MIDI device only.<br>"
                          "This means that you can watch the MIDIFiles and to listen to them but you wont be able to play them.<br><br>"
-                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issue\">github issue</a>.</center>");
+                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issues\">github issue</a>.</center>");
         Msgbox.exec();
     }
     if (inFail||outFail) return false; //don't update the config and display error msg
 
     // update config if needed
-    if ( QString::compare(options.MIDIinPortName, QString::fromStdString(midiin->getPortName(inId)), Qt::CaseInsensitive) )
-    {
-        options.MIDIinPortName = QString::fromStdString(midiin->getPortName(inId));
-        options.isConfigModified = true;
-    }
-    if ( QString::compare(options.MIDIoutPortName, QString::fromStdString(midiout->getPortName(outId)), Qt::CaseInsensitive) )
-    {
-        options.MIDIoutPortName = QString::fromStdString(midiout->getPortName(outId));
-        options.isConfigModified = true;
-    }
+    const QString inName = QString::fromStdString(midiin->getPortName(inId));
+    const QString outName = QString::fromStdString(midiout->getPortName(outId));
+    if (portNameWithoutNumber(options.MIDIinPortName) != portNameWithoutNumber(inName)
+        || portNameWithoutNumber(options.MIDIoutPortName) != portNameWithoutNumber(outName)) options.isConfigModified = true;
+    options.MIDIinPortName = inName;
+    options.MIDIoutPortName = outName;
 
     return true;
 }
@@ -474,7 +473,7 @@ void GameManager::readMIDIin(){
     midiin->getMessage(&oneInput);
     while (oneInput.size() != 0)  //which means that we have a MIDI message to decrypt
     {
-        if (restreamMIDIIn) midiout->sendMessage(&oneInput); //XXX to watch, maybe better to only stream 144 and 128 event types (note in note off).
+        if (restreamMIDIIn) try { midiout->sendMessage(&oneInput); } catch (...) { qDebug() << "error while forwarding 1 MIDI msg"; } //XXX to watch, maybe better to only stream 144 and 128 event types (note in note off).
         if ( (int)oneInput.at(0) == 144 )
         {
             if ( (int)oneInput.at(2)>0)
