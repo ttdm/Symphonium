@@ -83,10 +83,7 @@ linux-g++ {
     icon.path = $$PREFIX/share/icons/hicolor/64x64/apps
     icon.files += resources/symphonium.png
 
-    vectoricon.path = $$PREFIX/share/icons/hicolor/scalable/apps
-    vectoricon.files += resources/symphonium.svg
-
-    INSTALLS += icon vectoricon
+    INSTALLS += icon
     INSTALLS += desktop
     INSTALLS += target
 }
