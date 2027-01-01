@@ -61,6 +61,20 @@ class TestMainWindow : public QObject
         QFAIL("transposition not found");
     }
     void refresh() { QVERIFY(QMetaObject::invokeMethod(window.data(), "update", Qt::DirectConnection)); }
+    void pressKey(int note) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, 80}); refresh(); }
+    void releaseKey(int note) { RtMidiIn::instance->queue.push_back({128, (unsigned char)note, 0}); refresh(); }
+    bool isAKeyRed(double height = 0.9) // look at the piano from this height (0 = top of the display) to the bottom
+    {
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        int red = 0;
+        for (int y = image.height() * height; y < image.height(); y++)
+            for (int x = 0; x < image.width(); x++)
+            {
+                const QColor c = image.pixelColor(x, y);
+                if (c.red() > 180 && c.green() < 90 && c.blue() < 90) red++;
+            }
+        return red > 20;
+    }
     static const std::vector<MidiMsg> &sent() { return RtMidiOut::instance->sent; }
 
 private slots:
@@ -183,6 +197,46 @@ private slots:
         const int count = notesOn(sent())[60];
         QTest::qWait(150);
         QCOMPARE(notesOn(sent())[60], count);
+    }
+
+    // ---- Learn mode ----
+
+    void wrongNotesAreRed_data()
+    {
+        QTest::addColumn<int>("note");
+        QTest::addColumn<double>("height"); // the black keys are shorter
+        QTest::addColumn<bool>("red");
+        QTest::newRow("right") << 60 << 0.9 << false;
+        QTest::newRow("white key") << 62 << 0.9 << true;
+        QTest::newRow("black key") << 61 << 0.8 << true;
+        QTest::newRow("left of the displayed keys") << 30 << 0.9 << true;
+        QTest::newRow("right of the displayed keys") << 100 << 0.9 << true;
+    }
+    void wrongNotesAreRed()
+    {
+        QFETCH(int, note);
+        QFETCH(double, height);
+        QFETCH(bool, red);
+        launch({song({{0, 3, 3.5, 60}, {0, 9, 10, 55}, {0, 9, 10, 72}})});
+        choose("Listen to the song", 1);
+        trigger("actionPlay_Pause");
+        refresh();
+        QVERIFY(!isAKeyRed(height));
+        pressKey(note);
+        QCOMPARE(isAKeyRed(height), red);
+        releaseKey(note);
+        QVERIFY(!isAKeyRed(height));
+    }
+
+    void noKeyIsRedOutsideOfTheLearnMode()
+    {
+        launch({song({{0, 1, 2, 60}, {0, 1, 2, 72}})});
+        pressKey(62); // not playing
+        QVERIFY(!isAKeyRed());
+        releaseKey(62);
+        trigger("actionPlay_Pause"); // listen
+        pressKey(62);
+        QVERIFY(!isAKeyRed());
     }
 
     // ---- Interval ----

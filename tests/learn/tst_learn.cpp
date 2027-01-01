@@ -11,6 +11,12 @@ class TestLearn : public QObject
     {
         return writeMidi(sandbox->path("song.mid"), notes, tracks, extra);
     }
+    void learn(GameManager &m, const QList<Note> &notes, int tracks = 1)
+    {
+        load(m, song(notes, tracks));
+        m.gameMode = 1;
+        m.songTime = 0;
+    }
 
 private slots:
     void init() { sandbox.reset(new Sandbox); }
@@ -44,6 +50,143 @@ private slots:
         m.songTime = 0;
         play(m, 1);
         QVERIFY(m.songTime > 0.9);
+    }
+
+    void repeatedNoteNeedsANewPress()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 2, 2.5, 60}});
+        play(m, 1.5);
+        QVERIFY(m.songTime < 1.01);
+        press(m, 60);
+        play(m, 2);
+        QVERIFY(m.songTime > 1.9 && m.songTime < 2.01); // the key is still held: not enough
+        release(m, 60);
+        play(m, 1);
+        QVERIFY(m.songTime < 2.01);
+        press(m, 60);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 2.4);
+    }
+
+    void wrongNoteHeldDoesNotCountLater()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 3, 3.5, 62}});
+        play(m, 0.9);
+        press(m, 62); // wrong: 60 is expected
+        press(m, 60);
+        play(m, 4);
+        QVERIFY(m.songTime > 2.9 && m.songTime < 3.01);
+    }
+
+    void heldKeyDoesNotCountAfterAJump()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}});
+        play(m, 0.9);
+        press(m, 60);
+        m.silence(); // called by every jump
+        m.songTime = 0;
+        play(m, 2);
+        QVERIFY(m.songTime < 1.01);
+    }
+
+    void chordCanBeRolled()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 1, 1.5, 64}});
+        play(m, 1.2);
+        press(m, 60);
+        play(m, 0.1);
+        release(m, 60);
+        press(m, 64);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 1.4);
+    }
+
+    void chordNeedsAllItsNotes()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {0, 1, 1.5, 64}});
+        play(m, 1.2);
+        press(m, 60);
+        play(m, 1);
+        release(m, 60);
+        play(m, 1);
+        press(m, 64); // much too late for a chord
+        play(m, 1);
+        QVERIFY(m.songTime < 1.01);
+        press(m, 60);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 1.4);
+    }
+
+    void notesCanBePlayedSlightlyEarly()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.05, 60}, {0, 1.1, 1.15, 60}, {0, 1.2, 1.25, 60}, {0, 9, 10, 72}});
+        play(m, 0.9);
+        for (int i = 0; i < 3; i++) // three quick repetitions, 0.1 s ahead
+        {
+            press(m, 60);
+            play(m, 0.06);
+            release(m, 60);
+            play(m, 0.04);
+        }
+        play(m, 0.5);
+        QVERIFY2(m.songTime > 1.6, qPrintable(QString::number(m.songTime)));
+    }
+
+    void unisonBetweenTracksNeedsOnePress()
+    {
+        GameManager m;
+        learn(m, {{0, 1, 1.5, 60}, {1, 1.015, 1.5, 60}}, 2);
+        play(m, 1.2);
+        press(m, 60);
+        play(m, 0.5);
+        QVERIFY(m.songTime > 1.4);
+    }
+
+    void goodPlayerIsNeverBlocked()
+    {
+        int files = 0;
+        QDirIterator it(QFINDTESTDATA("../../MIDIlibrary/1 Intermediate 1"), {"*.mid"}, QDir::Files);
+        while (it.hasNext())
+        {
+            const QString path = it.next();
+            GameManager m;
+            load(m, path);
+            m.gameMode = 1;
+            //each note is pressed 0.05 s early; notes of the same pitch in unison are pressed once
+            std::set<std::pair<double, int>> notes, presses; // time, pitch
+            for (int t = 0; t < m.midifile.getTrackCount(); t++)
+                for (int e = 0; e < m.midifile[t].getEventCount(); e++)
+                    if (m.midifile[t][e].isNoteOn()) notes.insert({m.midifile[t][e].seconds, m.midifile[t][e].getP1()});
+            std::map<int, double> last;
+            for (const auto &note : notes)
+            {
+                if (last.count(note.second) && note.first - last[note.second] < 0.03) continue;
+                last[note.second] = note.first;
+                presses.insert({note.first - 0.05, note.second});
+            }
+            m.songTime = -0.1;
+            while (m.songTime < m.songDuration)
+            {
+                while (!presses.empty() && presses.begin()->first <= m.songTime)
+                {
+                    const int note = presses.begin()->second;
+                    presses.erase(presses.begin());
+                    release(m, note);
+                    press(m, note);
+                }
+                const double before = m.songTime;
+                m.advance(0.01);
+                QVERIFY2(m.songTime > before, qPrintable(QString("%1: blocked at %2 s").arg(path).arg(before)));
+            }
+            files++;
+        }
+        QVERIFY(files > 0);
     }
 };
 
