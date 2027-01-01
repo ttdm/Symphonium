@@ -16,13 +16,14 @@ public:
     //all stuff linked to the config file.
     bool isConfigModified; //true if any parameter in the config file has changed and a message box needs to be printed when closing the app.
     bool isConfigModifiedSinceLastDisplay; //true means that all the display options will be updated (and not just a few dynamic ones)
-    std::string settingsFileName;
+    QString settingsFileName;
 
     //MIDI library handling
     QVector<QDir> dirLibrary;
     QVector<QString> fileLibrary;
     bool loadConfig();
     bool saveConfig();
+    void importOldConfig();
 
     //midi port names
     QString MIDIinPortName, MIDIoutPortName;

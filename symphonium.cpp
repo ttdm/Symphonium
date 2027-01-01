@@ -408,8 +408,12 @@ void Symphonium::closeEvent(QCloseEvent *event)
     int ret = msgBox.exec();
     switch (ret) {
       case QMessageBox::Save:
-          manager.options.saveConfig();
-          event->accept();
+          if (manager.options.saveConfig()) event->accept();
+          else
+          {
+              QMessageBox::warning(this, "Settings not saved", "Unable to write " + manager.options.settingsFileName);
+              event->ignore();
+          }
           break;
       case QMessageBox::Discard:
           event->accept();
