@@ -27,6 +27,8 @@ GameManager::GameManager()
 
 GameManager::~GameManager()
 {
+    if (midiout) silence();
+
     //Clean up RTMIDI
     delete midiin;
     delete midiout;
@@ -181,6 +183,8 @@ bool GameManager::createRTMIDIobjects()
 
 void GameManager::selectMIDIFile(QString path)
 {
+    silence();
+
     //read selected MIDI file and deal with error
     //error should never happen since all files in library have already been opened by midifile but you never know.
     midifile.read(path.toStdString());
@@ -274,6 +278,17 @@ void GameManager::update()
 //send a message to the MIDI output
 void GameManager::send(const std::vector<unsigned char> &message)
 {
+    //remember what silence() will have to stop
+    if (message.size() == 3)
+    {
+        if (message[0] == 144) soundingNotes.insert(message[1]);
+        if (message[0] == 128) soundingNotes.erase(message[1]);
+        if ((message[0] & 0xf0) == 176 && message[1] == 64)
+        {
+            if (message[2] > 0) pedalChannels.insert(message[0] & 0x0f);
+            else pedalChannels.erase(message[0] & 0x0f);
+        }
+    }
     try {
         midiout->sendMessage( &message );
     } catch (...) {
@@ -415,6 +430,7 @@ void GameManager::advance(double elapsed)
    //same time limit for all modes; only time increase may change.
    if (songTime > songDuration + options.timeB4Restart/2.0)
    {
+       silence();
        songTime = - options.timeB4Restart/2.0;
        delayTime = 0;
        successNoteCount=0;
@@ -424,6 +440,7 @@ void GameManager::advance(double elapsed)
    }
    if (isIntervalOn && songTime > intFinalTime + options.timeB4Restart/2.0) //when we finish the song :
    {
+       silence();
        songTime = intInitTime - options.timeB4Restart/2.0;
        delayTime = 0;
        successNoteCount=0;
@@ -478,15 +495,16 @@ void GameManager::readMIDIin(){
     }
 }
 
+//stop the notes started by the song, to call before any jump : their "note off" will not be read
+void GameManager::silence()
+{
+    const std::set<int> notes = soundingNotes, channels = pedalChannels;
+    for (int note : notes) send({128, (unsigned char)note, 0});
+    for (int channel : channels) send({(unsigned char)(176 + channel), 64, 0}); //release the sustain pedal
+}
+
 void GameManager::sendStopMessage()
 {
-    std::vector<unsigned char> message(3);
-    message[0] = 176;
-    message[1] = 123;
-    message[2] = 0;
-    try {
-        midiout->sendMessage( &message );
-    } catch (...) {
-        qDebug() << "error while sending all notes off command" ;
-    }
+    silence();
+    for (int channel = 0; channel < 16; channel++) send({(unsigned char)(176 + channel), 123, 0}); //all notes off
 }

@@ -29,6 +29,7 @@ public:
     void setVolume();
     void readMIDIin();
     void sendStopMessage();
+    void silence();
     void send(const std::vector<unsigned char> &message);
     bool isInInterval(double time) const;
     void sendEvent(const smf::MidiEvent &event);
@@ -69,6 +70,9 @@ public:
     double delayTime = 0;
     int successNoteCount = 0, errorNoteCount = 0, missedNoteCount = 0;
     std::set<int> currPressedNotes, midifileCurrNotes;
+
+    //what the song is playing on the MIDI output
+    std::set<int> soundingNotes, pedalChannels;
 };
 
 #endif // GAMEMANAGER_H

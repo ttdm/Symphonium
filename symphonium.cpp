@@ -237,6 +237,7 @@ void Symphonium::setupToolbar()
 
 void Symphonium::setTranspose(int transpose)
 {
+    manager.silence(); //the note offs will be transposed differently
     manager.transpose = transpose;
 }
 
@@ -267,12 +268,14 @@ void Symphonium::selectMode(int answerId)
     }
     else
     {
+        manager.silence();
         manager.gameMode = answerId;
     }
 }
 
 void Symphonium::selectTrackMode(int answerId)
 {
+    manager.silence();
     manager.selectedTrack = answerId;
 }
 
@@ -435,12 +438,14 @@ void Symphonium::on_actionPlay_Pause_triggered()
 
     //if yes, toggle the isMIDIplaying constant (play/pause behavior)
     manager.isMIDIPlaying = !manager.isMIDIPlaying;
+    if (!manager.isMIDIPlaying) manager.silence();
 }
 
 void Symphonium::on_libraryTableWidget_itemSelectionChanged()
 {
     //change the selected file to NOTVALID until checked otherwise :
     manager.isMidiSelectedFileValid = false;
+    manager.silence();
 
     // if we select the empty last row (which makes it 0 items), return;
     if ( ui->libraryTableWidget->selectedItems().length() == 0 ) return;
@@ -511,6 +516,7 @@ void Symphonium::on_actionSkip_Fwd_triggered()
 {
     if (manager.isMidiSelectedFileValid)
     {
+        manager.silence();
         manager.songTime += manager.songDuration/10.0;
     }
 }
@@ -519,6 +525,7 @@ void Symphonium::on_actionSkip_Back_triggered()
 {
     if (manager.isMidiSelectedFileValid)
     {
+        manager.silence();
         manager.songTime -= manager.songDuration/10.0;
         if (manager.songTime < -manager.options.timeB4Restart/2.0 ) manager.songTime = -manager.options.timeB4Restart/2.0;
     }
@@ -569,6 +576,7 @@ void Symphonium::on_slider_valueChanged(int value)
 {
     if (manager.isMidiSelectedFileValid)
     {
+        manager.silence();
         manager.songTime = (double)value/1000.0*manager.songDuration;
         if (value==0) manager.songTime = -manager.options.timeB4Restart/2.0;
     }
