@@ -57,6 +57,7 @@ SOURCES += \
     src/midiengine.cpp \
     src/pianoview.cpp \
     src/preferences.cpp \
+    src/recorder.cpp \
     src/review.cpp \
     src/songnotes.cpp \
     src/symphonium.cpp \
@@ -85,6 +86,7 @@ HEADERS += \
     src/midiportoutput.h \
     src/pianoview.h \
     src/preferences.h \
+    src/recorder.h \
     src/review.h \
     src/reviewresult.h \
     src/songnotes.h \

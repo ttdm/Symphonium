@@ -33,6 +33,7 @@ struct NoteEvent
     bool isEcho = false; // sent back by the device, not played
     double songTime = 0; // at this moment, in seconds
     double speed = 0;    // of the song, 0 if it was not moving
+    int jump = 0, restarts = 0; // like in SongPosition: between two jumps or restarts, songTime never goes back
 };
 
 // What the engine needs from a MIDI file. Never modified once it is given to the engine.
