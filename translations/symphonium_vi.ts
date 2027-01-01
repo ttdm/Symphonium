@@ -509,6 +509,10 @@
         <translation>Mã nguồn có trên &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Mọi đóng góp để cải thiện đều được hoan nghênh!</translation>
     </message>
     <message>
+        <source>It uses %1.</source>
+        <translation>Ứng dụng sử dụng %1.</translation>
+    </message>
+    <message>
         <source>Initially developed by %1.</source>
         <translation>Được phát triển ban đầu bởi %1.</translation>
     </message>

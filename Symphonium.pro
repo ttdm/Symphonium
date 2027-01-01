@@ -96,6 +96,7 @@ HEADERS += \
 FORMS += \
     src/symphonium.ui
 
+include(libs/fluidsynth/fluidsynth.pri)
 include(translations/translations.pri)
 
 linux-g++ {

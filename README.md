@@ -112,6 +112,8 @@ The following libraries are used in the soft :
 - Qt
 - RTMIDI
 - MIDIFile
+- FluidSynth 2.6.4 (LGPL 2.1 or later), the built-in synthesizer, with GCE-Math (Apache 2.0). What was left out and changed is in `libs/fluidsynth/symphonium/README`.
+- stb_vorbis (MIT or public domain), for the compressed sound banks
 
 Now that an alpha version is available, I'm totally open to contributions !
 Thanks to the ones that already took some time to improve Symphonium : 

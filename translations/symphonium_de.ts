@@ -509,6 +509,10 @@
         <translation>Der Quellcode liegt auf &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. Jede Hilfe zur Verbesserung ist willkommen!</translation>
     </message>
     <message>
+        <source>It uses %1.</source>
+        <translation>Es verwendet %1.</translation>
+    </message>
+    <message>
         <source>Initially developed by %1.</source>
         <translation>Ursprünglich entwickelt von %1.</translation>
     </message>

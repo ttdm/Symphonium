@@ -509,6 +509,10 @@
         <translation>源代码位于 &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;。欢迎任何改进方面的帮助！</translation>
     </message>
     <message>
+        <source>It uses %1.</source>
+        <translation>本软件使用了 %1。</translation>
+    </message>
+    <message>
         <source>Initially developed by %1.</source>
         <translation>最初由 %1 开发。</translation>
     </message>

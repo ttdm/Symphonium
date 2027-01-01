@@ -509,6 +509,10 @@
         <translation>ソースコードは &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt; にあります。改善へのご協力を歓迎します!</translation>
     </message>
     <message>
+        <source>It uses %1.</source>
+        <translation>使用しているライブラリ:%1。</translation>
+    </message>
+    <message>
         <source>Initially developed by %1.</source>
         <translation>最初の開発者: %1</translation>
     </message>

@@ -509,6 +509,10 @@
         <translation>Kaynak kodu &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt; üzerindedir. Geliştirmeye yönelik her türlü yardıma açığız!</translation>
     </message>
     <message>
+        <source>It uses %1.</source>
+        <translation>Kullandığı kütüphaneler: %1.</translation>
+    </message>
+    <message>
         <source>Initially developed by %1.</source>
         <translation>İlk geliştiren: %1.</translation>
     </message>

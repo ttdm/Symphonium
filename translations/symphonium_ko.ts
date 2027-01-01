@@ -509,6 +509,10 @@
         <translation>소스 코드는 &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;에 있습니다. 개선을 위한 모든 도움을 환영합니다!</translation>
     </message>
     <message>
+        <source>It uses %1.</source>
+        <translation>사용하는 라이브러리: %1.</translation>
+    </message>
+    <message>
         <source>Initially developed by %1.</source>
         <translation>최초 개발자: %1</translation>
     </message>

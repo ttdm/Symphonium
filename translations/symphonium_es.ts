@@ -509,6 +509,10 @@
         <translation>Su código fuente está en &lt;a href=&quot;%1&quot;&gt;GitHub&lt;/a&gt;. ¡Cualquier ayuda para mejorarlo es bienvenida!</translation>
     </message>
     <message>
+        <source>It uses %1.</source>
+        <translation>Utiliza %1.</translation>
+    </message>
+    <message>
         <source>Initially developed by %1.</source>
         <translation>Desarrollado inicialmente por %1.</translation>
     </message>
