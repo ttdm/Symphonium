@@ -321,7 +321,7 @@ void GameManager::advance(double elapsed)
            if ( selectedTrack != 0 && selectedTrack - 1 != i) continue;
             for (int j = 0; j < midifile[i].getEventCount(); j++ )
             {
-                if (midifile[i][j].seconds > prevsongTime && midifile[i][j].seconds <= songTime )
+                if (midifile[i][j].seconds >= prevsongTime && midifile[i][j].seconds < songTime )
                 {
                     sendEvent(midifile[i][j]);
                 }
@@ -343,7 +343,7 @@ void GameManager::advance(double elapsed)
              {
                  if ( selectedTrack == 0 || selectedTrack - 1 == i) //for the active track(s)
                  {
-                     if (midifile[i][j].seconds > songTime && midifile[i][j].seconds <= expectedSongTime ) //at good time
+                     if (midifile[i][j].seconds >= songTime && midifile[i][j].seconds < expectedSongTime ) //at good time
                      {
                          if (midifile[i][j].isNoteOn())
                          {
@@ -395,7 +395,7 @@ void GameManager::advance(double elapsed)
             {
                 if ( selectedTrack != 0 && selectedTrack - 1 != i) //automatically play all notes of the non-active tracks
                 {
-                    if (midifile[i][j].seconds > prevsongTime && midifile[i][j].seconds <= songTime )
+                    if (midifile[i][j].seconds >= prevsongTime && midifile[i][j].seconds < songTime )
                     {
                         if (midifile[i][j].isNoteOn() || midifile[i][j].isNoteOff()) sendEvent(midifile[i][j]);
                     }
