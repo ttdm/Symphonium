@@ -14,6 +14,8 @@ GameManager::GameManager()
     isMidiSelectedFileValid = false;
     qtime.start();
     selectedTrack = 0;
+    midiin = nullptr;
+    midiout = nullptr;
     isMIDIDeviceReady = false;
     midiInPort = -1;
     midiOutPort = -1;
@@ -142,26 +144,41 @@ bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
     return true;
 }
 
+//first compiled MIDI API that is not the dummy one.
+//It has to be given explicitly : otherwise RtMidi falls back to the dummy API when no device is plugged in at launch.
+static RtMidi::Api systemMIDIApi()
+{
+    std::vector<RtMidi::Api> apis;
+    RtMidi::getCompiledApi(apis);
+    for (RtMidi::Api api : apis) if (api != RtMidi::RTMIDI_DUMMY) return api;
+    return RtMidi::RTMIDI_DUMMY;
+}
+
+//returns false if the system MIDI is unavailable. In that case the objects are dummies (no port, messages ignored),
+//so that midiin and midiout can always be used.
 bool GameManager::createRTMIDIobjects()
 {
+    bool success = true;
     // RtMidiIn constructor
     try {
-      midiin = new RtMidiIn();
+      midiin = new RtMidiIn(systemMIDIApi());
     }
     catch ( RtMidiError &error ) {
       error.printMessage();
-      return false;
+      midiin = new RtMidiIn(RtMidi::RTMIDI_DUMMY);
+      success = false;
     }
     // RtMidiOut constructor
     try {
-      midiout = new RtMidiOut();
+      midiout = new RtMidiOut(systemMIDIApi());
     }
     catch ( RtMidiError &error ) {
       error.printMessage();
-      return false;
+      midiout = new RtMidiOut(RtMidi::RTMIDI_DUMMY);
+      success = false;
     }
 
-    return true;
+    return success;
 }
 
 void GameManager::selectMIDIFile(std::string path)

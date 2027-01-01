@@ -27,6 +27,9 @@ unix:!macx: LIBS += -lm -lasound -pthread
 macx: DEFINES += __MACOSX_CORE__
 macx: LIBS += -framework CoreMIDI -framework CoreAudio -framework CoreFoundation
 
+# Dummy MIDI API, used when the system MIDI is unavailable
+DEFINES += __RTMIDI_DUMMY__
+
 INCLUDEPATH += libs/
 
 SOURCES += \
