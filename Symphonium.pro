@@ -23,16 +23,13 @@ RC_ICONS = resources/symphonium.ico
 
 #TODO choose your MIDI intput/output library
 #TODO LIBS and INCLUDEPATH must be edited to link your chosen MIDI intput/output library
-win32: DEFINES += __WINDOWS_MM__
+win32: DEFINES += RTMIDI_API_WINMM
 win32: LIBS += -L$$PWD/'libs/winMM' -lWinMM-x64
 win32: PRE_TARGETDEPS += $$PWD/'libs/winMM/WinMM-x64.lib'
-unix:!macx: DEFINES += __LINUX_ALSA__
+unix:!macx: DEFINES += RTMIDI_API_ALSA
 unix:!macx: LIBS += -lm -lasound -pthread
-macx: DEFINES += __MACOSX_CORE__
+macx: DEFINES += RTMIDI_API_CORE
 macx: LIBS += -framework CoreMIDI -framework CoreAudio -framework CoreFoundation
-
-# Dummy MIDI API, used when the system MIDI is unavailable
-DEFINES += __RTMIDI_DUMMY__
 
 INCLUDEPATH += src/ libs/
 
