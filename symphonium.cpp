@@ -446,6 +446,8 @@ void Symphonium::on_libraryTableWidget_itemSelectionChanged()
     //change the selected file to NOTVALID until checked otherwise :
     manager.isMidiSelectedFileValid = false;
     manager.silence();
+    const bool wasPlaying = manager.isMIDIPlaying;
+    manager.isMIDIPlaying = false;
 
     // if we select the empty last row (which makes it 0 items), return;
     if ( ui->libraryTableWidget->selectedItems().length() == 0 ) return;
@@ -461,18 +463,18 @@ void Symphonium::on_libraryTableWidget_itemSelectionChanged()
 
     manager.selectMIDIFile(path);
 
-    if (manager.isMidiSelectedFileValid)
+    if (!manager.isMidiSelectedFileValid) return;
+    manager.isMIDIPlaying = wasPlaying;
+
+    ui->toolBar->removeAction(trackSelectionWidgetAddAction);
+    QComboBox *trackCombo = new QComboBox();
+    trackCombo->addItem("All Tracks",Qt::DisplayRole);
+    for (int i = 0; i < manager.midifile.getTrackCount() ; i++ )
     {
-        ui->toolBar->removeAction(trackSelectionWidgetAddAction);
-        QComboBox *trackCombo = new QComboBox();
-        trackCombo->addItem("All Tracks",Qt::DisplayRole);
-        for (int i = 0; i < manager.midifile.getTrackCount() ; i++ )
-        {
-            trackCombo->addItem("Track " + tr("%1").arg(i),Qt::DisplayRole);
-        }
-        trackSelectionWidgetAddAction = ui->toolBar->insertWidget(trackSelectionFollowingWidgetAction,trackCombo);
-        connect(trackCombo, SIGNAL(activated(int)), this, SLOT(selectTrackMode(int)));
+        trackCombo->addItem("Track " + tr("%1").arg(i),Qt::DisplayRole);
     }
+    trackSelectionWidgetAddAction = ui->toolBar->insertWidget(trackSelectionFollowingWidgetAction,trackCombo);
+    connect(trackCombo, SIGNAL(activated(int)), this, SLOT(selectTrackMode(int)));
 
     int minutes = std::floor(manager.songDuration/60.0);
     int seconds = manager.songDuration - 60 * minutes;
