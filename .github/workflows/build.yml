@@ -91,6 +91,8 @@ jobs:
         shell: bash
         run: scripts/get-dependencies.sh
       - name: Tests
+        env:
+          QT_FORCE_STDERR_LOGGING: "1"   # without a console, Qt would hide the results
         run: |
           mkdir build-tests | Out-Null; cd build-tests
           qmake ../tests/tests.pro; if ($LASTEXITCODE) { exit 1 }
