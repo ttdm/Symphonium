@@ -61,6 +61,8 @@ bool GameOptions::saveConfig()
     //save port config
     settings.setValue("MIDIinPortName", MIDIinPortName);
     settings.setValue("MIDIoutPortName", MIDIoutPortName);
+    settings.setValue("soundBuffer", soundBuffer);
+    settings.setValue("reverb", reverb);
 
     //save time B4 restart
     settings.setValue("timeB4Restart", timeB4Restart);
@@ -144,6 +146,8 @@ bool GameOptions::loadConfig()
     onlySongFrets = settings.value("onlySongFrets", onlySongFrets).toBool();
     showMeasures = settings.value("showMeasures", showMeasures).toBool();
     showOctaves = settings.value("showOctaves", showOctaves).toBool();
+    soundBuffer = std::clamp(settings.value("soundBuffer", soundBuffer).toInt(), 32, 4096);
+    reverb = std::clamp(settings.value("reverb", reverb).toInt(), 0, 100);
     volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);
     transpose = std::clamp(settings.value("transpose", transpose).toInt(), -50, 50);
     visibleTime = std::clamp(settings.value("visibleTime", visibleTime).toDouble(), 1., 20.);

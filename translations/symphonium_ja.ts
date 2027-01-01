@@ -125,16 +125,52 @@
         <translation>サウンド (出力)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium 自体は音を出しません。出力先はお使いのキーボードまたはシンセサイザーです。</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>楽器ごとにそれぞれの音色で演奏する</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>一部の音が鳴らなくなる場合はオフのままにしてください。デジタルピアノの中には、最初の MIDI チャンネルしか演奏しないものがあります。</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>内蔵音源</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>音の遅れ</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>すばやい反応</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>バランス</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>安定</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>音が途切れたりノイズが入る場合は「安定」を選んでください。</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>残響</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>弱</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>強</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>なし</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>キーボードにスピーカーがない場合や、曲を聴くだけの場合は、内蔵音源を使ってください。</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>この色を変更</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>MIDI デバイスが見つかりません。曲を見ることはできますが、聴いたり演奏したりすることはできません。</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>この MIDI 出力に接続できません。別のデバイスを選んでください。</translation>
@@ -429,6 +465,18 @@
         <translation>一時停止</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>オーディオ出力が見つからないか、失われました。使用できるようになると、音は自動的に再開します。</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>楽器の音がありません。</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>内蔵音源...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>設定を %1 に保存できません</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>トラック %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>曲を練習または演奏するには MIDI デバイスが必要です。</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>曲を練習・演奏するにはMIDIキーボードが必要です。</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>曲を聴くことはできますが、演奏はできません。</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>MIDI デバイスへのアクセス中にソフトウェアエラーが発生しました。申し訳ありません。</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>曲を見ることはできますが、聴いたり演奏したりすることはできません。</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>お気軽に &lt;a href=&quot;%1&quot;&gt;GitHub の Issue&lt;/a&gt; でご連絡ください。</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>お使いの MIDI デバイスが見つかりません (%1)。既定のデバイスを使用します。</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>内蔵音源</translation>
     </message>
     <message>
         <source>MIDI: no device</source>

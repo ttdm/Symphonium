@@ -1,4 +1,4 @@
-// The preferences window: MIDI devices, display, colors. Every change is applied immediately.
+// The preferences window: MIDI devices, built-in sound, display, colors. Every change is applied immediately.
 
 #ifndef PREFERENCES_H
 #define PREFERENCES_H
@@ -22,7 +22,7 @@ class Preferences : public QDialog
 public:
     Preferences(GameManager &manager, const QList<QAction *> &displayActions, QWidget *parent = nullptr);
 
-    enum Section { Midi, Display, Colors };
+    enum Section { Midi, Sound, Display, Colors };
     void showSection(Section section);
     void updateSeparateChannels(); //it depends on the instrument until the user chooses
 
@@ -34,6 +34,7 @@ private:
     QWidget *addSection(const QString &title);
     void fillDevices();
     void connectDevices();
+    QComboBox *addChoice(QWidget *section, const QString &name, const char *id, const QList<std::pair<QString, int>> &choices, int &option);
     void addColor(QWidget *section, const QString &name, std::function<QColor &()> color);
     void updateSwatches();
     void chooseColor(const QString &name, std::function<QColor &()> color);

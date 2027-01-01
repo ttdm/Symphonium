@@ -1,5 +1,6 @@
 #include "gamemanager.h"
 #include "guitarpro.h"
+#include "soundbanks.h"
 
 #include <QRegularExpression>
 #include <QFile>
@@ -10,6 +11,8 @@
 #include <sstream>
 
 static const int PERCUSSION = 9; //channel 10 for the musicians : each note is an instrument, without pitch
+
+const QString GameManager::SYNTH_NAME = "builtin";
 
 GameManager::GameManager()
 {
@@ -68,7 +71,7 @@ PlaybackSettings GameManager::playback() const
     settings.loopBegin = intInitTime;
     settings.loopEnd = intFinalTime;
     settings.pause = options.timeB4Restart;
-    settings.separateChannels = options.separateChannels();
+    settings.separateChannels = isSynthUsed() || options.separateChannels();
     settings.volume = userVolumeMultiplier;
     settings.hasDevice = isMIDIDeviceReady;
     return settings;
@@ -115,18 +118,19 @@ static int findPort(const QStringList &names, const QString &wantedName)
     return -1;
 }
 
-//first port of a real device, or 0. -1 if there is none
-//"Midi Through" (Linux) only sends back what it receives, and the "RtMidi" ports are ours
+//first port of a real device, -1 if there is none
+//"Midi Through" (Linux) only sends back what it receives, the "RtMidi" ports are ours, and the synthesizer of Windows is late
 static int defaultPort(const QStringList &names)
 {
-    for (int i = 0; i < names.size(); i++) if (!names[i].contains("Midi Through") && !names[i].contains("RtMidi")) return i;
-    return names.isEmpty() ? -1 : 0;
+    for (int i = 0; i < names.size(); i++)
+        if (!names[i].contains("Midi Through") && !names[i].contains("RtMidi") && !names[i].contains("Microsoft GS Wavetable")) return i;
+    return -1;
 }
 
 bool GameManager::connectRTMIDIatStart()
 {
     const int inId = findPort(inputPorts(), options.MIDIinPortName);
-    const int outId = findPort(outputPorts(), options.MIDIoutPortName);
+    const int outId = options.MIDIoutPortName == SYNTH_NAME ? SYNTH_PORT : findPort(outputPorts(), options.MIDIoutPortName);
 
     //exit if no correspoding port has been found :
     if (options.MIDIinPortName.isEmpty() && options.MIDIoutPortName.isEmpty()) return false;
@@ -137,15 +141,12 @@ bool GameManager::connectRTMIDIatStart()
 }
 
 void GameManager::connectRTMIDIToDefault(){
-    // if we have at least an output MIDI port, connect to it.
-    // else display a message box
-    const QStringList outputs = outputPorts();
-    if (outputs.isEmpty()) {
-        notify(QObject::tr("No MIDI device found: you can watch the songs, but not hear or play them."));
-        return;
-    }
-    connectRTMIDIobjects2ports(defaultPort(inputPorts()), defaultPort(outputs),
-                               options.MIDIinPortName.isEmpty() && options.MIDIoutPortName.isEmpty());
+    // the built-in sound is only used if there is nothing else. It is not remembered: a keyboard may be plugged in the next time
+    int outId = options.MIDIoutPortName == SYNTH_NAME ? -1 : defaultPort(outputPorts());
+    const bool isDevice = outId != -1;
+    if (!isDevice) outId = SYNTH_PORT;
+    connectRTMIDIobjects2ports(defaultPort(inputPorts()), outId,
+                               isDevice && options.MIDIinPortName.isEmpty() && options.MIDIoutPortName.isEmpty());
 }
 
 //"remember" : false if the user did not choose these ports, to find the saved ones the next time they are plugged in
@@ -183,9 +184,10 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
         isOutputOpen = port.isPortOpen();
         if (isOutputOpen) outName = QString::fromStdString(port.getPortName(outId));
     });
+    if (outId == SYNTH_PORT) outName = SYNTH_NAME;
 
     //one port is enough : an output to listen to the songs, or an input to play them
-    isMIDIDeviceReady = midiin->isPortOpen() || isOutputOpen;
+    isMIDIDeviceReady = midiin->isPortOpen() || isOutputOpen || outId == SYNTH_PORT;
 
     if (outFail){
         notify(QObject::tr("Unable to connect to this MIDI output. Please choose another device."));
@@ -195,6 +197,9 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
     }
     midiInName = midiin->isPortOpen() ? QString::fromStdString(midiin->getPortName(inId)) : QString();
     midiOutName = outName;
+    openSynth();
+    engine.setOutput(isSynthUsed() ? static_cast<SoundOutput *>(&synth) : midiOutput.get());
+    if (!isSynthUsed()) synth.close();
     sendSettings();
     engine.forgetDevice();
     if (inFail||outFail) return false; //don't update the config and display error msg
@@ -208,6 +213,16 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
     options.MIDIoutPortName = midiOutName;
 
     return true;
+}
+
+void GameManager::openSynth()
+{
+    if (!isSynthUsed()) return;
+    SynthOutput::Settings settings;
+    settings.bank = SoundBanks::mainBank().toStdString();
+    settings.bufferSize = options.soundBuffer;
+    settings.reverb = options.reverb;
+    synth.open(settings);
 }
 
 //first compiled MIDI API that is not the dummy one.

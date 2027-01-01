@@ -125,16 +125,52 @@
         <translation>Ses (çıkış)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium kendisi ses üretmez: çıkış, klavyeniz veya bir synthesizer&apos;dır.</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Her enstrümanı kendi sesiyle çal</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>Bazı notalar duyulmaz olursa kapalı bırakın: bazı dijital piyanolar yalnızca ilk MIDI kanalını çalar.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Yerleşik ses</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>Notaların gecikmesi</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>Hızlı tepki</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>Dengeli</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>Güvenli</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>Ses cızırdıyorsa &quot;Güvenli&quot;yi seçin.</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>Yankı</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Hafif</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Güçlü</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Kapalı</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>Yok</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>Klavyenizin hoparlörü yoksa veya yalnızca şarkıları dinlemek istiyorsanız yerleşik sesi kullanın.</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>Bu rengi değiştir</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>MIDI aygıtı bulunamadı: eserleri izleyebilirsiniz, ancak dinleyemez veya çalamazsınız.</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>Bu MIDI çıkışına bağlanılamıyor. Lütfen başka bir aygıt seçin.</translation>
@@ -429,6 +465,18 @@
         <translation>Duraklat</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>Ses çıkışı bulunamadı veya bağlantısı kesildi. Bir çıkış olduğunda ses kendiliğinden geri gelecek.</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>Çalgıların sesleri eksik.</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>Yerleşik ses...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>Ayarlarınız %1 konumuna kaydedilemiyor</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>Parça %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>Bir eseri öğrenmek veya çalmak için bir MIDI aygıtı gerekir.</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>Bir şarkıyı öğrenmek veya çalmak için bir MIDI klavye gerekir.</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>Şarkıları dinleyebilirsiniz ama çalamazsınız.</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>MIDI aygıtlarına erişirken yazılım hatası oluştu. Özür dilerim.</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>Eserleri izleyebilirsiniz, ancak dinleyemez veya çalamazsınız.</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>&lt;a href=&quot;%1&quot;&gt;GitHub&apos;da kayıt&lt;/a&gt; açarak benimle iletişime geçebilirsiniz.</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>MIDI aygıtınız bulunamadı (%1). Varsayılan aygıt kullanılıyor.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Yerleşik ses</translation>
     </message>
     <message>
         <source>MIDI: no device</source>

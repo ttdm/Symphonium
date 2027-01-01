@@ -125,16 +125,52 @@
         <translation>소리(출력)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium은 자체적으로 소리를 내지 않습니다. 출력은 사용자의 키보드나 신시사이저입니다.</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>각 악기를 고유한 음색으로 연주</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>일부 음이 들리지 않으면 꺼 두세요. 첫 번째 MIDI 채널만 연주하는 디지털 피아노도 있습니다.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>내장 음원</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>음의 지연</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>빠른 반응</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>균형</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>안정</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>소리가 지직거리면 &quot;안정&quot;을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>잔향</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>약하게</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>강하게</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끔</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>없음</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>키보드에 스피커가 없거나 곡을 듣기만 하려면 내장 음원을 사용하세요.</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>이 색상 변경</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>MIDI 장치를 찾을 수 없습니다. 곡을 볼 수는 있지만 듣거나 연주할 수는 없습니다.</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>이 MIDI 출력에 연결할 수 없습니다. 다른 장치를 선택하세요.</translation>
@@ -429,6 +465,18 @@
         <translation>일시정지</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>오디오 출력을 찾을 수 없거나 연결이 끊어졌습니다. 출력이 생기면 소리가 자동으로 다시 나옵니다.</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>악기 소리가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>내장 음원...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>%1에 설정을 저장할 수 없습니다</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>트랙 %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>곡을 배우거나 연주하려면 MIDI 장치가 필요합니다.</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>곡을 배우거나 연주하려면 MIDI 키보드가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>곡을 들을 수는 있지만 연주할 수는 없습니다.</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>MIDI 장치에 접근하는 중 소프트웨어 오류가 발생했습니다. 죄송합니다.</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>곡을 볼 수는 있지만 듣거나 연주할 수는 없습니다.</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>&lt;a href=&quot;%1&quot;&gt;GitHub 이슈&lt;/a&gt;를 열어 언제든지 연락해 주세요.</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>MIDI 장치를 찾을 수 없습니다(%1). 기본 장치를 사용합니다.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>내장 음원</translation>
     </message>
     <message>
         <source>MIDI: no device</source>

@@ -31,7 +31,11 @@ public:
     void importOldConfig();
 
     //midi port names
-    QString MIDIinPortName, MIDIoutPortName;
+    QString MIDIinPortName, MIDIoutPortName; //the output can also be GameManager::SYNTH_NAME
+
+    //built-in sound
+    int soundBuffer = 128; //in frames: the smaller it is, the sooner the notes are heard
+    int reverb = 0; //in %
 
     //game parameters saved over time
     double timeB4Restart;//time before song restart

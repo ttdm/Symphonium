@@ -125,16 +125,52 @@
         <translation>Âm thanh (đầu ra)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium không tự phát ra âm thanh: đầu ra là bàn phím của bạn hoặc một bộ tổng hợp âm thanh.</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Phát mỗi nhạc cụ bằng âm thanh riêng của nó</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>Hãy để tắt nếu một số nốt không còn phát ra tiếng: một số đàn piano điện tử chỉ phát kênh MIDI đầu tiên.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Âm thanh tích hợp</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>Độ trễ của nốt nhạc</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>Phản hồi nhanh</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>Cân bằng</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>An toàn</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>Chọn &quot;An toàn&quot; nếu âm thanh bị rè.</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>Độ vang</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Nhẹ</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Mạnh</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>Không có</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>Hãy dùng âm thanh tích hợp nếu bàn phím của bạn không có loa hoặc nếu bạn chỉ muốn nghe các bài hát.</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>Đổi màu này</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>Không tìm thấy thiết bị MIDI: bạn có thể xem các bản nhạc, nhưng không thể nghe hoặc chơi.</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>Không thể kết nối với đầu ra MIDI này. Vui lòng chọn thiết bị khác.</translation>
@@ -429,6 +465,18 @@
         <translation>Tạm dừng</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>Không tìm thấy đầu ra âm thanh hoặc đã bị mất. Âm thanh sẽ tự phát lại ngay khi có đầu ra.</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>Thiếu âm thanh của các nhạc cụ.</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>Âm thanh tích hợp...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>Không thể lưu cài đặt của bạn vào %1</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>Track %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>Bạn cần một thiết bị MIDI để học hoặc chơi một bản nhạc.</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>Bạn cần có bàn phím MIDI để học hoặc chơi một bài hát.</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>Bạn có thể nghe các bài hát nhưng không thể chơi chúng.</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>Lỗi phần mềm khi truy cập các thiết bị MIDI. Thành thật xin lỗi.</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>Bạn có thể xem các bản nhạc, nhưng không thể nghe hoặc chơi.</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>Hãy liên hệ với tôi bằng cách mở một &lt;a href=&quot;%1&quot;&gt;issue trên GitHub&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>Không tìm thấy thiết bị MIDI của bạn (%1). Đang dùng thiết bị mặc định.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Âm thanh tích hợp</translation>
     </message>
     <message>
         <source>MIDI: no device</source>

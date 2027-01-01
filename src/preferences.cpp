@@ -64,7 +64,7 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
     }
     addRow(midi, tr("Keyboard (input)"), inputs);
     addRow(midi, tr("Sound (output)"), outputs);
-    midi->layout()->addWidget(softLabel(tr("Symphonium has no sound of its own: the output is your keyboard or a synthesizer.")));
+    midi->layout()->addWidget(softLabel(tr("Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.")));
     separateChannels = new QCheckBox(tr("Play each instrument with its own sound"));
     separateChannels->setObjectName("separateChannels");
     updateSeparateChannels();
@@ -75,6 +75,12 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
     });
     midi->layout()->addWidget(separateChannels);
     midi->layout()->addWidget(softLabel(tr("Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.")));
+
+    // ---- Built-in sound ----
+    QWidget *sound = addSection(tr("Built-in sound"));
+    addChoice(sound, tr("Delay of the notes"), "soundBuffer", {{tr("Quick response"), 64}, {tr("Balanced"), 128}, {tr("Safe"), 512}}, manager.options.soundBuffer);
+    sound->layout()->addWidget(softLabel(tr("Choose \"Safe\" if the sound crackles.")));
+    addChoice(sound, tr("Reverberation"), "reverb", {{tr("Off"), 0}, {tr("Light"), 30}, {tr("Strong"), 80}}, manager.options.reverb);
 
     // ---- Display ----
     QWidget *display = addSection(tr("Display"));
@@ -150,6 +156,23 @@ QWidget *Preferences::addSection(const QString &title)
     return section;
 }
 
+// One of the options of the built-in sound
+QComboBox *Preferences::addChoice(QWidget *section, const QString &name, const char *id, const QList<std::pair<QString, int>> &choices, int &option)
+{
+    QComboBox *combo = new ComboBox;
+    combo->setObjectName(id);
+    combo->setFixedWidth(270);
+    for (const auto &[text, value] : choices) combo->addItem(text, value);
+    combo->setCurrentIndex(combo->findData(option)); // empty if it was chosen in the settings file
+    addRow(section, name, combo);
+    connect(combo, &QComboBox::activated, this, [this, combo, &option]() {
+        option = combo->currentData().toInt();
+        manager.options.isConfigModified = true;
+        manager.openSynth();
+    });
+    return combo;
+}
+
 void Preferences::showSection(Section section)
 {
     fillDevices();
@@ -177,18 +200,22 @@ void Preferences::fillDevices()
 {
     fillPorts(inputs, manager.inputPorts(), tr("None"), manager.midiInName);
     fillPorts(outputs, manager.outputPorts(), tr("None"), manager.midiOutName);
+    outputs->insertItem(1, tr("Built-in sound"), GameManager::SYNTH_PORT);
+    if (manager.isSynthUsed()) outputs->setCurrentIndex(1);
 }
 
 void Preferences::updateSeparateChannels()
 {
     const QSignalBlocker blocker(separateChannels); //not a choice of the user
-    separateChannels->setChecked(manager.options.separateChannels());
+    separateChannels->setChecked(manager.isSynthUsed() || manager.options.separateChannels());
+    separateChannels->setEnabled(!manager.isSynthUsed()); //it plays all the channels
 }
 
 void Preferences::connectDevices()
 {
     manager.silence(); //on the previous device
     manager.connectRTMIDIobjects2ports(inputs->currentData().toInt(), outputs->currentData().toInt());
+    updateSeparateChannels();
     emit devicesChanged();
 }
 

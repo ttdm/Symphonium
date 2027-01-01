@@ -83,6 +83,8 @@ private:
     void chooseTrack(); // the one of the instrument
     void updateWelcome();
     void updateMidiStatus();
+    void checkSound();
+    SynthOutput::State soundState = SynthOutput::Off; // the last one that was told to the user
     void updateVolumeSlider();
     void showMessage(const QString &text, const QString &actionText = QString(), std::function<void()> action = {});
     void showPreferences(int section);

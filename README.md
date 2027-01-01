@@ -69,7 +69,7 @@ If Qt is not translated in this language, also add a `qtbase_<language>.ts`, lik
 
 1. Add MIDI files (".mid"), Guitar Pro files (".gp3", ".gp4", ".gp5", ".gpx", ".gp") or a folder with the buttons below the library, on the left.
 
-2. Choose your MIDI devices in "File > MIDI devices...". Without any MIDI device, you can only watch the notes fall on the keyboard in the "Listen" mode.
+2. Choose your MIDI devices in "File > MIDI devices...". Without any MIDI device, Symphonium plays the songs with its built-in sound: you can listen to them in the "Listen" mode, but the two other modes need a MIDI keyboard.
 
 3. Choose a song, then Listen, Learn (the song waits for you) or Play.
 

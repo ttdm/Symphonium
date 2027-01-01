@@ -484,6 +484,7 @@ void Symphonium::resizeEvent(QResizeEvent *event)
 void Symphonium::update()
 {
     manager.update(); //250Hz
+    checkSound();
     displayArea->getParamsFromManager(&manager);
     displayArea->update(); //60hz output seems jumpy; 250hz output seems nice, so lets let it that way
 
@@ -504,6 +505,18 @@ void Symphonium::update()
         playButton->setAccessibleName(ui->actionPlay_Pause->text());
     }
     if (manager.options.isConfigModified && !saveTimer->isActive() && !saveFailed) saveTimer->start();
+}
+
+//the built-in sound is opened and watched by its own thread
+void Symphonium::checkSound()
+{
+    const SynthOutput::State state = manager.synth.state();
+    if (state == soundState) return;
+    soundState = state;
+    if (state == SynthOutput::NoDevice)
+        showMessage(tr("No audio output was found, or it was lost. The sound will start again by itself as soon as there is one."));
+    if (state == SynthOutput::NoBank)
+        showMessage(tr("The sounds of the instruments are missing."), tr("Built-in sound..."), [this]() { showPreferences(Preferences::Sound); });
 }
 
 void Symphonium::save()
@@ -611,9 +624,9 @@ void Symphonium::selectTrack(int track)
 
 void Symphonium::selectMode(int mode)
 {
-    if (mode != 0 && !manager.isMIDIDeviceReady) // don't change the gamemode if there isnt any MIDI device
+    if (mode != 0 && !manager.hasKeyboard()) // don't change the gamemode if there isnt any MIDI keyboard
     {
-        showMessage(tr("You need a MIDI device to learn or play a song."), tr("MIDI devices..."), [this]() { showPreferences(Preferences::Midi); });
+        showMessage(tr("You need a MIDI keyboard to learn or play a song."), tr("MIDI devices..."), [this]() { showPreferences(Preferences::Midi); });
         modes->button(manager.gameMode)->setChecked(true);
         return;
     }
@@ -687,15 +700,16 @@ void Symphonium::connectDevices()
         Msgbox.setWindowTitle(tr("Technical error"));
         Msgbox.setTextFormat(Qt::RichText);
         Msgbox.setText("<center>" + tr("Software error while accessing the MIDI devices. My apologies.") + "<br>"
-                       + tr("You can watch the songs, but not hear or play them.") + "<br>"
+                       + tr("You can listen to the songs, but not play them.") + "<br>"
                        + tr("Feel free to contact me by opening a <a href=\"%1\">GitHub issue</a>.").arg("https://github.com/ttdm/symphonium/issues") + "</center>");
         Msgbox.exec();
+        manager.connectRTMIDIToDefault(); // the built-in sound
     }
     else if (!manager.connectRTMIDIatStart())
     {
         QStringList saved;
         for (const QString &name : {manager.options.MIDIinPortName, manager.options.MIDIoutPortName})
-            if (!name.isEmpty() && !saved.contains(GameManager::portNameWithoutNumber(name))) saved << GameManager::portNameWithoutNumber(name);
+            if (!name.isEmpty() && name != GameManager::SYNTH_NAME && !saved.contains(GameManager::portNameWithoutNumber(name))) saved << GameManager::portNameWithoutNumber(name);
         manager.connectRTMIDIToDefault();
         if (!saved.isEmpty() && manager.isMIDIDeviceReady)
             manager.notify(tr("Your MIDI device was not found (%1). Using the default one.").arg(saved.join(", ")));
@@ -705,7 +719,7 @@ void Symphonium::connectDevices()
 
 void Symphonium::updateMidiStatus()
 {
-    const QString in = GameManager::portNameWithoutNumber(manager.midiInName), out = GameManager::portNameWithoutNumber(manager.midiOutName);
+    const QString in = GameManager::portNameWithoutNumber(manager.midiInName), out = manager.isSynthUsed() ? tr("Built-in sound") : GameManager::portNameWithoutNumber(manager.midiOutName);
     const QString arrow = QString(" %1 ").arg(QChar(0x2192));
     if (in.isEmpty() && out.isEmpty()) midiStatus->setText(tr("MIDI: no device"));
     else midiStatus->setText(tr("MIDI: %1").arg((in.isEmpty() ? tr("no keyboard") : in) + arrow + (out.isEmpty() ? tr("no sound") : out)));
@@ -720,7 +734,7 @@ void Symphonium::showPreferences(int section)
     {
         preferences = new Preferences(manager, {ui->actionShow_Measures, ui->actionShow_Octaves}, this);
         connect(preferences, &Preferences::devicesChanged, this, [this]() {
-            if (!manager.isMIDIDeviceReady && manager.gameMode != 0)
+            if (!manager.hasKeyboard() && manager.gameMode != 0)
             {
                 manager.gameMode = 0;
                 modes->button(0)->setChecked(true);

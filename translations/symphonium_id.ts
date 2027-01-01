@@ -125,16 +125,52 @@
         <translation>Suara (keluaran)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium tidak menghasilkan suara sendiri: keluarannya adalah keyboard Anda atau synthesizer.</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Mainkan setiap instrumen dengan suaranya sendiri</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>Biarkan nonaktif jika sebagian not menjadi senyap: beberapa piano digital hanya memainkan kanal MIDI pertama.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Suara bawaan</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>Jeda nada</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>Respons cepat</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>Seimbang</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>Aman</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>Pilih &quot;Aman&quot; jika suara berderak.</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>Gema</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Ringan</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Kuat</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Mati</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>Tidak ada</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>Gunakan suara bawaan jika keyboard Anda tidak memiliki speaker, atau jika Anda hanya ingin mendengarkan lagu.</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>Ubah warna ini</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>Perangkat MIDI tidak ditemukan: Anda dapat melihat lagu, tetapi tidak dapat mendengar atau memainkannya.</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>Tidak dapat terhubung ke keluaran MIDI ini. Silakan pilih perangkat lain.</translation>
@@ -429,6 +465,18 @@
         <translation>Jeda</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>Keluaran audio tidak ditemukan atau terputus. Suara akan kembali dengan sendirinya begitu tersedia.</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>Suara instrumen tidak ada.</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>Suara bawaan...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>Tidak dapat menyimpan pengaturan Anda di %1</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>Trek %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>Anda memerlukan perangkat MIDI untuk mempelajari atau memainkan lagu.</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>Anda memerlukan keyboard MIDI untuk belajar atau memainkan lagu.</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>Anda dapat mendengarkan lagu, tetapi tidak dapat memainkannya.</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>Kesalahan perangkat lunak saat mengakses perangkat MIDI. Mohon maaf.</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>Anda dapat melihat lagu, tetapi tidak dapat mendengar atau memainkannya.</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>Silakan hubungi saya dengan membuka &lt;a href=&quot;%1&quot;&gt;isu di GitHub&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>Perangkat MIDI Anda tidak ditemukan (%1). Menggunakan perangkat bawaan.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Suara bawaan</translation>
     </message>
     <message>
         <source>MIDI: no device</source>

@@ -598,7 +598,7 @@ private slots:
         {
             const char *when = dialog ? "chosen" : "at launch";
             QTest::addRow("both, %s", when) << true << true << dialog << true;
-            QTest::addRow("output only, %s", when) << false << true << dialog << true;
+            QTest::addRow("output only, %s", when) << false << true << dialog << false; // the sound comes out, but there is nothing to play with
             QTest::addRow("none, %s", when) << false << false << dialog << false;
         }
     }

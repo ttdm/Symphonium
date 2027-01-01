@@ -125,16 +125,52 @@
         <translation>Звук (выход)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium сам не воспроизводит звук: выход — это ваша клавиатура или синтезатор.</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Воспроизводить каждый инструмент его собственным звуком</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>Оставьте выключенным, если некоторые ноты перестают звучать: некоторые цифровые пианино воспроизводят только первый MIDI-канал.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Встроенный звук</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>Задержка нот</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>Быстрый отклик</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>Сбалансированно</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>Надёжно</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>Выберите «Надёжно», если звук потрескивает.</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>Реверберация</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Слабая</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Сильная</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выключена</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>Нет</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>Используйте встроенный звук, если у клавиатуры нет динамиков или вы хотите только слушать песни.</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>Изменить этот цвет</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>MIDI-устройство не найдено: можно смотреть произведения, но нельзя их слушать или играть.</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>Не удалось подключиться к этому MIDI-выходу. Выберите другое устройство.</translation>
@@ -429,6 +465,18 @@
         <translation>Пауза</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>Аудиовыход не найден или потерян. Звук возобновится сам, как только выход появится.</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>Нет звуков инструментов.</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>Встроенный звук...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>Не удалось сохранить настройки в %1</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>Дорожка %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>Чтобы учить или играть произведение, нужно MIDI-устройство.</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>Чтобы разучивать или играть песни, нужна MIDI-клавиатура.</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>Вы можете слушать песни, но не играть их.</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>Программная ошибка при доступе к MIDI-устройствам. Приносим извинения.</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>Можно смотреть произведения, но нельзя их слушать или играть.</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>Вы можете связаться со мной, создав &lt;a href=&quot;%1&quot;&gt;обращение на GitHub&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>Ваше MIDI-устройство не найдено (%1). Используется устройство по умолчанию.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Встроенный звук</translation>
     </message>
     <message>
         <source>MIDI: no device</source>

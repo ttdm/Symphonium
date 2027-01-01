@@ -125,16 +125,52 @@
         <translation>Suono (uscita)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium non produce suoni da solo: l&apos;uscita è la tua tastiera o un sintetizzatore.</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Suona ogni strumento con il proprio suono</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>Lascia disattivato se alcune note diventano mute: alcuni pianoforti digitali suonano solo il primo canale MIDI.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Suono integrato</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>Ritardo delle note</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>Risposta rapida</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>Bilanciato</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>Sicuro</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>Scegli &quot;Sicuro&quot; se il suono gracchia.</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>Riverbero</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Leggero</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Forte</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Disattivato</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>Nessuno</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>Usa il suono integrato se la tua tastiera non ha altoparlanti o se vuoi solo ascoltare i brani.</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>Cambia questo colore</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>Nessun dispositivo MIDI trovato: puoi guardare i brani, ma non ascoltarli né suonarli.</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>Impossibile connettersi a questa uscita MIDI. Scegli un altro dispositivo.</translation>
@@ -429,6 +465,18 @@
         <translation>Pausa</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>Nessuna uscita audio trovata, oppure è andata persa. Il suono riprenderà da solo appena ce ne sarà una.</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>Mancano i suoni degli strumenti.</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>Suono integrato...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>Impossibile salvare le impostazioni in %1</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>Traccia %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>Serve un dispositivo MIDI per imparare o suonare un brano.</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>Serve una tastiera MIDI per imparare o suonare un brano.</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>Puoi ascoltare i brani, ma non suonarli.</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>Errore del software durante l&apos;accesso ai dispositivi MIDI. Mi scuso.</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>Puoi guardare i brani, ma non ascoltarli né suonarli.</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>Puoi contattarmi aprendo una &lt;a href=&quot;%1&quot;&gt;segnalazione su GitHub&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>Il tuo dispositivo MIDI non è stato trovato (%1). Viene usato quello predefinito.</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>Suono integrato</translation>
     </message>
     <message>
         <source>MIDI: no device</source>

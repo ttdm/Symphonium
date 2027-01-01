@@ -13,6 +13,7 @@
 #include "midiportoutput.h"
 #include "reviewresult.h"
 #include "songnotes.h"
+#include "synthoutput.h"
 
 #include <QElapsedTimer>
 #include <functional>
@@ -53,7 +54,13 @@ public:
     //RT MIDI
     RtMidiIn  *midiin = nullptr;
     std::unique_ptr<MidiPortOutput> midiOutput; //only used by the engine
-    MidiEngine engine; //after the output, to be destroyed before it
+    SynthOutput synth; //the other possible output: the sound of the application itself
+    static constexpr int SYNTH_PORT = -2; //as outId
+    static const QString SYNTH_NAME; //as midiOutName, and in the settings
+    bool isSynthUsed() const { return midiOutName == SYNTH_NAME; }
+    void openSynth(); //or give it the new options, if it is used
+    bool hasKeyboard() const { return !midiInName.isEmpty(); } //needed by Learn and Play
+    MidiEngine engine; //after the outputs, to be destroyed before them
     bool isMIDIDeviceReady;
     int midiInPort, midiOutPort;
     QString midiInName, midiOutName; //of the connected devices, empty if there is none

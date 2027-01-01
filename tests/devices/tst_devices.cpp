@@ -1,4 +1,7 @@
 // MIDI input and output: finding the ports, reading the keys
+#include "fakeaudio.h"
+#include "soundbank.h"
+#include "soundbanks.h"
 #include "testsupport.h"
 
 class TestDevices : public QObject
@@ -38,6 +41,97 @@ private slots:
         m.connectRTMIDIToDefault();
         QCOMPARE(m.midiin->openedPort.load(), 1);
         QCOMPARE(RtMidiOut::instance.load()->openedPort.load(), 2);
+    }
+
+    // without any real device to play the sound, it comes from the application. But nobody chose it
+    void builtInSoundIsTheLastResort_data()
+    {
+        QTest::addColumn<std::vector<std::string>>("outputs");
+        QTest::addColumn<bool>("isBuiltIn");
+        using Ports = std::vector<std::string>;
+        QTest::newRow("nothing") << Ports{} << true;
+        QTest::newRow("Linux without device") << Ports{"Midi Through:Midi Through Port-0 14:0"} << true;
+        QTest::newRow("Windows without device") << Ports{"Microsoft GS Wavetable Synth 0"} << true;
+        QTest::newRow("Windows with a piano") << Ports{"Microsoft GS Wavetable Synth 0", "Piano 1"} << false;
+    }
+    void builtInSoundIsTheLastResort()
+    {
+        QFETCH(std::vector<std::string>, outputs);
+        QFETCH(bool, isBuiltIn);
+        RtMidiOut::ports = outputs;
+        GameManager m;
+        QStringList messages;
+        m.notify = [&](const QString &message) { messages << message; };
+        m.createRTMIDIobjects();
+        QVERIFY(!m.connectRTMIDIatStart());
+        m.connectRTMIDIToDefault();
+        QCOMPARE(m.isSynthUsed(), isBuiltIn);
+        QVERIFY(m.isMIDIDeviceReady);
+        QVERIFY(m.hasKeyboard());
+        QCOMPARE(m.options.isConfigModified, !isBuiltIn); // the next time, a piano may be plugged in
+        QCOMPARE(m.options.MIDIoutPortName, isBuiltIn ? QString() : QString("Piano 1"));
+        QCOMPARE(messages, QStringList());
+        QTRY_COMPARE(m.synth.state() != SynthOutput::Off, isBuiltIn);
+    }
+
+    void builtInSoundIsRememberedOnceChosen()
+    {
+        {
+            GameManager m;
+            m.createRTMIDIobjects();
+            QVERIFY(m.connectRTMIDIobjects2ports(0, GameManager::SYNTH_PORT));
+            QVERIFY(m.isSynthUsed());
+            QCOMPARE(m.options.MIDIoutPortName, QString("builtin"));
+            QDir().mkpath(Sandbox::configFolder());
+            QVERIFY(m.options.saveConfig());
+        }
+        GameManager m;
+        m.options.loadConfig();
+        m.createRTMIDIobjects();
+        QVERIFY(m.connectRTMIDIatStart()); // although there is a real output
+        QVERIFY(m.isSynthUsed());
+
+        // and the keyboard that it was used with is not there anymore
+        RtMidiIn::ports = {"Other"};
+        m.connectRTMIDIToDefault();
+        QVERIFY(m.isSynthUsed());
+        QCOMPARE(m.options.MIDIinPortName, QString("Keyboard"));
+
+        QVERIFY(m.connectRTMIDIobjects2ports(0, 0)); // back to the device
+        QVERIFY(!m.isSynthUsed());
+        QTRY_COMPARE(m.synth.state(), SynthOutput::Off);
+        QCOMPARE(m.options.MIDIoutPortName, QString("Synth"));
+    }
+
+    // the messages go to the synthesizer and not to the device, each instrument with its own sound
+    void builtInSoundPlaysTheSong()
+    {
+        QDir().mkpath(SoundBanks::folder());
+        writeBank(SoundBanks::folder() + "/GeneralUser-GS.sf2", {{0, 0, 500}, {0, 33, 200}});
+        GameManager m;
+        m.createRTMIDIobjects();
+        m.connectRTMIDIobjects2ports(0, GameManager::SYNTH_PORT);
+        QVERIFY(!m.options.separateChannels());
+        QTRY_COMPARE(m.synth.state(), SynthOutput::Playing);
+        m.selectMIDIFile(writeMidi(sandbox->path("bass.mid"), {}, 1, [](smf::MidiFile &file) {
+            file.addPatchChange(0, 0, 3, 33);
+            file.addNoteOn(0, 0, 3, 60, 100);
+            file.addNoteOff(0, 10000, 3, 60, 0);
+        }));
+        RtMidiOut::clearSent();
+        m.seek(0);
+        m.isMIDIPlaying = true;
+        play(m, 0.1);
+        std::vector<float> samples;
+        for (int i = 0; i < 101; i++) // the time of the engine is not the real one
+        {
+            const std::vector<float> part = FakeAudio::render(480, (100 + i * 10) * Time(1'000'000));
+            samples.insert(samples.end(), part.begin(), part.end());
+        }
+        int periods = 0;
+        for (std::size_t i = 2; i < samples.size(); i += 2) periods += samples[i - 2] < 0 && samples[i] >= 0;
+        QVERIFY2(std::abs(periods - 200) < 5, qPrintable(QString::number(periods)));
+        QVERIFY(RtMidiOut::sent().empty());
     }
 
     void notesSentBackByTheDeviceAreNotKeyPresses()

@@ -125,16 +125,52 @@
         <translation>声音（输出）</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
-        <translation>Symphonium 本身不发声：输出设备是您的键盘或合成器。</translation>
-    </message>
-    <message>
         <source>Play each instrument with its own sound</source>
         <translation>用各自的音色演奏每种乐器</translation>
     </message>
     <message>
         <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
         <translation>如果有些音符不发声，请保持关闭：有些电钢琴只演奏第一个 MIDI 通道。</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>内置声音</translation>
+    </message>
+    <message>
+        <source>Delay of the notes</source>
+        <translation>音符延迟</translation>
+    </message>
+    <message>
+        <source>Quick response</source>
+        <translation>快速响应</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>均衡</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>稳定</translation>
+    </message>
+    <message>
+        <source>Choose &quot;Safe&quot; if the sound crackles.</source>
+        <translation>如果声音有爆音,请选择“稳定”。</translation>
+    </message>
+    <message>
+        <source>Reverberation</source>
+        <translation>混响</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>轻微</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>强</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关闭</translation>
     </message>
     <message>
         <source>Display</source>
@@ -185,16 +221,16 @@
         <translation>无</translation>
     </message>
     <message>
+        <source>Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.</source>
+        <translation>如果您的键盘没有扬声器,或者只想聆听乐曲,请使用内置声音。</translation>
+    </message>
+    <message>
         <source>Change this color</source>
         <translation>更改此颜色</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source>No MIDI device found: you can watch the songs, but not hear or play them.</source>
-        <translation>未找到 MIDI 设备：您可以观看乐曲，但无法聆听或弹奏。</translation>
-    </message>
     <message>
         <source>Unable to connect to this MIDI output. Please choose another device.</source>
         <translation>无法连接到此 MIDI 输出。请选择其他设备。</translation>
@@ -429,6 +465,18 @@
         <translation>暂停</translation>
     </message>
     <message>
+        <source>No audio output was found, or it was lost. The sound will start again by itself as soon as there is one.</source>
+        <translation>未找到音频输出,或输出已断开。一旦可用,声音会自动恢复。</translation>
+    </message>
+    <message>
+        <source>The sounds of the instruments are missing.</source>
+        <translation>缺少乐器音色。</translation>
+    </message>
+    <message>
+        <source>Built-in sound...</source>
+        <translation>内置声音...</translation>
+    </message>
+    <message>
         <source>Unable to save your settings in %1</source>
         <translation>无法将设置保存到 %1</translation>
     </message>
@@ -449,8 +497,12 @@
         <translation>音轨 %1</translation>
     </message>
     <message>
-        <source>You need a MIDI device to learn or play a song.</source>
-        <translation>学习或弹奏乐曲需要 MIDI 设备。</translation>
+        <source>You need a MIDI keyboard to learn or play a song.</source>
+        <translation>学习或演奏乐曲需要 MIDI 键盘。</translation>
+    </message>
+    <message>
+        <source>You can listen to the songs, but not play them.</source>
+        <translation>您可以聆听乐曲,但无法演奏。</translation>
     </message>
     <message>
         <source>Add songs to the library first.</source>
@@ -469,16 +521,16 @@
         <translation>访问 MIDI 设备时发生软件错误，非常抱歉。</translation>
     </message>
     <message>
-        <source>You can watch the songs, but not hear or play them.</source>
-        <translation>您可以观看乐曲，但无法聆听或弹奏。</translation>
-    </message>
-    <message>
         <source>Feel free to contact me by opening a &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt;.</source>
         <translation>欢迎通过 &lt;a href=&quot;%1&quot;&gt;GitHub issue&lt;/a&gt; 与我联系。</translation>
     </message>
     <message>
         <source>Your MIDI device was not found (%1). Using the default one.</source>
         <translation>未找到您的 MIDI 设备（%1）。正在使用默认设备。</translation>
+    </message>
+    <message>
+        <source>Built-in sound</source>
+        <translation>内置声音</translation>
     </message>
     <message>
         <source>MIDI: no device</source>
