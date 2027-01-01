@@ -5,6 +5,9 @@
 #include <condition_variable>
 #include <cstring>
 #include <future>
+#ifdef __APPLE__
+#include <pthread.h>
+#endif
 
 static const int PERCUSSION = 9;      // channel 10 for the musicians: each note is an instrument, without pitch
 static const int DEFAULT_VOLUME = 64; // according to the MIDI documentation
@@ -117,6 +120,9 @@ void MidiEngine::run()
 {
 #ifdef _WIN32
     const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED); // needed by the synthesizer of Windows
+#endif
+#ifdef __APPLE__
+    pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0); // macOS delays the timers of the other threads to save energy
 #endif
     while (true)
     {

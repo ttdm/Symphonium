@@ -556,7 +556,12 @@ private slots:
         std::sort(delays.begin(), delays.end());
         const double median = delays[delays.size() / 2] / 1e6;
         qInfo("median delay: %.3f ms", median);
-        QVERIFY(median < 5); // it depends on the computer. On Windows, a usual timer would be late by 8 ms on average
+#ifdef Q_OS_MACOS
+        const double limit = 30; // the virtual Macs of GitHub are late by more than 10 ms
+#else
+        const double limit = 5; // on Windows, a usual timer would be late by 8 ms on average
+#endif
+        QVERIFY(median < limit);
     }
 
     void onlyTheThreadUsesTheOutput()
