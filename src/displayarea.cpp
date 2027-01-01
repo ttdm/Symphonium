@@ -8,6 +8,7 @@
 #include <QMessageBox>
 
 static const QColor wrongNoteColor(220, 30, 30);
+static const QColor inactiveKeyColor(130, 130, 130);
 
 DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent)
 {
@@ -210,8 +211,9 @@ void DisplayArea::paintNotes(QPainter *painter)
                 int noteSize = isBlackKey(currNote) ? blackKeySize : whiteKeySize;
                 const QColor trackColor = trackColors.at(std::min(i, int(trackColors.size()) - 1)); //the last color is for "track 8 or more"
                 QColor thismidiNoteColor = isBlackKey(currNote) ? trackColor.darker() : trackColor;
-                if (selectedTrack != 0 && i != selectedTrack - 1) thismidiNoteColor = Qt::gray;
-                if (isIntervalOn && (startNoteTime < intInitTime || startNoteTime > intFinalTime)) thismidiNoteColor = Qt::gray;
+                const bool isInactive = (selectedTrack != 0 && i != selectedTrack - 1)
+                                     || (isIntervalOn && (startNoteTime < intInitTime || startNoteTime > intFinalTime));
+                if (isInactive) thismidiNoteColor = Qt::gray;
 
                 QPainterPath path;
                 // -.5 below improve the quality of the borders, see https://stackoverflow.com/questions/29196610/qt-drawing-a-filled-rounded-rectangle-with-border#29196812
@@ -224,7 +226,11 @@ void DisplayArea::paintNotes(QPainter *painter)
 
                 //painter->fillRect(getNoteX0(currNote),getHeightForTime(endNoteTime), noteSize-1, getHeightForTime(startNoteTime)-getHeightForTime(endNoteTime) -1 , midiNoteColor);
 
-                if (startNoteTime < songTime && endNoteTime > songTime ) midiCurrentNotes[currNote] = trackColor;
+                if (startNoteTime < songTime && endNoteTime > songTime )
+                {
+                    if (!isInactive) midiCurrentNotes[currNote] = trackColor;
+                    else midiCurrentNotes.insert({currNote, inactiveKeyColor}); //does not replace an active note
+                }
             }
         }
     }
