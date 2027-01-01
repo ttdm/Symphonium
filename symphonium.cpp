@@ -120,8 +120,9 @@ void Symphonium::update()
         songDurationLabel->move(QPoint(labelx, labely));
 
         //place the scroll bar cursor according to currentSongTime vs maxSongTime;
-        double timeRatio = manager.songTime/manager.songDuration;
-        ui->slider->setValue((int)(timeRatio*1000));
+        double timeRatio = manager.songDuration > 0 ? manager.songTime/manager.songDuration : 0;
+        const QSignalBlocker blocker(ui->slider); //only the user moves the song through the slider
+        ui->slider->setValue(qRound(timeRatio*1000));
     }
 }
 
@@ -236,6 +237,7 @@ void Symphonium::setupToolbar()
 
 void Symphonium::setTranspose(int transpose)
 {
+    manager.silence(); //the note offs will be transposed differently
     manager.transpose = transpose;
 }
 
@@ -266,12 +268,14 @@ void Symphonium::selectMode(int answerId)
     }
     else
     {
+        manager.silence();
         manager.gameMode = answerId;
     }
 }
 
 void Symphonium::selectTrackMode(int answerId)
 {
+    manager.silence();
     manager.selectedTrack = answerId;
 }
 
@@ -334,8 +338,7 @@ bool Symphonium::addFileTolib(QString filePath)
 {
     //check if MIDIFile can read the file. If yes continue; if not cancel.
     smf::MidiFile file;
-    file.read(filePath.toStdString());
-    if ( !file.status() )
+    if ( !GameManager::readMIDIFile(file, filePath) )
     {
             return false;
     }
@@ -405,8 +408,12 @@ void Symphonium::closeEvent(QCloseEvent *event)
     int ret = msgBox.exec();
     switch (ret) {
       case QMessageBox::Save:
-          manager.options.saveConfig();
-          event->accept();
+          if (manager.options.saveConfig()) event->accept();
+          else
+          {
+              QMessageBox::warning(this, "Settings not saved", "Unable to write " + manager.options.settingsFileName);
+              event->ignore();
+          }
           break;
       case QMessageBox::Discard:
           event->accept();
@@ -434,12 +441,16 @@ void Symphonium::on_actionPlay_Pause_triggered()
 
     //if yes, toggle the isMIDIplaying constant (play/pause behavior)
     manager.isMIDIPlaying = !manager.isMIDIPlaying;
+    if (!manager.isMIDIPlaying) manager.silence();
 }
 
 void Symphonium::on_libraryTableWidget_itemSelectionChanged()
 {
     //change the selected file to NOTVALID until checked otherwise :
     manager.isMidiSelectedFileValid = false;
+    manager.silence();
+    const bool wasPlaying = manager.isMIDIPlaying;
+    manager.isMIDIPlaying = false;
 
     // if we select the empty last row (which makes it 0 items), return;
     if ( ui->libraryTableWidget->selectedItems().length() == 0 ) return;
@@ -453,36 +464,30 @@ void Symphonium::on_libraryTableWidget_itemSelectionChanged()
     //retrieve the MIDI file path.
     QString path = ui->libraryTableWidget->item(sRow,2)->text();
 
-    manager.selectMIDIFile(path.toStdString());
+    manager.selectMIDIFile(path);
 
-    if (manager.isMidiSelectedFileValid)
+    if (!manager.isMidiSelectedFileValid) return;
+    manager.isMIDIPlaying = wasPlaying;
+
+    ui->toolBar->removeAction(trackSelectionWidgetAddAction);
+    QComboBox *trackCombo = new QComboBox();
+    trackCombo->addItem("All Tracks",Qt::DisplayRole);
+    for (int i = 0; i < manager.midifile.getTrackCount() ; i++ )
     {
-        ui->toolBar->removeAction(trackSelectionWidgetAddAction);
-        QComboBox *trackCombo = new QComboBox();
-        trackCombo->addItem("All Tracks",Qt::DisplayRole);
-        for (int i = 0; i < manager.midifile.getTrackCount() ; i++ )
-        {
-            trackCombo->addItem("Track " + tr("%1").arg(i),Qt::DisplayRole);
-        }
-        trackSelectionWidgetAddAction = ui->toolBar->insertWidget(trackSelectionFollowingWidgetAction,trackCombo);
-        connect(trackCombo, SIGNAL(activated(int)), this, SLOT(selectTrackMode(int)));
+        trackCombo->addItem("Track " + tr("%1").arg(i),Qt::DisplayRole);
     }
+    trackSelectionWidgetAddAction = ui->toolBar->insertWidget(trackSelectionFollowingWidgetAction,trackCombo);
+    connect(trackCombo, SIGNAL(activated(int)), this, SLOT(selectTrackMode(int)));
 
-    int minutes = std::floor(manager.songDuration/60.0);
-    int seconds = manager.songDuration - 60 * minutes;
-
-    intervalBeginTime->setMinimumTime(QTime(0,0,0));
-    intervalBeginTime->setTime(QTime(0,0,0));
-    intervalEndTime->setMinimumTime(QTime(0,0,1));
-    intervalEndTime->setMaximumTime(QTime(0,minutes,seconds));
-    intervalEndTime->setTime(QTime(0,minutes,seconds));
-
-    //minus 1sec properly :
-    if (seconds == 0) { seconds = 59; minutes--; }
-    else seconds--;
-    intervalBeginTime->setMaximumTime(QTime(0,minutes,seconds));
-
-
+    //by default the interval is the whole song, rounded up to the next second
+    const QTime zero(0,0,0);
+    const QTime songEnd = zero.addSecs(std::max(1, (int)std::ceil(manager.songDuration)));
+    intervalBeginTime->setMinimumTime(zero);
+    intervalBeginTime->setTime(zero);
+    intervalEndTime->setMinimumTime(zero.addSecs(1));
+    intervalEndTime->setMaximumTime(songEnd);
+    intervalEndTime->setTime(songEnd);
+    intervalBeginTime->setMaximumTime(songEnd.addSecs(-1));
 }
 
 Symphonium::~Symphonium()
@@ -510,6 +515,7 @@ void Symphonium::on_actionSkip_Fwd_triggered()
 {
     if (manager.isMidiSelectedFileValid)
     {
+        manager.silence();
         manager.songTime += manager.songDuration/10.0;
     }
 }
@@ -518,6 +524,7 @@ void Symphonium::on_actionSkip_Back_triggered()
 {
     if (manager.isMidiSelectedFileValid)
     {
+        manager.silence();
         manager.songTime -= manager.songDuration/10.0;
         if (manager.songTime < -manager.options.timeB4Restart/2.0 ) manager.songTime = -manager.options.timeB4Restart/2.0;
     }
@@ -568,6 +575,7 @@ void Symphonium::on_slider_valueChanged(int value)
 {
     if (manager.isMidiSelectedFileValid)
     {
+        manager.silence();
         manager.songTime = (double)value/1000.0*manager.songDuration;
         if (value==0) manager.songTime = -manager.options.timeB4Restart/2.0;
     }
@@ -736,8 +744,7 @@ void Symphonium::finishMIDIdeviceSelection()
     for ( unsigned int i=0; i<nOutPorts+1; i++ ) {
         if ( manager.midiout->getPortName(i) == midioutCombo->currentText().toStdString() ) outPortNumber = i;
     }
-    manager.connectRTMIDIobjects2ports(inPortNumber,outPortNumber);
-    manager.isMIDIDeviceReady = true;
+    manager.connectRTMIDIobjects2ports(inPortNumber,outPortNumber); //updates isMIDIDeviceReady
 }
 
 void Symphonium::cancelMIDIdeviceSelection()
@@ -765,13 +772,13 @@ void Symphonium::restreamMIDIin(int state)
 
 void Symphonium::intervalBeginTimeChanged(QTime t)
 {
-    manager.intInitTime = 60 * t.minute() + t.second();
-    intervalEndTime->setMinimumTime(QTime(0,t.minute(),t.second()+1));
+    manager.intInitTime = QTime(0,0,0).secsTo(t);
+    intervalEndTime->setMinimumTime(t.addSecs(1));
 }
 void Symphonium::intervalEndTimeChanged(QTime t)
 {
-    manager.intFinalTime = 60 * t.minute() + t.second();
-    intervalBeginTime->setMaximumTime(QTime(0,t.minute(),t.second()-1));
+    manager.intFinalTime = QTime(0,0,0).secsTo(t);
+    intervalBeginTime->setMaximumTime(t.addSecs(-1));
 }
 
 

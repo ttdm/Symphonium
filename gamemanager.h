@@ -21,6 +21,7 @@ public:
     ~GameManager();
 
     void update();
+    void advance(double elapsed);
     void connectRTMIDIatStart();
     void connectRTMIDIToDefault();
     bool createRTMIDIobjects();
@@ -28,6 +29,7 @@ public:
     void setVolume();
     void readMIDIin();
     void sendStopMessage();
+    void silence();
 
     smf::MidiFile midifile;// the midifile that's currently being displayed (and proably played!)
     //RT MIDI
@@ -58,13 +60,22 @@ public:
     bool isIntervalOn; //true if we play only a specific interval
     double intInitTime = 0, intFinalTime = 0; //interval initial and final time
 
-    void selectMIDIFile(std::string path);
+    static bool readMIDIFile(smf::MidiFile &midifile, const QString &path);
+    void selectMIDIFile(QString path);
     QElapsedTimer qtime;
 
     //Asses Playing
     double delayTime = 0;
     int successNoteCount = 0, errorNoteCount = 0, missedNoteCount = 0;
     std::set<int> currPressedNotes, midifileCurrNotes;
+
+    //what the song is playing on the MIDI output
+    std::set<int> soundingNotes, pedalChannels;
+
+private:
+    void send(const std::vector<unsigned char> &message);
+    void sendEvent(const smf::MidiEvent &event);
+    bool isInInterval(double time) const;
 };
 
 #endif // GAMEMANAGER_H

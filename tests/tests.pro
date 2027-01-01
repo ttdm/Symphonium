@@ -1,0 +1,8 @@
+# One test program per topic, run them all with "make check"
+TEMPLATE = subdirs
+SUBDIRS = app playback learn devices settings mainwindow
+playback.depends = app
+learn.depends = app
+devices.depends = app
+settings.depends = app
+mainwindow.depends = app

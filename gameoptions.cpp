@@ -1,5 +1,8 @@
 #include "gameoptions.h"
 #include <QCoreApplication>
+#include <QFile>
+#include <QFileInfo>
+#include <QStandardPaths>
 
 GameOptions::GameOptions()
 {
@@ -11,7 +14,7 @@ GameOptions::GameOptions()
     MIDIinPortName = "";
     MIDIoutPortName = "";
     timeB4Restart = 5.0;
-    settingsFileName = "settings.ini";
+    settingsFileName = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/symphonium/settings.ini";
 
     keyboardNoteColor = QColor(0x79, 0x1C, 0xF8);
     backgroundColor = QColor(40, 40, 40);
@@ -20,7 +23,7 @@ GameOptions::GameOptions()
 
 bool GameOptions::saveConfig()
 {
-    QSettings settings(QString::fromStdString(settingsFileName),QSettings::IniFormat);
+    QSettings settings(settingsFileName,QSettings::IniFormat);
     //save DirList :
     if(dirLibrary.size() != 0)
     {
@@ -62,9 +65,22 @@ bool GameOptions::saveConfig()
     }
     settings.endArray();
 
+    settings.sync();
+    return settings.status() == QSettings::NoError;
+}
 
-
-    return true;
+//up to version 1.0, settings.ini was in the current folder : copy it the first time
+void GameOptions::importOldConfig()
+{
+    if (QFile::exists(settingsFileName)) return;
+    for (const QString &folder : {QDir::currentPath(), QCoreApplication::applicationDirPath()})
+    {
+        const QString oldFile = folder + "/settings.ini";
+        if (!QFile::exists(oldFile)) continue;
+        if (!QSettings(oldFile, QSettings::IniFormat).contains("timeB4Restart")) continue; //not ours
+        QDir().mkpath(QFileInfo(settingsFileName).path());
+        if (QFile::copy(oldFile, settingsFileName)) return;
+    }
 }
 
 bool GameOptions::loadConfig()
@@ -74,7 +90,8 @@ bool GameOptions::loadConfig()
     QCoreApplication::setOrganizationDomain("https://github.com/ttdm/symphonium");
     QCoreApplication::setApplicationName("Synphonium");
 
-    QSettings settings(QString::fromStdString(settingsFileName),QSettings::IniFormat);
+    importOldConfig();
+    QSettings settings(settingsFileName,QSettings::IniFormat);
 
     //read DirList
     int size = settings.beginReadArray("dirLibrary");
@@ -96,13 +113,13 @@ bool GameOptions::loadConfig()
     if (settings.contains("MIDIoutPortName")) MIDIoutPortName = settings.value("MIDIoutPortName").toString();
     if (settings.contains("timeB4Restart")) timeB4Restart = settings.value("timeB4Restart").toDouble();
 
-    if (settings.contains("backgroundColor")) backgroundColor = settings.value("backgroundColor").toUInt();
-    if (settings.contains("keyboardNoteColor")) keyboardNoteColor = settings.value("keyboardNoteColor").toUInt();
+    if (settings.contains("backgroundColor")) backgroundColor = QColor::fromRgba(settings.value("backgroundColor").toUInt());
+    if (settings.contains("keyboardNoteColor")) keyboardNoteColor = QColor::fromRgba(settings.value("keyboardNoteColor").toUInt());
 
     size = settings.beginReadArray("MIDINoteColors");
-    for (int i = 0; i < size; ++i) {
+    for (int i = 0; i < size && i < MIDINoteColors.size(); ++i) {
         settings.setArrayIndex(i);
-        MIDINoteColors[i] = settings.value("MIDINoteColor").toUInt();
+        MIDINoteColors[i] = QColor::fromRgba(settings.value("MIDINoteColor").toUInt());
     }
     settings.endArray();
 
