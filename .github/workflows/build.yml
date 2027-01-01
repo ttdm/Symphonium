@@ -53,18 +53,9 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
           mkdir shot
-          unset LD_LIBRARY_PATH QT_PLUGIN_PATH
-          if ! timeout 60 xvfb-run -a -e xvfb.log "$PWD/out/Symphonium-linux-x86_64.AppImage" \
-               --self-test "$PWD/shot/linux.png" > launch.log 2>&1 || ! test -s shot/linux.png; then
-            # Shown as an annotation on the run page: output + libraries missing from the package
-            { tail -n 30 launch.log; cat xvfb.log || true
-              find AppDir/usr -type f \( -name '*.so*' -o -name Symphonium \) -exec ldd {} + | grep 'not found' | sort -u || true
-            } > why.log 2>&1
-            cat why.log
-            echo "::error title=AppImage launch::$(sed 's/%/%25/g' why.log | awk '{printf "%s%%0A", $0}')"
-            exit 1
-          fi
-          cat launch.log
+          env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH timeout 60 \
+            xvfb-run -a out/Symphonium-linux-x86_64.AppImage --self-test shot/linux.png
+          test -s shot/linux.png
       - uses: actions/upload-artifact@v7
         with: {name: linux, path: out/*, if-no-files-found: error}
       - uses: actions/upload-artifact@v7
