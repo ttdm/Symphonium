@@ -2,11 +2,16 @@
 #include "testsupport.h"
 
 #include <QCheckBox>
+#include <QAction>
 #include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QPushButton>
+#include <QSlider>
 
 #include "displayarea.h"
 #include "fingering.h"
 #include "instrument.h"
+#include "librarypanel.h"
 #include "symphonium.h"
 
 static const std::vector<int> bass = {28, 33, 38, 43}, guitar = {40, 45, 50, 55, 59, 64};
@@ -41,7 +46,7 @@ class TestStrings : public QObject
             }
         return count;
     }
-    // The 4-string bass with its 20 frets, on a widget of 1096 x 640: each fret is 49.3 px wide, the neck starts at y = 317
+    // The 4-string bass with its 20 frets, on a widget of 1096 x 640: each fret is 49.3 px wide, the neck starts at y = 452
     static QImage draw(GameManager &m)
     {
         m.options.instrument = "bass4";
@@ -53,7 +58,7 @@ class TestStrings : public QObject
     }
     static QRect cell(int string, int fret) // the middle of a fret on a string, without the line of the string
     {
-        const double width = (1096 - 110) / 20., gap = 640 * 0.46 / 4, top = 640 - 640 * 0.46 - 28;
+        const double width = (1096 - 110) / 20., gap = 640 / 4. / 4, top = 640 - 640 / 4. - 28;
         return QRect(96 + (fret - 1) * width + 10, top + string * gap + gap * 0.22, width - 20, gap * 0.16);
     }
     static QColor colorOf(int string) { return Instrument::find("bass4").strings[string].color; }
@@ -255,6 +260,172 @@ private slots:
         GameOptions options;
         options.loadConfig();
         QCOMPARE(options.instrument, QString("bass5"));
+    }
+
+    // ---- Display studio ----
+
+    void everySettingChangesTheDisplay_data()
+    {
+        QTest::addColumn<int>("setting");
+        QTest::addColumn<double>("time");
+        int i = 0;
+        for (const char *name : {"closing frame", "perspective", "squeezed height", "size of the neck", "shadows", "lowest string", "acceleration"}) QTest::newRow(name) << i++ << 1.7;
+    }
+    void everySettingChangesTheDisplay()
+    {
+        QFETCH(int, setting);
+        QFETCH(double, time);
+        Sandbox sandbox;
+        GameManager m;
+        load(m, writeMidi(sandbox.path("a.mid"), {{0, 2, 3, 36}, {0, 4, 5, 45}}));
+        m.songTime = time;
+        const QImage before = draw(m);
+        NeckStyle &neck = m.options.neck;
+        switch (setting)
+        {
+        case 0: neck.closingFrame = false; break;
+        case 1: neck.perspective = 30; break;
+        case 2: neck.squeezedHeight = false; break;
+        case 3: neck.neckPart = 6; break;
+        case 4: neck.shadows = 0; break;
+        case 5: neck.lowestOnTop = false; break;
+        case 6: neck.acceleration = 0; break;
+        }
+        QVERIFY(draw(m) != before);
+    }
+
+    // Whatever the settings, a note has to be exactly in its place when it is played
+    void noteArrivesInItsPlaceWithAllSettings()
+    {
+        Sandbox sandbox;
+        GameManager m;
+        load(m, writeMidi(sandbox.path("a.mid"), {{0, 2, 3, 36}}));
+        const Place place = findPlaces(*m.songNotes, bass, 20)[0];
+        const QRect there = cell(place.string, place.fret);
+        for (int perspective : {0, 50, 100})
+            for (int acceleration : {0, 100})
+                for (bool isSqueezed : {false, true})
+                {
+                    m.options.neck.perspective = perspective;
+                    m.options.neck.acceleration = acceleration;
+                    m.options.neck.squeezedHeight = isSqueezed;
+                    m.songTime = 2.01;
+                    QVERIFY(countColor(draw(m), colorOf(place.string), there) > there.width() * there.height() * 0.5);
+                }
+    }
+
+    void studio()
+    {
+        Sandbox sandbox;
+        {
+            GameOptions options;
+            options.instrument = "bass4";
+            QVERIFY(options.saveConfig());
+        }
+        {
+            Symphonium window;
+            window.show();
+            QWidget *studio = window.findChild<QWidget *>("displayStudio"), *library = window.findChild<QWidget *>("libraryPanel"), *display = window.findChild<QWidget *>("displayArea");
+            QPushButton *button = window.findChild<QPushButton *>("displayButton");
+            const auto refresh = [&]() { QMetaObject::invokeMethod(&window, "update", Qt::DirectConnection); };
+            refresh();
+            const QImage empty = display->grab().toImage();
+            QVERIFY(!studio->isVisible() && library->isVisible());
+
+            button->click();
+            QVERIFY(studio->isVisible() && !library->isVisible());
+            refresh();
+            const QImage first = display->grab().toImage();
+            QVERIFY(first != empty); // an example, although no song was chosen
+            QTest::qWait(100);
+            QVERIFY(display->grab().toImage() != first); // it moves
+
+            const auto choose = [&](const char *name, int i) { studio->findChild<QWidget *>(name)->findChildren<QPushButton *>()[i]->click(); };
+            choose("styles", 2);
+            QVERIFY(!studio->findChild<QWidget *>("closingFrame")->findChildren<QPushButton *>()[1]->isChecked());
+            choose("neckPart", 0);
+            choose("lowestOnTop", 1);
+            studio->findChild<QSlider *>("shadows")->setValue(70);
+            for (QPushButton *style : studio->findChild<QWidget *>("styles")->findChildren<QPushButton *>()) QVERIFY(!style->isChecked());
+
+            // the same setting in two places
+            studio->findChild<QSlider *>("studioVisibleTime")->setValue(15);
+            QCOMPARE(window.findChild<QDoubleSpinBox *>("visibleTime")->value(), 7.5);
+            window.findChild<QDoubleSpinBox *>("visibleTime")->setValue(3);
+            QCOMPARE(studio->findChild<QSlider *>("studioVisibleTime")->value(), 6);
+
+            window.findChild<QAction *>("actionLibrary_Panel")->trigger(); // gives its place back to the library
+            QVERIFY(!studio->isVisible() && library->isVisible() && !button->isChecked());
+
+            button->click();
+            QComboBox *instrument = window.findChild<QComboBox *>("instrument");
+            instrument->setCurrentIndex(instrument->findData("piano"));
+            emit instrument->activated(instrument->currentIndex());
+            QVERIFY(!studio->isVisible() && library->isVisible() && !button->isVisible());
+            window.close();
+        }
+        GameOptions options;
+        options.loadConfig();
+        QVERIFY(!options.neck.closingFrame && !options.neck.lowestOnTop);
+        QCOMPARE(options.neck.neckPart, 6);
+        QCOMPARE(options.neck.shadows, 70);
+        QCOMPARE(options.neck.perspective, 80);
+    }
+
+    // The passage is repeated only on the screen, and the panel follows the modes, the songs and the full screen
+    void studioWithASong()
+    {
+        Sandbox sandbox;
+        const QString path = writeMidi(sandbox.path("a.mid"), {{0, 0, 1, 36}, {0, 1, 2, 45}, {0, 2, 9, 40}}), other = writeMidi(sandbox.path("b.mid"), {{0, 5, 6, 41}});
+        GameOptions options;
+        options.instrument = "bass4";
+        options.showLibrary = false;
+        options.MIDIinPortName = "Keyboard";
+        options.MIDIoutPortName = "Synth";
+        QVERIFY(options.saveConfig());
+        Symphonium window;
+        window.show();
+        QWidget *studio = window.findChild<QWidget *>("displayStudio"), *library = window.findChild<QWidget *>("libraryPanel"), *display = window.findChild<QWidget *>("displayArea");
+        QPushButton *button = window.findChild<QPushButton *>("displayButton");
+        QSlider *position = window.findChild<QSlider *>("slider");
+        const auto select = [&](const QString &song) { emit window.findChild<LibraryPanel *>("libraryPanel")->songSelected(song); };
+        const auto refresh = [&]() { QMetaObject::invokeMethod(&window, "update", Qt::DirectConnection); return display->grab().toImage(); };
+        select(path);
+        const int before = (refresh(), position->value());
+
+        button->click();
+        RtMidiOut::clearSent();
+        const QImage first = refresh();
+        QTest::qWait(200);
+        QVERIFY(refresh() != first);
+        QCOMPARE(position->value(), before);
+        for (const MidiMsg &msg : RtMidiOut::sent()) QVERIFY(!isNoteOn(msg));
+        select(other);
+        QVERIFY(studio->isVisible() && !refresh().isNull());
+
+        window.setWindowState(Qt::WindowFullScreen);
+        QVERIFY(!studio->isVisible() && !library->isVisible());
+        window.setWindowState(Qt::WindowNoState);
+        QVERIFY(studio->isVisible());
+
+        const QList<QAbstractButton *> modes = window.findChild<QWidget *>("modes")->findChildren<QAbstractButton *>();
+        modes[3]->click(); // the review has its own panel
+        QVERIFY(!studio->isVisible() && !button->isVisible());
+        modes[0]->click();
+        QVERIFY(!studio->isVisible() && !library->isVisible() && button->isVisible()); // the library stays hidden
+        button->click();
+        QVERIFY(studio->isVisible());
+    }
+
+    void damagedNeckSettingsAreCorrected()
+    {
+        Sandbox sandbox;
+        GameOptions options;
+        options.neck = {true, 900, true, 0, -5, true, 1000};
+        QVERIFY(options.saveConfig());
+        GameOptions loaded;
+        loaded.loadConfig();
+        QVERIFY(loaded.neck == NeckStyle({true, 100, true, 3, 0, true, 100}));
     }
 
     void unknownInstrumentIsAPiano() { QCOMPARE(Instrument::find("theremin").id, QString("piano")); }

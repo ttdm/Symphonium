@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="tr_TR">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>Zamanlama yardımı</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Yok</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>Çerçeve</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> sn</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Görünen süre</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Hızlanma</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspektif</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>Uzaktaki teller</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>Aralıklı</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>Sık</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>Sapın boyutu</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Gölgeler</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>En kalın tel</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>Üstte</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>Altta</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>Sesle denemek için bir şarkı çal.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Sıfırla</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>Nokta</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>Geniş</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>Sade</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Stiller</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>Çalınacak parçalar</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>Sapın ve notaların nasıl gösterileceğini seç</translation>
     </message>
     <message>
         <source>Settings</source>

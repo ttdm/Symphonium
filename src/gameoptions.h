@@ -12,6 +12,8 @@
 
 #include <optional>
 
+#include "neckstyle.h"
+
 class GameOptions
 {
 public:
@@ -45,6 +47,8 @@ public:
 
     QString instrument = "piano"; //id of an Instrument
     bool onlySongFrets = true; //do not show the frets that the song does not use
+
+    NeckStyle neck; //chosen in the display studio
 
     bool showMeasures = true;
     bool showOctaves = true;

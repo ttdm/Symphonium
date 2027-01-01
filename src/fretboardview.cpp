@@ -9,7 +9,7 @@
 #include <cmath>
 
 static const qreal namesWidth = 40, openWidth = 56, rightMargin = 14, numbersHeight = 28;
-static const double depth = 3.9; //how small the notes are at the horizon
+static const qreal horizonWidth = 10; //of the whole lane, with the strongest perspective
 static const int minFrets = 5;
 static const QColor wood(58, 42, 30), openStrings(31, 31, 33), fretColor(185, 180, 168, 170), markColor(143, 132, 104, 136), textColor(17, 17, 17);
 
@@ -75,22 +75,39 @@ void FretboardView::setSizes(const QSize &size)
     left = namesWidth + openWidth;
     right = std::max(left + 1, width - rightMargin);
     fretWidth = (right - left) / (lastFret - firstFret + 1);
-    neckHeight = std::clamp(height * 0.46, 120., 360.);
+    neckHeight = std::max(90., height / (scene->review ? 3. : scene->neck.neckPart)); //in a review, the place is small and the notes have numbers
     top = height - neckHeight - numbersHeight;
     stringGap = neckHeight / tuning.size();
 }
 
 // ---- Perspective ----
 
+//the notes accelerate like on a road: slow at the horizon, fast when they arrive
+double FretboardView::wayAt(double delay) const
+{
+    const double part = std::max(0., delay) / scene->visibleTime, depth = scene->neck.acceleration * 0.078;
+    if (depth == 0) return part;
+    return (1 - 1 / (1 + depth * part)) / (1 - 1 / (1 + depth));
+}
+
 qreal FretboardView::scaleAt(double delay) const
 {
-    return 1 / (1 + depth * std::max(0., delay) / scene->visibleTime);
+    //in a review, the notes that are far have to be readable
+    const qreal far = std::max({horizonWidth / (right - left), 1 - scene->neck.perspective / 100., scene->review ? 0.35 : 0.});
+    return 1 - (1 - std::min(1., far)) * wayAt(delay);
 }
 
 QPointF FretboardView::project(const QPointF &onNeck, double delay) const
 {
-    const QPointF vanishing(width / 2, std::min(30., top * 0.1));
-    return vanishing + (onNeck - vanishing) * scaleAt(delay);
+    const double way = wayAt(delay), scale = scaleAt(delay);
+    const qreal middle = width / 2, bottom = top + neckHeight;
+    return QPointF(middle + (onNeck.x() - middle) * scale,
+                   bottom - way * height * 0.68 - (bottom - onNeck.y()) * (scene->neck.squeezedHeight && !scene->review ? scale : 1 - 0.6 * way));
+}
+
+qreal FretboardView::stringY(int string) const
+{
+    return top + ((scene->neck.lowestOnTop ? string : int(tuning.size()) - 1 - string) + 0.5) * stringGap;
 }
 
 QRectF FretboardView::noteRect(const Place &place) const
@@ -141,8 +158,10 @@ void FretboardView::paintFloor()
         if (i + 1 < measures.size())
             for (int beat = 1; beat < measures[i].beats; beat++)
                 paintLine(measures[i].time + (measures[i + 1].time - measures[i].time) * beat / measures[i].beats, 34, 1);
-        if (paintLine(measures[i].time, 100, 2))
-            paintText(project({left, bottom}, measures[i].time - scene->time) - QPointF(16, 0), QString::number(measures[i].number), 13, scene->lineColor(170));
+        if (!paintLine(measures[i].time, 100, 2)) continue;
+        const QPointF side = project({left, bottom}, measures[i].time - scene->time) - QPointF(16, 0);
+        if (side.y() < top - 8) //it would touch the names of the strings
+            paintText(side, QString::number(measures[i].number), 13, scene->lineColor(170));
     }
 }
 
@@ -194,6 +213,8 @@ void FretboardView::paintNotes()
     }
     std::stable_sort(visible.begin(), visible.end(), [this](size_t a, size_t b) { return (*scene->notes)[a].start > (*scene->notes)[b].start; }); //the closest above
 
+    if (scene->neck.shadows > 0 && !scene->review)
+        for (size_t i : visible) if (scene->isInLoop((*scene->notes)[i])) paintShadow((*scene->notes)[i], places[i]);
     for (size_t i : visible)
     {
         const SongNote &note = (*scene->notes)[i];
@@ -203,6 +224,48 @@ void FretboardView::paintNotes()
         if (closeness > 0 || isNext) paintFrame(places[i], stringColor(places[i].string), isNext ? 1 : 0.6 * std::min(1., closeness), isNext ? 4 : 2);
     }
     for (size_t i : visible) paintNote((*scene->notes)[i], places[i], resultOf(i));
+    if (scene->neck.closingFrame && !scene->review)
+        for (size_t i : visible) if (scene->isInLoop((*scene->notes)[i])) paintClosingFrame((*scene->notes)[i], places[i], (*scene->notes)[i].start <= next + 0.001);
+}
+
+//on the floor: its front edge crosses the lines of the beats, so the note can be placed in the measure
+void FretboardView::paintShadow(const SongNote &note, const Place &place)
+{
+    const QColor color = stringColor(place.string);
+    const QRectF target = noteRect(place);
+    const qreal bottom = top + neckHeight, strength = scene->neck.shadows / 100.;
+    const double delay = std::max(0., note.start - scene->time), endDelay = std::min(scene->visibleTime, note.end - scene->time);
+    const QPointF left(target.left() + target.width() * 0.1, bottom), right(target.right() - target.width() * 0.1, bottom);
+    const qreal opacity = std::min(1., (scene->visibleTime - delay) / (scene->visibleTime * 0.25)) * (1 - 0.6 * delay / scene->visibleTime); //discreet far away
+
+    painter->setOpacity(opacity * strength * 0.55);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(color);
+    painter->drawPolygon(QPolygonF({project(left, delay), project(right, delay), project(right, endDelay), project(left, endDelay)}));
+    if (delay > 0)
+    {
+        painter->setOpacity(opacity * std::min(1., strength * 1.6));
+        painter->setPen(QPen(color, 1 + 2 * strength));
+        painter->drawLine(project(left, delay), project(right, delay));
+        painter->setPen(QPen(color, 1 + strength));
+        const qreal middle = target.center().x();
+        for (qreal x : place.fret > 0 ? std::vector<qreal>{middle} : std::vector<qreal>{left.x(), right.x()})
+            painter->drawLine(project({x, target.center().y()}, delay), project({x, bottom}, delay));
+    }
+    painter->setOpacity(1);
+}
+
+//during the last beat, at a constant speed: it touches the frame of the note when it has to be played
+void FretboardView::paintClosingFrame(const SongNote &note, const Place &place, bool isNext)
+{
+    const double part = (note.start - scene->time) / scene->beat;
+    if (part <= 0 || part > 1) return;
+    const qreal margin = 4 + 10 * part;
+    painter->setOpacity(std::min(1., (1 - part) * 5) * (isNext ? 1 : 0.35));
+    painter->setPen(QPen(Theme::ivory, 3));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawRoundedRect(noteRect(place).adjusted(-margin, -margin, margin, margin), 9 + margin, 9 + margin);
+    painter->setOpacity(1);
 }
 
 //where a note will arrive
@@ -230,7 +293,7 @@ void FretboardView::paintNote(const SongNote &note, const Place &place, const No
     rect.moveCenter(center);
 
     //the way to the string
-    if (!isOpen)
+    if (result && !isOpen)
     {
         painter->setOpacity(opacity * 0.55);
         painter->setPen(QPen(color, 2));

@@ -13,6 +13,8 @@
 #include <functional>
 #include <vector>
 
+class QHBoxLayout;
+class QPushButton;
 struct Measure;
 
 QString timeText(double seconds); // 1:04
@@ -49,6 +51,10 @@ public:
 protected:
     void paintEvent(QPaintEvent *event) override;
 };
+
+// Choices side by side, only one is checked: put the segments in the layout of the frame, and in a QButtonGroup
+QFrame *segments(QHBoxLayout *&layout);
+QPushButton *segment(const QString &text);
 
 // Draws what the style sheet removes: the arrow, and the item under the mouse
 class ComboBox : public QComboBox

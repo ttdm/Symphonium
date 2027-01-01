@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja_JP">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>タイミングの目安</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>枠</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>表示時間</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>加速</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>遠近感</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>遠くの弦</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>広い</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>狭い</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>ネックの大きさ</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>影</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>最も低い弦</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>上</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>下</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>曲を再生すると、音付きで試せます。</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>点</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>ワイド</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>シンプル</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>スタイル</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>演奏するトラック</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>ネックと音符の表示方法を選ぶ</translation>
     </message>
     <message>
         <source>Settings</source>

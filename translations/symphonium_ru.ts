@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru_RU">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>Отображение</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>Подсказка ритма</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>Рамка</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Видимое время</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Ускорение</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Перспектива</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>Струны вдали</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>Раздвинуты</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>Сближены</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>Размер грифа</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Тени</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>Самая низкая струна</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>Сверху</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>Снизу</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>Включите композицию, чтобы попробовать со звуком.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Сбросить</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>Точка</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>Широкий</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>Простой</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Стили</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>Дорожки для игры</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Отображение</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>Выбрать вид грифа и нот</translation>
     </message>
     <message>
         <source>Settings</source>

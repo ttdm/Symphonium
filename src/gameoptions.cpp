@@ -70,6 +70,13 @@ bool GameOptions::saveConfig()
     settings.setValue("timeB4Restart", timeB4Restart);
     settings.setValue("instrument", instrument);
     settings.setValue("onlySongFrets", onlySongFrets);
+    settings.setValue("neck/closingFrame", neck.closingFrame);
+    settings.setValue("neck/perspective", neck.perspective);
+    settings.setValue("neck/squeezedHeight", neck.squeezedHeight);
+    settings.setValue("neck/neckPart", neck.neckPart);
+    settings.setValue("neck/shadows", neck.shadows);
+    settings.setValue("neck/lowestOnTop", neck.lowestOnTop);
+    settings.setValue("neck/acceleration", neck.acceleration);
     settings.setValue("showMeasures", showMeasures);
     settings.setValue("showOctaves", showOctaves);
     settings.setValue("volume", volume);
@@ -146,6 +153,13 @@ bool GameOptions::loadConfig()
     hiddenFiles = settings.value("hiddenFiles").toStringList();
     instrument = settings.value("instrument", instrument).toString();
     onlySongFrets = settings.value("onlySongFrets", onlySongFrets).toBool();
+    neck.closingFrame = settings.value("neck/closingFrame", neck.closingFrame).toBool();
+    neck.perspective = std::clamp(settings.value("neck/perspective", neck.perspective).toInt(), 0, 100);
+    neck.squeezedHeight = settings.value("neck/squeezedHeight", neck.squeezedHeight).toBool();
+    neck.neckPart = std::clamp(settings.value("neck/neckPart", neck.neckPart).toInt(), 3, 6);
+    neck.shadows = std::clamp(settings.value("neck/shadows", neck.shadows).toInt(), 0, 100);
+    neck.lowestOnTop = settings.value("neck/lowestOnTop", neck.lowestOnTop).toBool();
+    neck.acceleration = std::clamp(settings.value("neck/acceleration", neck.acceleration).toInt(), 0, 100);
     showMeasures = settings.value("showMeasures", showMeasures).toBool();
     showOctaves = settings.value("showOctaves", showOctaves).toBool();
     soundBank = settings.value("soundBank").toString();

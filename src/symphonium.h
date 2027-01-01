@@ -13,6 +13,7 @@ QT_BEGIN_NAMESPACE
 namespace Ui { class Symphonium; }
 QT_END_NAMESPACE
 
+class DisplayStudio;
 class ElidedLabel;
 class LibraryPanel;
 class MessageBar;
@@ -88,6 +89,8 @@ private:
     void fillTracks();
     void chooseTrack(); // the one of the instrument
     void updateWelcome();
+    void openStudio(bool on);
+    void updateSidePanel(); // the library, or the display studio
     void updateMidiStatus();
     void updateMetronome(); // its button: only for the songs with measures
     void checkSound();
@@ -104,6 +107,7 @@ private:
     MessageBar *messages;
     QSplitter *splitter = nullptr; // null until the window is created
     LibraryPanel *library;
+    DisplayStudio *studio;
     DisplayArea *displayArea;
     ReviewPanel *reviewPanel;
     Preferences *preferences = nullptr; // created when it is needed
@@ -119,7 +123,7 @@ private:
     QSlider *volumeSlider;
     QLabel *time;
     QToolButton *metronomeVolume;
-    QPushButton *loopButton, *metronome, *midiStatus;
+    QPushButton *displayButton, *loopButton, *metronome, *midiStatus;
     QTimeEdit *loopBegin, *loopEnd;
 
     QWidget *welcome;

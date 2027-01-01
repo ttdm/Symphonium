@@ -1,5 +1,6 @@
 #include "symphonium.h"
 #include "ui_symphonium.h"
+#include "displaystudio.h"
 #include "instrument.h"
 #include "librarypanel.h"
 #include "preferences.h"
@@ -58,11 +59,14 @@ Symphonium::Symphonium(QWidget *parent)
     splitter = new QSplitter;
     splitter->setHandleWidth(1);
     splitter->setChildrenCollapsible(false);
+    studio = new DisplayStudio(manager);
+    studio->hide();
+    splitter->addWidget(studio);
     splitter->addWidget(library);
     reviewPanel = new ReviewPanel(manager, displayArea);
     splitter->addWidget(reviewPanel);
-    splitter->setStretchFactor(1, 1);
-    splitter->setSizes({270, 900});
+    splitter->setStretchFactor(2, 1);
+    splitter->setSizes({300, 270, 900});
 
     QVBoxLayout *layout = new QVBoxLayout(ui->centralwidget);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -81,9 +85,11 @@ Symphonium::Symphonium(QWidget *parent)
     ui->actionShow_Measures->setChecked(manager.options.showMeasures);
     ui->actionShow_Octaves->setChecked(manager.options.showOctaves);
     ui->actionLibrary_Panel->setChecked(manager.options.showLibrary);
-    library->setVisible(manager.options.showLibrary);
+    updateSidePanel();
     connect(new QShortcut(QKeySequence(Qt::Key_Escape), this), &QShortcut::activated, this, [this]() { if (isFullScreen()) on_actionFull_Screen_triggered(false); });
 
+    connect(studio, &DisplayStudio::closed, this, [this]() { openStudio(false); });
+    connect(studio, &DisplayStudio::visibleTimeChosen, settingsPanel->findChild<QDoubleSpinBox *>("visibleTime"), &QDoubleSpinBox::setValue);
     connect(library, &LibraryPanel::songSelected, this, &Symphonium::selectSong);
     connect(library, &LibraryPanel::contentChanged, this, &Symphonium::updateWelcome);
     connect(library, &LibraryPanel::message, this, &Symphonium::showMessage);
@@ -177,6 +183,13 @@ QWidget *Symphonium::createTopBar()
     connect(tracks, &QComboBox::activated, this, [this](int index) { selectTrack(tracks->itemData(index).toInt()); });
     fillTracks();
 
+    displayButton = new QPushButton(tr("Display"));
+    displayButton->setObjectName("displayButton");
+    displayButton->setToolTip(tr("Choose how the neck and the notes are shown"));
+    displayButton->setCheckable(true);
+    displayButton->setFocusPolicy(Qt::NoFocus);
+    connect(displayButton, &QPushButton::clicked, this, &Symphonium::openStudio);
+
     settingsButton = toolButton(nullptr, Theme::Settings, "settingsButton");
     settingsButton->setToolTip(tr("Settings"));
     settingsButton->setAccessibleName(tr("Settings"));
@@ -199,6 +212,7 @@ QWidget *Symphonium::createTopBar()
     right->setSpacing(8);
     right->addStretch();
     right->addWidget(tracks);
+    right->addWidget(displayButton);
     right->addWidget(settingsButton);
     layout->addLayout(right, 1);
     return topBar;
@@ -431,6 +445,7 @@ QFrame *Symphonium::createSettingsPanel()
         manager.options.isConfigModified = true;
         songFrets->setEnabled(Instrument::find(manager.options.instrument).hasStrings());
         chooseTrack();
+        updateSidePanel();
     });
 
     QDoubleSpinBox *visibleTime = new QDoubleSpinBox;
@@ -444,6 +459,7 @@ QFrame *Symphonium::createSettingsPanel()
     connect(visibleTime, &QDoubleSpinBox::valueChanged, this, [this](double value) {
         manager.options.visibleTime = value;
         manager.options.isConfigModified = true;
+        studio->refresh();
     });
 
     QDoubleSpinBox *restartPause = new QDoubleSpinBox;
@@ -534,6 +550,7 @@ void Symphonium::update()
     manager.update(); //250Hz
     checkSound();
     displayArea->getParamsFromManager(&manager);
+    if (studio->isVisible() && !manager.isMIDIPlaying) studio->showDemo(*displayArea);
     if (manager.gameMode == GameManager::REVIEW) reviewPanel->followSong();
     displayArea->update(); //60hz output seems jumpy; 250hz output seems nice, so lets let it that way
 
@@ -652,7 +669,7 @@ void Symphonium::updateMetronome()
 
 void Symphonium::updateWelcome()
 {
-    welcome->setVisible(!manager.isMidiSelectedFileValid);
+    welcome->setVisible(!manager.isMidiSelectedFileValid && !displayButton->isChecked()); //the studio shows an example
     welcomeText->setText(library->isEmpty() ? tr("Add songs to start") : tr("Choose a song in the library"));
     QPalette palette = welcomeText->palette(); //readable on the background chosen by the user
     palette.setColor(QPalette::WindowText, manager.options.backgroundColor.lightness() > 128 ? Theme::window : Theme::ivory);
@@ -724,7 +741,24 @@ void Symphonium::showMode()
     reviewPanel->refresh();
     ui->actionLibrary_Panel->setEnabled(!reviewPanel->hasReview());
     findChild<QToolButton *>("libraryButton")->setEnabled(!reviewPanel->hasReview());
-    library->setVisible(manager.options.showLibrary && !isFullScreen() && !reviewPanel->hasReview()); //the summary takes its place
+    updateSidePanel();
+}
+
+void Symphonium::openStudio(bool on)
+{
+    displayButton->setChecked(on);
+    updateSidePanel();
+}
+
+void Symphonium::updateSidePanel()
+{
+    const bool hasStudio = Instrument::find(manager.options.instrument).hasStrings() && manager.gameMode != GameManager::REVIEW;
+    if (!hasStudio) displayButton->setChecked(false);
+    displayButton->setVisible(hasStudio);
+    const bool isStudio = displayButton->isChecked();
+    studio->setVisible(isStudio && !isFullScreen());
+    library->setVisible(!isStudio && manager.options.showLibrary && !isFullScreen() && !reviewPanel->hasReview()); //the summary of the review takes its place
+    updateWelcome();
 }
 
 // ---- Review ----
@@ -896,9 +930,14 @@ void Symphonium::on_actionColors_triggered() { showPreferences(Preferences::Colo
 void Symphonium::on_actionLibrary_Panel_toggled(bool checked)
 {
     if (manager.options.showLibrary == checked) return;
+    if (displayButton->isChecked()) //the library was hidden by the studio: show it again
+    {
+        openStudio(false);
+        if (!checked) { ui->actionLibrary_Panel->setChecked(true); return; }
+    }
     manager.options.showLibrary = checked;
     manager.options.isConfigModified = true;
-    library->setVisible(checked && !isFullScreen() && !reviewPanel->hasReview());
+    updateSidePanel();
 }
 
 void Symphonium::on_actionShow_Measures_toggled(bool checked)
@@ -931,7 +970,7 @@ void Symphonium::changeEvent(QEvent *event)
     ui->menubar->setVisible(!full);
     topBar->setVisible(!full);
     bottomBar->setVisible(!full);
-    library->setVisible(!full && manager.options.showLibrary && !reviewPanel->hasReview());
+    updateSidePanel();
 }
 
 void Symphonium::on_actionAbout_triggered()

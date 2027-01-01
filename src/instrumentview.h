@@ -12,6 +12,7 @@
 #include <set>
 #include <vector>
 
+#include "neckstyle.h"
 #include "reviewresult.h"
 #include "songnotes.h"
 
@@ -38,6 +39,8 @@ struct Scene
     const std::vector<Measure> *measures = nullptr; // null if they are hidden
     bool showOctaves = true;   // on a piano
     bool onlySongFrets = true; // on a neck
+    NeckStyle neck;
+    double beat = 0.6; // length of the current one, in seconds
     QColor backgroundColor, pressedColor;
     QVector<QColor> trackColors;
     bool useTrackColorForKeys = false;

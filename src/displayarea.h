@@ -19,6 +19,8 @@ class DisplayArea : public QWidget
 public:
     DisplayArea(QWidget *parent = nullptr);
     void getParamsFromManager(GameManager *manager);
+    // For the display studio, until the next getParamsFromManager(): another time of the song, or another song
+    void showPassage(double time, const std::vector<Measure> &measures, const SharedNotes &example = nullptr);
 
     // Review mode: the note under the mouse, null if there is none
     const NoteResult *resultAt(const QPointF &position) const;

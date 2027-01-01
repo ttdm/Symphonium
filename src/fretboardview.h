@@ -24,6 +24,8 @@ private:
     void paintFloor();
     void paintNeck();
     void paintNotes();
+    void paintShadow(const SongNote &note, const Place &place);
+    void paintClosingFrame(const SongNote &note, const Place &place, bool isNext);
     void paintFrame(const Place &place, const QColor &color, qreal opacity, qreal line);
     void paintNote(const SongNote &note, const Place &place, const NoteResult *result);
     void paintExtraNotes();
@@ -32,10 +34,11 @@ private:
     void paintText(const QPointF &center, const QString &text, qreal size, const QColor &color);
 
     QColor stringColor(int string) const;
+    double wayAt(double delay) const; // from 0 on the neck to 1 at the horizon, on the screen
     qreal scaleAt(double delay) const; // of what will be on the neck in this number of seconds
     QPointF project(const QPointF &onNeck, double delay) const;
     qreal fretLeft(int fret) const { return left + (fret - firstFret) * fretWidth; }
-    qreal stringY(int string) const { return top + (string + 0.5) * stringGap; } // the lowest at the top, like when looking down at one's bass
+    qreal stringY(int string) const;
     QRectF noteRect(const Place &place) const; // on the neck. An open string takes its whole length
 
     const Instrument instrument;

@@ -7,6 +7,8 @@
 #include <QPainter>
 #include <QPaintEvent>
 
+#include <algorithm>
+
 static std::unique_ptr<InstrumentView> createView(const Instrument &instrument)
 {
     if (instrument.hasStrings()) return std::make_unique<FretboardView>(instrument);
@@ -20,6 +22,14 @@ DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent), view(std::make_uniq
     scene.backgroundColor = defaults.backgroundColor;
     scene.pressedColor = defaults.keyboardNoteColor;
     scene.trackColors = defaults.MIDINoteColors;
+}
+
+static double beatAt(const std::vector<Measure> &measures, double time)
+{
+    for (size_t i = 1; i < measures.size(); i++)
+        if (time < measures[i].time || i + 1 == measures.size())
+            return std::clamp((measures[i].time - measures[i - 1].time) / std::max(1, measures[i - 1].beats), 0.2, 2.);
+    return 0.6;
 }
 
 void DisplayArea::getParamsFromManager(GameManager *manager)
@@ -52,11 +62,26 @@ void DisplayArea::getParamsFromManager(GameManager *manager)
     scene.measures = options.showMeasures ? &manager->measures : nullptr;
     scene.showOctaves = options.showOctaves;
     scene.onlySongFrets = options.onlySongFrets;
+    scene.neck = options.neck;
+    scene.beat = beatAt(manager->measures, scene.time);
     scene.backgroundColor = options.backgroundColor;
     scene.backgroundColor.setAlpha(255); //there is nothing to see behind
     scene.pressedColor = options.keyboardNoteColor;
     if (!options.MIDINoteColors.isEmpty()) scene.trackColors = options.MIDINoteColors;
     scene.useTrackColorForKeys = options.useTrackColorForKeys;
+}
+
+void DisplayArea::showPassage(double time, const std::vector<Measure> &measures, const SharedNotes &example)
+{
+    scene.hasSong = true;
+    scene.review = nullptr;
+    scene.isPlayMode = scene.isLoopOn = false;
+    scene.time = time;
+    scene.beat = beatAt(measures, time);
+    if (!example) return;
+    scene.notes = example;
+    scene.transpose = scene.selectedTrack = 0;
+    if (scene.measures) scene.measures = &measures;
 }
 
 void DisplayArea::paintEvent(QPaintEvent *event)

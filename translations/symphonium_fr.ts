@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="fr_FR">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>Aide au timing</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucune</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>Cadre</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Durée visible</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Accélération</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspective</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>Cordes au loin</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>Espacées</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>Resserrées</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>Taille du manche</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Ombres</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>Corde la plus grave</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>En haut</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>En bas</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>Lancez un morceau pour essayer avec le son.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Réinitialiser</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>Point</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>Large</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>Simple</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Styles</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>Pistes à jouer</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>Choisir l’affichage du manche et des notes</translation>
     </message>
     <message>
         <source>Settings</source>

@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="pl_PL">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>Wyświetlanie</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Zamknij</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>Pomoc w rytmie</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Brak</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>Ramka</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Widoczny czas</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Przyspieszenie</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspektywa</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>Struny w oddali</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>Szeroko</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>Blisko</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>Rozmiar gryfu</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Cienie</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>Najniższa struna</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>Na górze</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>Na dole</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>Odtwórz utwór, aby wypróbować z dźwiękiem.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Przywróć domyślne</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>Punkt</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>Szeroki</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>Prosty</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Style</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>Ścieżki do zagrania</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Wyświetlanie</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>Wybierz wygląd gryfu i nut</translation>
     </message>
     <message>
         <source>Settings</source>

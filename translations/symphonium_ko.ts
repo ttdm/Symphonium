@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ko_KR">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>표시</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>타이밍 도우미</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>테두리</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> 초</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>표시 시간</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>가속</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>원근감</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>먼 쪽의 줄</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>넓게</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>좁게</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>넥 크기</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>그림자</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>가장 낮은 줄</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>위</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>아래</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>곡을 재생하면 소리와 함께 시험해 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>점</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>넓게</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>단순</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>스타일</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>연주할 트랙</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>표시</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>넥과 음표의 표시 방식 선택</translation>
     </message>
     <message>
         <source>Settings</source>

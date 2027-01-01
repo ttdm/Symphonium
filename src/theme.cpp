@@ -131,6 +131,12 @@ void Theme::apply(QApplication &app)
         #message QPushButton { background: transparent; color: #1B1B1E; font-weight: 600; text-decoration: underline; min-height: 28px; }
         #message QToolButton { background: transparent; min-height: 28px; }
         #reviewSummary, #reviewSummary > QWidget > QWidget { background: #202024; }
+        #displayStudio, #displayStudio > QWidget > QWidget { background: #202024; }
+        #displayStudio QLabel { background: transparent; }
+        #displayStudio QSlider { background: transparent; min-height: 24px; }
+        #displayStudio QSlider::groove:horizontal { background: #47474E; height: 4px; border-radius: 2px; }
+        #displayStudio QSlider::sub-page:horizontal { background: #F4F0E6; border-radius: 2px; }
+        #displayStudio QSlider::handle:horizontal { background: #F4F0E6; width: 16px; margin: -6px 0; border-radius: 8px; }
         #reviewSummary { border-right: 1px solid #2D2D32; }
         #reviewSummary QLabel { background: transparent; }
         QLabel[small="true"] { color: #A5A29B; font-size: 12px; }

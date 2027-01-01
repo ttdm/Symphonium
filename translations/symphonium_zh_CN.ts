@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>节奏辅助</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>方框</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>可见时间</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>加速</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>透视</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>远处的琴弦</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>分开</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>靠拢</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>琴颈大小</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>阴影</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>最低音弦</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>在上方</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>在下方</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>播放一首歌曲，配合声音试试效果。</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>点</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>宽</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>简洁</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>样式</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>要弹奏的音轨</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>选择琴颈和音符的显示方式</translation>
     </message>
     <message>
         <source>Settings</source>

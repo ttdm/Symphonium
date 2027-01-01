@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="id_ID">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>Tampilan</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Tutup</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>Bantuan waktu</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Tidak ada</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>Bingkai</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> dtk</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Waktu yang terlihat</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Percepatan</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspektif</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>Senar di kejauhan</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>Renggang</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>Rapat</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>Ukuran leher gitar</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Bayangan</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>Senar terendah</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>Di atas</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>Di bawah</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>Putar sebuah lagu untuk mencobanya dengan suara.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Atur ulang</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>Titik</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>Lebar</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>Sederhana</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Gaya</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>Trek yang dimainkan</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Tampilan</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>Pilih cara menampilkan leher gitar dan not</translation>
     </message>
     <message>
         <source>Settings</source>

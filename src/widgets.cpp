@@ -338,3 +338,23 @@ void MessageBar::add(const QString &text, const QString &actionText, std::functi
     this->layout()->addWidget(row);
     show();
 }
+
+// ---- Choices side by side ----
+
+QFrame *segments(QHBoxLayout *&layout)
+{
+    QFrame *frame = new QFrame;
+    frame->setProperty("segments", true);
+    layout = new QHBoxLayout(frame);
+    layout->setContentsMargins(3, 3, 3, 3);
+    layout->setSpacing(0);
+    return frame;
+}
+
+QPushButton *segment(const QString &text)
+{
+    QPushButton *button = new QPushButton(text);
+    button->setCheckable(true);
+    button->setFocusPolicy(Qt::NoFocus);
+    return button;
+}

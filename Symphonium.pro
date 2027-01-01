@@ -41,6 +41,7 @@ SOURCES += \
     libs/MIDIFile/src/MidiMessage.cpp \
     libs/RTMIDI/RtMidi.cpp \
     src/displayarea.cpp \
+    src/displaystudio.cpp \
     src/fingering.cpp \
     src/fretboardview.cpp \
     src/gamemanager.cpp \
@@ -75,6 +76,7 @@ HEADERS += \
     libs/MIDIFile/include/MidiMessage.h \
     libs/RTMIDI/RtMidi.h \
     src/displayarea.h \
+    src/displaystudio.h \
     src/fingering.h \
     src/fretboardview.h \
     src/gamemanager.h \
@@ -87,6 +89,7 @@ HEADERS += \
     src/librarypanel.h \
     src/midiengine.h \
     src/midiportoutput.h \
+    src/neckstyle.h \
     src/pianoview.h \
     src/preferences.h \
     src/recorder.h \

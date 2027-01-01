@@ -2,6 +2,105 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="vi_VN">
 <context>
+    <name>DisplayStudio</name>
+    <message>
+        <source>Display</source>
+        <translation>Hiển thị</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+    <message>
+        <source>Timing aid</source>
+        <translation>Hỗ trợ căn nhịp</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Không</translation>
+    </message>
+    <message>
+        <source>Closing frame</source>
+        <translation>Khung</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <extracomment>seconds, after a number</extracomment>
+        <translation> giây</translation>
+    </message>
+    <message>
+        <source>Visible time</source>
+        <translation>Thời gian hiển thị</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Gia tốc</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Phối cảnh</translation>
+    </message>
+    <message>
+        <source>Strings far away</source>
+        <translation>Dây đàn ở xa</translation>
+    </message>
+    <message>
+        <source>Spaced out</source>
+        <translation>Cách xa</translation>
+    </message>
+    <message>
+        <source>Close together</source>
+        <translation>Sát nhau</translation>
+    </message>
+    <message>
+        <source>Size of the neck</source>
+        <translation>Kích thước cần đàn</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Bóng đổ</translation>
+    </message>
+    <message>
+        <source>Lowest string</source>
+        <translation>Dây trầm nhất</translation>
+    </message>
+    <message>
+        <source>At the top</source>
+        <translation>Ở trên</translation>
+    </message>
+    <message>
+        <source>At the bottom</source>
+        <translation>Ở dưới</translation>
+    </message>
+    <message>
+        <source>Play a song to try it with the sound.</source>
+        <translation>Phát một bài hát để thử cùng âm thanh.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Đặt lại</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <comment>style: the notes come from a point</comment>
+        <translation>Điểm</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <comment>style</comment>
+        <translation>Rộng</translation>
+    </message>
+    <message>
+        <source>Simple</source>
+        <comment>style</comment>
+        <translation>Đơn giản</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Kiểu</translation>
+    </message>
+</context>
+<context>
     <name>FretboardView</name>
     <message>
         <source>Notes that this instrument cannot play: %1</source>
@@ -709,6 +808,14 @@
     <message>
         <source>Tracks to play</source>
         <translation>Các track cần chơi</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Hiển thị</translation>
+    </message>
+    <message>
+        <source>Choose how the neck and the notes are shown</source>
+        <translation>Chọn cách hiển thị cần đàn và nốt nhạc</translation>
     </message>
     <message>
         <source>Settings</source>
