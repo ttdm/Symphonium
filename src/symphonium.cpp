@@ -39,7 +39,7 @@ Symphonium::Symphonium(QWidget *parent)
     //before the widgets, that show the options
     manager.options.loadConfig();
     manager.applyOptions();
-    manager.notifyAboutSessions = [this](const QString &text) { showMessage(text); };
+    manager.notifyAboutSessions = [this](const QString &text) { messages->add(text, QString(), {}, true); };
     manager.notify = [this](const QString &text) {
         showMessage(text, tr("MIDI devices..."), [this]() { showPreferences(Preferences::Midi); });
     };
@@ -528,16 +528,21 @@ void Symphonium::update()
     if (manager.options.isConfigModified && !saveTimer->isActive() && !saveFailed) saveTimer->start();
 }
 
+static QString noAudioText() { return Symphonium::tr("No audio output was found, or it was lost. The sound will start again by itself as soon as there is one."); }
+static QString noBankText() { return Symphonium::tr("The sounds of the instruments are missing."); }
+static QString noKeyboardText() { return Symphonium::tr("You need a MIDI keyboard to learn or play a song."); }
+
 //the built-in sound is opened and watched by its own thread
 void Symphonium::checkSound()
 {
     const SynthOutput::State state = manager.synth.state();
     if (state == soundState) return;
     soundState = state;
-    if (state == SynthOutput::NoDevice)
-        showMessage(tr("No audio output was found, or it was lost. The sound will start again by itself as soon as there is one."));
+    messages->remove(noAudioText());
+    messages->remove(noBankText());
+    if (state == SynthOutput::NoDevice) messages->add(noAudioText(), QString(), {}, true);
     if (state == SynthOutput::NoBank)
-        showMessage(tr("The sounds of the instruments are missing."), tr("Built-in sound..."), [this]() { showPreferences(Preferences::Sound); });
+        messages->add(noBankText(), tr("Built-in sound..."), [this]() { showPreferences(Preferences::Sound); }, true);
 }
 
 void Symphonium::save()
@@ -545,7 +550,7 @@ void Symphonium::save()
     if (!manager.options.saveConfig())
     {
         saveFailed = true; //do not try again every second
-        showMessage(tr("Unable to save your settings in %1").arg(manager.options.settingsFileName));
+        messages->add(tr("Unable to save your settings in %1").arg(manager.options.settingsFileName), QString(), {}, true);
         return;
     }
     manager.options.isConfigModified = false;
@@ -663,7 +668,7 @@ void Symphonium::selectMode(int mode)
 {
     if ((mode == 1 || mode == 2) && !manager.hasKeyboard()) // don't change the gamemode if there isnt any MIDI keyboard
     {
-        showMessage(tr("You need a MIDI keyboard to learn or play a song."), tr("MIDI devices..."), [this]() { showPreferences(Preferences::Midi); });
+        showMessage(noKeyboardText(), tr("MIDI devices..."), [this]() { showPreferences(Preferences::Midi); });
         modes->button(manager.gameMode)->setChecked(true);
         return;
     }
@@ -728,13 +733,13 @@ void Symphonium::replay(double begin, double end)
     manager.seek(manager.intInitTime - manager.options.timeB4Restart/2.0);
     manager.isMIDIPlaying = true;
     messages->remove(repeatedText());
-    showMessage(repeatedText(), tr("Back to the review"), [this, reviewed, previousSpeed]() {
+    messages->add(repeatedText(), tr("Back to the review"), [this, reviewed, previousSpeed]() {
         loopButton->setChecked(false);
         speed->setValue(previousSpeed);
         selectMode(GameManager::REVIEW);
         manager.showTake(reviewed); //not the last repeat
         showMode();
-    });
+    }, true);
 }
 
 void Symphonium::keyPressEvent(QKeyEvent *event) //only if the widget that has the focus does not use this key
@@ -846,6 +851,7 @@ void Symphonium::showPreferences(int section)
     {
         preferences = new Preferences(manager, {ui->actionShow_Measures, ui->actionShow_Octaves}, this);
         connect(preferences, &Preferences::devicesChanged, this, [this]() {
+            if (manager.hasKeyboard()) messages->remove(noKeyboardText());
             if (!manager.hasKeyboard() && (manager.gameMode == 1 || manager.gameMode == 2)) selectMode(0);
             updateMidiStatus();
         });

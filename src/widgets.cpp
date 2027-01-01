@@ -15,6 +15,7 @@
 #include <QWheelEvent>
 #include <QToolButton>
 #include <QToolTip>
+#include <QVariantAnimation>
 #include <QVBoxLayout>
 
 QString timeText(double seconds)
@@ -268,9 +269,32 @@ void MessageBar::remove(const QString &text)
     setVisible(!messages().isEmpty());
 }
 
-void MessageBar::add(const QString &text, const QString &actionText, std::function<void()> action)
+//a colored background that fades away
+void MessageBar::highlight(QFrame *row)
 {
-    if (messages().contains(text)) return;
+    QVariantAnimation *animation = row->findChild<QVariantAnimation *>();
+    if (!animation)
+    {
+        animation = new QVariantAnimation(row);
+        animation->setStartValue(QColor(245, 166, 35));
+        animation->setEndValue(Theme::ivory);
+        animation->setDuration(900);
+        connect(animation, &QVariantAnimation::valueChanged, row, [row](const QVariant &color) {
+            row->setStyleSheet(QString("#message { background: %1; }").arg(color.value<QColor>().name()));
+        });
+    }
+    animation->stop();
+    animation->start();
+}
+
+void MessageBar::add(const QString &text, const QString &actionText, std::function<void()> action, bool isLasting)
+{
+    for (QFrame *shown : findChildren<QFrame *>("message")) if (shown->findChild<QLabel *>()->text() == text)
+    {
+        highlight(shown);
+        if (QTimer *timer = shown->findChild<QTimer *>()) timer->start(); //the whole time again
+        return;
+    }
 
     QFrame *row = new QFrame;
     row->setObjectName("message");
@@ -300,6 +324,16 @@ void MessageBar::add(const QString &text, const QString &actionText, std::functi
     close->setFocusPolicy(Qt::NoFocus);
     connect(close, &QToolButton::clicked, this, remove);
     layout->addWidget(close);
+
+    if (!isLasting)
+    {
+        QTimer *timer = new QTimer(row);
+        timer->setInterval(8000);
+        connect(timer, &QTimer::timeout, this, [this, row, remove]() {
+            if (!row->underMouse() && isActiveWindow()) remove(); //otherwise later: it is being used, or nobody has seen it
+        });
+        timer->start();
+    }
 
     this->layout()->addWidget(row);
     show();

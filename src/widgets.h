@@ -90,16 +90,20 @@ private:
     int loopBegin = 0, loopEnd = 0;
 };
 
-// Messages shown in the window, without stopping the user
+// Messages shown in the window, without stopping the user. They leave by themselves, and a message that
+// is given again while it is displayed is highlighted: otherwise it would seem that nothing happened
 class MessageBar : public QWidget
 {
     Q_OBJECT
 public:
     explicit MessageBar(QWidget *parent = nullptr);
-    void add(const QString &text, const QString &actionText = QString(), std::function<void()> action = {});
+    void add(const QString &text, const QString &actionText = QString(), std::function<void()> action = {}, bool isLasting = false); // a lasting one stays until it is closed or removed
     void remove(const QString &text);
     QStringList messages() const;
     void clear();
+
+private:
+    static void highlight(QFrame *row);
 };
 
 #endif // WIDGETS_H

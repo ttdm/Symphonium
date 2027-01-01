@@ -16,8 +16,10 @@
 #include <QSlider>
 #include <QSpinBox>
 #include <QTimeEdit>
+#include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QVariantAnimation>
 #include <QWheelEvent>
 
 #include "librarypanel.h"
@@ -625,6 +627,45 @@ private slots:
         window->findChild<MessageBar *>()->clear();
         chooseMode("Learn");
         QCOMPARE(messages().isEmpty(), available); // otherwise a message asks for a device
+    }
+
+    void refusedActionIsShownEachTimeThenItsMessageLeaves()
+    {
+        RtMidiIn::ports.clear();
+        launch({song({{0, 0, 1, 60}})});
+        window->findChild<MessageBar *>()->clear();
+        window->show();
+        window->activateWindow();
+        QTRY_VERIFY(window->isActiveWindow());
+        chooseMode("Play");
+        QCOMPARE(messages().size(), 1);
+        QFrame *row = window->findChild<QFrame *>("message");
+        QTimer *timer = row->findChild<QTimer *>();
+        QVERIFY(timer && timer->isActive());
+        QVERIFY(!row->findChild<QVariantAnimation *>()); // just appeared
+
+        QTest::qWait(50);
+        const int before = timer->remainingTime();
+        chooseMode("Play"); // again, while the message is displayed
+        QCOMPARE(messages().size(), 1);
+        QVERIFY(timer->remainingTime() > before);
+        QVariantAnimation *highlight = row->findChild<QVariantAnimation *>();
+        QVERIFY(highlight && highlight->state() == QAbstractAnimation::Running);
+
+        timer->start(1);
+        QTRY_COMPARE(messages(), QStringList());
+        QVERIFY(!window->findChild<MessageBar *>()->isVisible());
+    }
+
+    void lastingMessageStays()
+    {
+        launch();
+        MessageBar *bar = window->findChild<MessageBar *>();
+        bar->clear();
+        bar->add("Important", QString(), {}, true);
+        QVERIFY(!window->findChild<QFrame *>("message")->findChild<QTimer *>());
+        bar->remove("Important");
+        QCOMPARE(messages(), QStringList());
     }
 
     void savedDeviceIsNotForgottenWhenItIsUnplugged()
