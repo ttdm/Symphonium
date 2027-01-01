@@ -55,6 +55,7 @@ bool GameOptions::saveConfig()
     //save time B4 restart
     settings.setValue("timeB4Restart", timeB4Restart);
     settings.setValue("showMeasures", showMeasures);
+    settings.setValue("useTrackColorForKeys", useTrackColorForKeys);
 
 
     //save colors ;
@@ -117,6 +118,7 @@ bool GameOptions::loadConfig()
     if (settings.contains("timeB4Restart")) timeB4Restart = settings.value("timeB4Restart").toDouble();
 
     showMeasures = settings.value("showMeasures", showMeasures).toBool();
+    useTrackColorForKeys = settings.value("useTrackColorForKeys", useTrackColorForKeys).toBool();
 
     if (settings.contains("backgroundColor")) backgroundColor = QColor::fromRgba(settings.value("backgroundColor").toUInt());
     if (settings.contains("keyboardNoteColor")) keyboardNoteColor = QColor::fromRgba(settings.value("keyboardNoteColor").toUInt());

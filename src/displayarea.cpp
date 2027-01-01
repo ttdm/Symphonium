@@ -141,7 +141,7 @@ void DisplayArea::paintPiano(QPainter *painter)
     for(iter=currPressedNotes.begin(); iter!=currPressedNotes.end();++iter){
         if (!isBlackKey(*iter))
         {
-            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : keyboardNoteColor;
+            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : getPressedKeyColor(*iter);
             keyColor.setAlpha(220);
             painter->fillRect(getNoteX0(*iter), h0rl, whiteKeySize, h - h0rl, QBrush(keyColor));
         }
@@ -171,7 +171,7 @@ void DisplayArea::paintPiano(QPainter *painter)
     for(iter=currPressedNotes.begin(); iter!=currPressedNotes.end();++iter){
         if (isBlackKey(*iter))
         {
-            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : keyboardNoteColor;
+            QColor keyColor = wrongNotes.count(*iter) ? wrongNoteColor : getPressedKeyColor(*iter);
             keyColor.setAlpha(220);
             painter->fillRect(getNoteX0(*iter), h0rl, blackKeySize, (h - h0rl)*0.65, QBrush(keyColor));
         }
@@ -226,7 +226,7 @@ void DisplayArea::paintNotes(QPainter *painter)
                 if (endNoteTime < songTime - 0.05 ) continue;
 
                 int noteSize = isBlackKey(currNote) ? blackKeySize : whiteKeySize;
-                const QColor trackColor = trackColors.at(std::min(i, int(trackColors.size()) - 1)); //the last color is for "track 8 or more"
+                const QColor trackColor = getTrackColor(i);
                 QColor thismidiNoteColor = isBlackKey(currNote) ? trackColor.darker() : trackColor;
                 const bool isInactive = (selectedTrack != 0 && i != selectedTrack - 1)
                                      || (isIntervalOn && (startNoteTime < intInitTime || startNoteTime > intFinalTime));
@@ -253,6 +253,32 @@ void DisplayArea::paintNotes(QPainter *painter)
             }
         }
     }
+}
+
+QColor DisplayArea::getTrackColor(int track)
+{
+    return trackColors.at(std::min(track, int(trackColors.size()) - 1)); //the last color is for "track 8 or more"
+}
+
+QColor DisplayArea::getPressedKeyColor(int note)
+{
+    if (!useTrackColorForKeys || !isMidiSelectedFileValid) return keyboardNoteColor;
+    if (selectedTrack != 0) return getTrackColor(selectedTrack - 1);
+
+    //all tracks : the one that plays this note the closest to the current time
+    int track = -1;
+    double closest = 0;
+    for (int i = 0; i < midifile->getTrackCount(); i++)
+    {
+        for (int j = 0; j < (*midifile)[i].getEventCount(); j++)
+        {
+            const smf::MidiEvent &event = (*midifile)[i][j];
+            if (!event.isNoteOn() || event.getP1() + transpose != note) continue;
+            const double distance = std::abs(event.seconds - songTime);
+            if (track == -1 || distance < closest) { track = i; closest = distance; }
+        }
+    }
+    return track == -1 ? keyboardNoteColor : getTrackColor(track);
 }
 
 int DisplayArea::getHeightForTime(float t)
@@ -326,6 +352,7 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
     for (int note : manager->currPressedNotes) //a wrong key that is not displayed is shown by paintPiano
         if (!wrongNotes.count(note) || (note >= minNote && note <= maxNote)) currPressedNotes.insert(note);
     transpose = manager->transpose;
+    useTrackColorForKeys = manager->options.useTrackColorForKeys;
     measures = manager->options.showMeasures ? &manager->measures : nullptr;
 
     backgroundColor = manager->options.backgroundColor;

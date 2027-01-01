@@ -36,6 +36,7 @@ public:
     bool showMeasures = true;
 
     //colors
+    bool useTrackColorForKeys = false; //for the keys pressed by the user, instead of keyboardNoteColor
     QColor keyboardNoteColor, backgroundColor;
     QVector<QColor> MIDINoteColors;
 

@@ -43,6 +43,8 @@ private:
     int getNoteX0(int note);
     int getHeightForTime(float t);
     bool isBlackKey(int keyId);
+    QColor getTrackColor(int track);
+    QColor getPressedKeyColor(int note);
     void setOneLoopDisplayParameters();
 
     bool isMidiSelectedFileValid = false;
@@ -68,6 +70,7 @@ private:
     double intInitTime, intFinalTime;
 
     int transpose = 0;
+    bool useTrackColorForKeys = false;
 
 };
 

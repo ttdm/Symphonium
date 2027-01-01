@@ -675,6 +675,13 @@ void Symphonium::on_actionColors_triggered()
     selectColorTochange(0); //start from the current color instead of white
     connect(colorDialog, SIGNAL(currentColorChanged(QColor)), this, SLOT(colorChanged(QColor)));
 
+    QCheckBox *useTrackColor = new QCheckBox("Keys I press: use the color of the track instead of \"Keyboard notes color\"");
+    useTrackColor->setChecked(manager.options.useTrackColorForKeys);
+    connect(useTrackColor, &QCheckBox::toggled, this, [this](bool checked) {
+        manager.options.useTrackColorForKeys = checked;
+        manager.options.isConfigModified = true;
+    });
+
     QPushButton *apply = new QPushButton;
     apply->setText("Apply");
     connect(apply, SIGNAL(clicked()), this, SLOT(cancelMIDIdeviceSelection()));
@@ -690,6 +697,7 @@ void Symphonium::on_actionColors_triggered()
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addWidget(colorCombo);
     layout->addWidget(colorDialog);
+    layout->addWidget(useTrackColor);
     layout->addLayout(buttonLayout);
     midiDialog->setLayout(layout);
 
