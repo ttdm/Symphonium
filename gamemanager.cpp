@@ -14,8 +14,6 @@ GameManager::GameManager()
     isMidiSelectedFileValid = false;
     qtime.start();
     selectedTrack = 0;
-    midiin = nullptr;
-    midiout = nullptr;
     isMIDIDeviceReady = false;
     midiInPort = -1;
     midiOutPort = -1;
