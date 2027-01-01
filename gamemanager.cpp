@@ -366,6 +366,7 @@ void GameManager::advance(double elapsed)
             prevsongTime = songTime;
             songTime += elapsed*RTFactor;
         }
+        else prevsongTime = songTime; //waiting for the player : the other tracks have nothing new to play
     }
     else if (gameMode == 2) // Play
     {
