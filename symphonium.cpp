@@ -453,7 +453,7 @@ void Symphonium::on_libraryTableWidget_itemSelectionChanged()
     //retrieve the MIDI file path.
     QString path = ui->libraryTableWidget->item(sRow,2)->text();
 
-    manager.selectMIDIFile(path.toStdString());
+    manager.selectMIDIFile(path);
 
     if (manager.isMidiSelectedFileValid)
     {

@@ -179,11 +179,11 @@ bool GameManager::createRTMIDIobjects()
     return success;
 }
 
-void GameManager::selectMIDIFile(std::string path)
+void GameManager::selectMIDIFile(QString path)
 {
     //read selected MIDI file and deal with error
     //error should never happen since all files in library have already been opened by midifile but you never know.
-    midifile.read(path);
+    midifile.read(path.toStdString());
     if ( !midifile.status() )
     {
         QMessageBox Msgbox;
@@ -266,12 +266,17 @@ void GameManager::update()
         qtime.restart(); //but update the clock so that the first time step when playing will be correct.
         return;
     }
-    int elapsed = qtime.restart();
+    advance(qtime.restart()/1000.);
+}
+
+//play the next "elapsed" seconds (real time, before applying the speed factor)
+void GameManager::advance(double elapsed)
+{
 
     if (gameMode==0) // listen
     {
        prevsongTime = songTime;
-       songTime += elapsed/1000.*RTFactor;
+       songTime += elapsed*RTFactor;
        for (int i = 0; i <midifile.getTrackCount(); i ++)
        {
            if ( selectedTrack != 0 && selectedTrack - 1 != i) continue;
@@ -373,7 +378,7 @@ void GameManager::update()
    if (gameMode == 1) // Learn
    {
         //compute the expected time = future time if no mistakes
-        double expectedSongTime = songTime + elapsed/1000.*RTFactor;
+        double expectedSongTime = songTime + elapsed*RTFactor;
         bool increaseTime = true;
 
         //List all keys that should have been pressed during this time and update the midifile set
@@ -403,14 +408,14 @@ void GameManager::update()
         if (increaseTime)
         {
             prevsongTime = songTime;
-            songTime += elapsed/1000.*RTFactor;
+            songTime += elapsed*RTFactor;
         }
     }
     else if (gameMode == 2) // Play
     {
       //update time, time allways increasing.
        prevsongTime = songTime;
-       songTime += elapsed/1000.*RTFactor;
+       songTime += elapsed*RTFactor;
 
        for (int i = 0; i <midifile.getTrackCount(); i ++) //for all the midifile
        {

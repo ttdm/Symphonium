@@ -21,6 +21,7 @@ public:
     ~GameManager();
 
     void update();
+    void advance(double elapsed);
     void connectRTMIDIatStart();
     void connectRTMIDIToDefault();
     bool createRTMIDIobjects();
@@ -58,7 +59,7 @@ public:
     bool isIntervalOn; //true if we play only a specific interval
     double intInitTime = 0, intFinalTime = 0; //interval initial and final time
 
-    void selectMIDIFile(std::string path);
+    void selectMIDIFile(QString path);
     QElapsedTimer qtime;
 
     //Asses Playing
