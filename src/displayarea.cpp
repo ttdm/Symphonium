@@ -17,6 +17,7 @@ static const int keyLine = 2; //height of the line above the piano
 DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent)
 {
     setAttribute(Qt::WA_StaticContents);
+    clock.start();
     QLinearGradient gradient(QPointF(50, -20), QPointF(80, 20));
     gradient.setColorAt(0.0, Qt::white);
     gradient.setColorAt(1.0, QColor(0xa6, 0xce, 0x39));
@@ -192,7 +193,7 @@ void DisplayArea::paintOctaves(QPainter *painter)
         if (i % 12 == 0) painter->fillRect(getNoteX0(i), 0, 1, getNoteAreaHeight(), color);
 }
 
-//what happens above the keys that the song is playing. It only depends on the time in the song : it stops with it.
+//what happens above the keys being played : by the song (the effect stops with it), or by the player in Play mode
 void DisplayArea::paintEffects(QPainter *painter)
 {
     if (noteEffect == GameOptions::NoEffect) return;
@@ -200,10 +201,11 @@ void DisplayArea::paintEffects(QPainter *painter)
     painter->save();
     painter->setClipRect(QRectF(0, 0, width(), bottom));
     painter->setPen(Qt::NoPen);
-    for (const auto &[note, start] : activeNoteStarts)
+    for (const auto &[note, effect] : noteEffects)
     {
-        const QColor color = midiCurrentNotes[note];
-        const double size = whiteKeySize, x = getNoteX0(note) + getNoteWidth(note) / 2., elapsed = songTime - start;
+        const QColor color = effect.color;
+        const double start = effect.start, elapsed = effect.elapsed;
+        const double size = whiteKeySize, x = getNoteX0(note) + getNoteWidth(note) / 2.;
         auto withAlpha = [&](double alpha) { QColor c = color.lighter(120); c.setAlphaF(std::clamp(alpha, 0., 1.)); return c; };
         if (noteEffect == GameOptions::Glow)
         {
@@ -270,7 +272,11 @@ void DisplayArea::paintNotes(QPainter *painter)
 {
     // update the curent keypressed
     midiCurrentNotes.clear();
-    activeNoteStarts.clear();
+    noteEffects.clear();
+    const bool isPlayMode = gameMode == 2; //there, the keys of the active tracks are lit by the player, not by the song
+    if (isPlayMode)
+        for (const auto &[note, time] : keyPressTimes)
+            if (note >= minNote && note <= maxNote) noteEffects[note] = {getPressedKeyColor(note), time, clock.elapsed() / 1000. - time};
 
     // paint the keys.
     float maxTime = songTime + songTimeShowed;
@@ -305,12 +311,12 @@ void DisplayArea::paintNotes(QPainter *painter)
 
                 if (startNoteTime < songTime && endNoteTime > songTime )
                 {
-                    if (!isInactive)
+                    if (!isInactive && !isPlayMode)
                     {
                         midiCurrentNotes[currNote] = trackColor;
-                        activeNoteStarts[currNote] = startNoteTime;
+                        noteEffects[currNote] = {trackColor, startNoteTime, songTime - startNoteTime};
                     }
-                    else midiCurrentNotes.insert({currNote, inactiveKeyColor}); //does not replace an active note
+                    if (isInactive) midiCurrentNotes.insert({currNote, inactiveKeyColor}); //does not replace an active note
                 }
             }
         }
@@ -417,6 +423,9 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
     currPressedNotes.clear();
     for (int note : manager->currPressedNotes) //a wrong key that is not displayed is shown by paintPiano
         if (!wrongNotes.count(note) || (note >= minNote && note <= maxNote)) currPressedNotes.insert(note);
+    for (int note : currPressedNotes) keyPressTimes.insert({note, clock.elapsed() / 1000.}); //keeps the time of those already pressed
+    std::erase_if(keyPressTimes, [this](const auto &key) { return !currPressedNotes.count(key.first); });
+    gameMode = manager->gameMode;
     transpose = manager->transpose;
     useTrackColorForKeys = manager->options.useTrackColorForKeys;
     showOctaves = manager->options.showOctaves;

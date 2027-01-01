@@ -6,6 +6,7 @@
 
 #include <QWidget>
 #include <QColor>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QPoint>
 #include <QPen>
@@ -66,7 +67,11 @@ private:
     int whiteKeySize, blackKeySize, whiteKeyNumber = 52;
     const std::vector<Measure> *measures = nullptr; //null if they are hidden
     std::map<int, QColor> midiCurrentNotes; //notes being played, with the color of their track
-    std::map<int, double> activeNoteStarts; //start time of those of the active tracks
+    struct NoteEffect { QColor color; double start, elapsed; }; //in seconds
+    std::map<int, NoteEffect> noteEffects; //for each note that has one
+    std::map<int, double> keyPressTimes; //of the keys being pressed, on the clock below
+    QElapsedTimer clock;
+    int gameMode = 0;
     std::set<int> currPressedNotes, wrongNotes;
 
     double songTime;

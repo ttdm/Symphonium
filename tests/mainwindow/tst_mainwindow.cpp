@@ -99,7 +99,7 @@ class TestMainWindow : public QObject
     void transpose(int semitones) { child<QSpinBox>("transpose")->setValue(semitones); }
     QStringList messages() { return window->findChild<MessageBar *>()->messages(); }
     void refresh() { QVERIFY(QMetaObject::invokeMethod(window.data(), "update", Qt::DirectConnection)); }
-    void pressKey(int note) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, 80}); refresh(); }
+    void pressKey(int note, int velocity = 80) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, (unsigned char)velocity}); refresh(); }
     void releaseKey(int note) { RtMidiIn::instance->queue.push_back({128, (unsigned char)note, 0}); refresh(); }
     template <class T> T *dialogChild() // in the dialogs opened by the menus
     {
@@ -311,6 +311,54 @@ private slots:
         trigger("actionPlay_Pause"); // listen
         pressKey(62);
         QVERIFY(!isAKeyRed());
+    }
+
+    // ---- Play mode ----
+
+    void onlyThePlayerLightsTheKeysOfTheActiveTracks()
+    {
+        const GameOptions options;
+        launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
+        const auto active = like(options.MIDINoteColors[0]), other = like(options.MIDINoteColors[1]), player = like(options.keyboardNoteColor);
+        trigger("actionPlay_Pause");
+        QTest::qWait(50);
+        QVERIFY(isAKeyColored(active)); // listen
+        chooseMode("Play");
+        refresh();
+        QVERIFY(!isAKeyColored(active));
+        QVERIFY(!isAKeyColored(other));
+
+        chooseTrack(1); // the other one is the accompaniment
+        refresh();
+        QVERIFY(!isAKeyColored(active));
+        QVERIFY(isAKeyColored(isGray));
+        pressKey(60, 70); // not the velocity of the song: it would be taken for an echo of the device
+        QVERIFY(isAKeyColored(player));
+        releaseKey(60);
+        QVERIFY(!isAKeyColored(player));
+    }
+
+    void effectsFollowThePlayerInPlayMode()
+    {
+        launch({song({{0, 0, 9, 60}, {0, 0, 9, 72}})});
+        slider()->setValue(100);
+        chooseMode("Play");
+        DisplayArea *area = child<DisplayArea>("displayArea");
+        refresh();
+        auto notes = [&]() { const QImage all = area->grab().toImage(); return all.copy(0, 0, all.width(), all.height() / 2 + all.height() / 5); }; // without the piano
+        const QImage without = notes();
+        for (QAction *effect : window->findChild<QMenu *>("menuEffects")->actions().mid(1))
+        {
+            effect->trigger();
+            refresh();
+            QVERIFY2(notes() == without, qPrintable(effect->text())); // the song alone
+            pressKey(64); // even if the song is paused
+            QTest::qWait(60);
+            refresh();
+            QVERIFY2(notes() != without, qPrintable(effect->text()));
+            releaseKey(64);
+            QVERIFY2(notes() == without, qPrintable(effect->text()));
+        }
     }
 
     // ---- Tracks ----
