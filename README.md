@@ -48,12 +48,24 @@ The CI also runs them on Linux, Windows and macOS for each pull request.
 
 ### First steps inside the soft
 
-1. Add MIDI file to the library by selecting file in the menu (file should be in ".mid")
+1. Add MIDI files (".mid") or a folder with the buttons below the library, on the left.
 
-2. Select a MIDI device using "Options" in the menu. If you don't have any MIDI device, the soft capabilities will be limited; you will only be able to "watch the notes fall on the keyboard" in
- the "listen to the song" mode.
+2. Choose your MIDI devices in "File > MIDI devices...". Without any MIDI device, you can only watch the notes fall on the keyboard in the "Listen" mode.
 
-3. I believe (hopefully) the rest of the soft is self explanatory.
+3. Choose a song, then Listen, Learn (the song waits for you) or Play.
+
+To type a value (speed, volume, times of the loop...), click on it, type, then press Enter. A double click sets the speed or the volume back to 100%.
+
+| Shortcut | |
+|---|---|
+| Space | Play / Pause |
+| S | Stop |
+| Left / Right | Back / Forward |
+| Ctrl+O, Ctrl+Shift+O | Add files, add a folder |
+| Ctrl+L | Show or hide the library |
+| Delete | Remove the selected song from the library |
+| F11, Escape | Full screen |
+| Ctrl+, | Preferences |
 
 -----------------------------------------------
 
