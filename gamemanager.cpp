@@ -281,6 +281,12 @@ void GameManager::send(const std::vector<unsigned char> &message)
     }
 }
 
+//true if the notes at this time have to be played
+bool GameManager::isInInterval(double time) const
+{
+    return !isIntervalOn || (time >= intInitTime && time <= intFinalTime);
+}
+
 //send an event of the MIDI file, after applying the transposition and the volume chosen by the user
 void GameManager::sendEvent(const smf::MidiEvent &event)
 {
@@ -291,6 +297,7 @@ void GameManager::sendEvent(const smf::MidiEvent &event)
     if (event.isNoteOn() || event.isNoteOff())
     {
         const int note = event.getP1() + transpose;
+        if (event.isNoteOn() && !isInInterval(event.seconds)) return; //note offs are always sent
         if (note < 0 || note > 127) return; //does not exist once transposed
         message = {(unsigned char)(event.isNoteOn() ? 144 : 128), (unsigned char)note, (unsigned char)event.getP2()};
     }
@@ -348,6 +355,7 @@ void GameManager::advance(double elapsed)
                          if (midifile[i][j].isNoteOn())
                          {
                              const int currNote = midifile[i][j].getP1() + transpose;
+                             if (!isInInterval(midifile[i][j].seconds)) continue;
                              if (currNote < 0 || currNote > 127) continue; //does not exist once transposed
                              if (currPressedNotes.find(currNote) == currPressedNotes.end()) increaseTime = false;
                          }
@@ -423,9 +431,7 @@ void GameManager::advance(double elapsed)
        missedNoteCount=0;
        currPressedNotes.clear();
    }
-   if (isIntervalOn && songTime > intFinalTime ) return; //don't play any note in that case
    if (isIntervalOn && songTime < intInitTime - options.timeB4Restart/2.0) songTime = intInitTime - options.timeB4Restart/2.0;
-   if (isIntervalOn && songTime < intInitTime ) return; //don't play any note in that case
 }
 
 

@@ -30,6 +30,7 @@ public:
     void readMIDIin();
     void sendStopMessage();
     void send(const std::vector<unsigned char> &message);
+    bool isInInterval(double time) const;
     void sendEvent(const smf::MidiEvent &event);
 
     smf::MidiFile midifile;// the midifile that's currently being displayed (and proably played!)
