@@ -3,6 +3,9 @@
 #include "QMessageBox"
 #include <QDebug>
 #include <QRegularExpression>
+#include <QFile>
+
+#include <sstream>
 
 GameManager::GameManager()
 {
@@ -180,14 +183,24 @@ bool GameManager::createRTMIDIobjects()
     return success;
 }
 
+//the file is opened by Qt : MidiFile cannot open paths with accents on Windows
+bool GameManager::readMIDIFile(smf::MidiFile &midifile, const QString &path)
+{
+    midifile.clear();
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.peek(4) != "MThd") return false;
+    std::istringstream content(file.readAll().toStdString());
+    return midifile.read(content);
+}
+
 void GameManager::selectMIDIFile(QString path)
 {
     silence();
 
     //read selected MIDI file and deal with error
     //error should never happen since all files in library have already been opened by midifile but you never know.
-    midifile.read(path.toStdString());
-    if ( !midifile.status() )
+    const bool success = readMIDIFile(midifile, path);
+    if ( !success )
     {
         QMessageBox Msgbox;
           Msgbox.setText("Error while reading the selected MIDI file.");

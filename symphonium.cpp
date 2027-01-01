@@ -338,8 +338,7 @@ bool Symphonium::addFileTolib(QString filePath)
 {
     //check if MIDIFile can read the file. If yes continue; if not cancel.
     smf::MidiFile file;
-    file.read(filePath.toStdString());
-    if ( !file.status() )
+    if ( !GameManager::readMIDIFile(file, filePath) )
     {
             return false;
     }
