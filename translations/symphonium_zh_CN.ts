@@ -94,6 +94,14 @@
         <translation>Symphonium 本身不发声：输出设备是您的键盘或合成器。</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>用各自的音色演奏每种乐器</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>如果有些音符不发声，请保持关闭：有些电钢琴只演奏第一个 MIDI 通道。</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>显示</translation>
     </message>

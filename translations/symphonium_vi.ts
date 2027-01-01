@@ -94,6 +94,14 @@
         <translation>Symphonium không tự phát ra âm thanh: đầu ra là bàn phím của bạn hoặc một bộ tổng hợp âm thanh.</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>Phát mỗi nhạc cụ bằng âm thanh riêng của nó</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>Hãy để tắt nếu một số nốt không còn phát ra tiếng: một số đàn piano điện tử chỉ phát kênh MIDI đầu tiên.</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>Hiển thị</translation>
     </message>

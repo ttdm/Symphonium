@@ -108,6 +108,18 @@ private:
     std::deque<std::pair<std::vector<unsigned char>, qint64>> sentMessages; //the last ones, with their time in ms
     QElapsedTimer midiClock;
     void sendEvent(const smf::MidiEvent &event);
+
+    struct Instrument //of a channel, -1 if it was not chosen
+    {
+        int bankHigh = -1, bankLow = -1, program = -1;
+        bool read(const std::vector<unsigned char> &message);
+    };
+    Instrument sentInstruments[16]; //what the device knows
+    bool hasJumped = true; //since the last event was read
+    std::set<int> songChannels; //used by the notes that the song plays by itself
+    bool isPlayedByTheSong(int track) const;
+    void restoreInstruments();
+    void sendInstrument(int channel, const Instrument &instrument);
     bool isInInterval(double time) const;
 
     //Learn mode

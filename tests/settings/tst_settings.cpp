@@ -57,6 +57,18 @@ private slots:
         QCOMPARE(loaded.MIDINoteColors[2], QColor(7, 8, 9, 120));
     }
 
+    void channelsAreNotSeparatedByDefault()
+    {
+        GameOptions options;
+        options.loadConfig();
+        QVERIFY(!options.separateChannels); // some digital pianos only play the first channel
+        options.separateChannels = true;
+        QVERIFY(options.saveConfig());
+        GameOptions loaded;
+        loaded.loadConfig();
+        QVERIFY(loaded.separateChannels);
+    }
+
     void defaultTrackColorsAreDifferent()
     {
         const GameOptions options;

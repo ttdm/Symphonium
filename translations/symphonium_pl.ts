@@ -94,6 +94,14 @@
         <translation>Symphonium samo nie wydaje dźwięku: wyjściem jest Twoja klawiatura lub syntezator.</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>Odtwarzaj każdy instrument jego własnym brzmieniem</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>Pozostaw wyłączone, jeśli niektóre nuty przestają być słyszalne: niektóre pianina cyfrowe odtwarzają tylko pierwszy kanał MIDI.</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>Wyświetlanie</translation>
     </message>

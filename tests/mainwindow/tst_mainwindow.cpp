@@ -416,6 +416,26 @@ private slots:
         QCOMPARE(background(), QColor(10, 60, 120));
     }
 
+    void eachInstrumentCanHaveItsOwnSound()
+    {
+        launch({song({}, 1, [](smf::MidiFile &f) {
+            f.addNoteOn(0, 0, 3, 60, 80);
+            f.addNoteOff(0, 20000, 3, 60);
+        })});
+        trigger("actionPlay_Pause");
+        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({60})); // on the first channel
+        trigger("actionPreferences");
+        child<QCheckBox>("separateChannels")->setChecked(true);
+        QVERIFY(sounding(RtMidiOut::instance->sent).empty()); // the note is not stuck on the previous channel
+        slider()->setValue(0);
+        trigger("actionStop");
+        trigger("actionPlay_Pause");
+        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({3 * 128 + 60}));
+        relaunch();
+        trigger("actionPreferences");
+        QVERIFY(child<QCheckBox>("separateChannels")->isChecked());
+    }
+
     void backgroundIsNeverTransparent()
     {
         launch();

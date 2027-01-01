@@ -94,6 +94,14 @@
         <translation>Symphonium non produce suoni da solo: l&apos;uscita è la tua tastiera o un sintetizzatore.</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>Suona ogni strumento con il proprio suono</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>Lascia disattivato se alcune note diventano mute: alcuni pianoforti digitali suonano solo il primo canale MIDI.</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>Visualizzazione</translation>
     </message>

@@ -62,6 +62,7 @@ bool GameOptions::saveConfig()
     settings.setValue("volume", volume);
     settings.setValue("transpose", transpose);
     settings.setValue("visibleTime", visibleTime);
+    settings.setValue("separateChannels", separateChannels);
     settings.setValue("forwardKeyboard", forwardKeyboard);
     settings.setValue("language", language);
     settings.setValue("showLibrary", showLibrary);
@@ -134,6 +135,7 @@ bool GameOptions::loadConfig()
     volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);
     transpose = std::clamp(settings.value("transpose", transpose).toInt(), -50, 50);
     visibleTime = std::clamp(settings.value("visibleTime", visibleTime).toDouble(), 1., 20.);
+    separateChannels = settings.value("separateChannels", separateChannels).toBool();
     forwardKeyboard = settings.value("forwardKeyboard", forwardKeyboard).toBool();
     language = settings.value("language").toString();
     showLibrary = settings.value("showLibrary", showLibrary).toBool();

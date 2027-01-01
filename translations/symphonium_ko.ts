@@ -94,6 +94,14 @@
         <translation>Symphonium은 자체적으로 소리를 내지 않습니다. 출력은 사용자의 키보드나 신시사이저입니다.</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>각 악기를 고유한 음색으로 연주</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>일부 음이 들리지 않으면 꺼 두세요. 첫 번째 MIDI 채널만 연주하는 디지털 피아노도 있습니다.</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>표시</translation>
     </message>

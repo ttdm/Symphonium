@@ -65,6 +65,16 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
     addRow(midi, tr("Keyboard (input)"), inputs);
     addRow(midi, tr("Sound (output)"), outputs);
     midi->layout()->addWidget(softLabel(tr("Symphonium has no sound of its own: the output is your keyboard or a synthesizer.")));
+    QCheckBox *separateChannels = new QCheckBox(tr("Play each instrument with its own sound"));
+    separateChannels->setObjectName("separateChannels");
+    separateChannels->setChecked(manager.options.separateChannels);
+    connect(separateChannels, &QCheckBox::toggled, this, [this](bool checked) {
+        this->manager.silence(); //on the previous channels
+        this->manager.options.separateChannels = checked;
+        this->manager.options.isConfigModified = true;
+    });
+    midi->layout()->addWidget(separateChannels);
+    midi->layout()->addWidget(softLabel(tr("Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.")));
 
     // ---- Display ----
     QWidget *display = addSection(tr("Display"));

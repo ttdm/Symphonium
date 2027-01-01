@@ -42,6 +42,7 @@ public:
     int volume = 100; //in %
     int transpose = 0; //in semitones
     double visibleTime = 5; //seconds of music displayed above the keyboard
+    bool separateChannels = false; //send each instrument on its own MIDI channel, instead of the first one
     bool forwardKeyboard = false; //send the keys pressed to the MIDI output
 
     QString language; //like "fr", empty for the one of the system

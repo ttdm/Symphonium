@@ -94,6 +94,14 @@
         <translation>Symphonium 自体は音を出しません。出力先はお使いのキーボードまたはシンセサイザーです。</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>楽器ごとにそれぞれの音色で演奏する</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>一部の音が鳴らなくなる場合はオフのままにしてください。デジタルピアノの中には、最初の MIDI チャンネルしか演奏しないものがあります。</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>表示</translation>
     </message>

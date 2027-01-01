@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QStringDecoder>
 
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 
@@ -144,6 +145,8 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
     }
     midiInName = midiin->isPortOpen() ? QString::fromStdString(midiin->getPortName(inId)) : QString();
     midiOutName = midiout->isPortOpen() ? QString::fromStdString(midiout->getPortName(outId)) : QString();
+    for (Instrument &instrument : sentInstruments) instrument = Instrument(); //of the previous device
+    hasJumped = true;
     setVolume();
     if (inFail||outFail) return false; //don't update the config and display error msg
 
@@ -323,6 +326,9 @@ void GameManager::selectMIDIFile(QString path)
             qDebug() << "error while sending reset message";
         }
 
+        //many devices ignore the reset : put back the default instruments changed by the previous song
+        for (int channel = 0; channel < 16; channel++) sendInstrument(channel, Instrument());
+
         //set the volume back to Default * user defined volume choice.
         for (unsigned char &volume : lastMIDIVolume) volume = 64; //64 = default volume (according to MIDI documentation)
         setVolume();
@@ -368,6 +374,7 @@ void GameManager::update()
 //send a message to the MIDI output
 void GameManager::send(const std::vector<unsigned char> &message)
 {
+    if (!message.empty()) sentInstruments[message[0] & 0x0f].read(message);
     //remember what silence() will have to stop
     if (message.size() == 3)
     {
@@ -418,8 +425,8 @@ void GameManager::sendEvent(const smf::MidiEvent &event)
         const int note = transposed(event, transpose);
         if (event.isNoteOn() && !isInInterval(event.seconds)) return; //note offs are always sent
         if (note < 0 || note > 127) return; //does not exist once transposed
-        //everything on the first channel, the only one that some digital pianos play, but the percussion would be wrong notes
-        const int channel = event.getChannel() == PERCUSSION ? PERCUSSION : 0;
+        //by default, everything on the first channel, the only one that some digital pianos play. The percussion would be wrong notes.
+        const int channel = options.separateChannels || event.getChannel() == PERCUSSION ? event.getChannel() : 0;
         message = {(unsigned char)((event.isNoteOn() ? 0x90 : 0x80) + channel), (unsigned char)note, (unsigned char)event.getP2()};
     }
     else if (event[0] == 0xF7) //raw bytes : 0xF7 is only a marker of the MIDI file
@@ -436,25 +443,75 @@ void GameManager::sendEvent(const smf::MidiEvent &event)
     send(message);
 }
 
+//Listen : the chosen tracks. Learn and Play : the other ones
+bool GameManager::isPlayedByTheSong(int track) const
+{
+    if (gameMode == 0) return selectedTrack == 0 || selectedTrack - 1 == track;
+    return selectedTrack != 0 && selectedTrack - 1 != track;
+}
+
+//returns false if the message does not change the instrument
+bool GameManager::Instrument::read(const std::vector<unsigned char> &message)
+{
+    if (message.size() == 2 && (message[0] & 0xf0) == 0xc0) program = message[1];
+    else if (message.size() == 3 && (message[0] & 0xf0) == 0xb0 && message[1] == 0) bankHigh = message[2];
+    else if (message.size() == 3 && (message[0] & 0xf0) == 0xb0 && message[1] == 32) bankLow = message[2];
+    else return false;
+    return true;
+}
+
+//After a jump, the instruments and the volumes chosen before the current time have not been read
+void GameManager::restoreInstruments()
+{
+    hasJumped = false;
+
+    songChannels.clear();
+    std::vector<const smf::MidiEvent *> changes;
+    for (int i = 0; i < midifile.getTrackCount(); i++)
+    {
+        const bool isPlayed = isPlayedByTheSong(i);
+        for (int j = 0; j < midifile[i].getEventCount(); j++)
+        {
+            const smf::MidiEvent &event = midifile[i][j];
+            if (isPlayed && event.isNoteOn()) songChannels.insert(event.getChannel());
+            const bool isVolume = event.size() == 3 && (event[0] & 0xf0) == 0xb0 && event[1] == 7;
+            if (event.seconds < songTime && (Instrument().read(event) || (isVolume && isPlayed))) changes.push_back(&event);
+        }
+    }
+    //Learn and Play, without separate channels : the instrument of the first channel is the one of the player
+    if (gameMode != 0 && !options.separateChannels) return;
+
+    std::stable_sort(changes.begin(), changes.end(), [](const smf::MidiEvent *a, const smf::MidiEvent *b) { return a->seconds < b->seconds; });
+    Instrument instruments[16];
+    for (const smf::MidiEvent *event : changes)
+    {
+        const int channel = event->getChannel();
+        if (!instruments[channel].read(*event) && gameMode == 0) lastMIDIVolume[channel] = event->getP2(); //sent by updateVolume()
+    }
+    for (int channel = 0; channel < 16; channel++)
+        if (gameMode == 0 || songChannels.count(channel)) sendInstrument(channel, instruments[channel]);
+}
+
+//only sends what the device does not know yet
+void GameManager::sendInstrument(int channel, const Instrument &instrument)
+{
+    const Instrument sent = sentInstruments[channel];
+    const auto isKnown = [](int wanted, int sent) { return wanted == sent || (wanted == -1 && sent <= 0); }; //0 is the default value
+    if (isKnown(instrument.bankHigh, sent.bankHigh) && isKnown(instrument.bankLow, sent.bankLow) && isKnown(instrument.program, sent.program)) return;
+    const auto value = [](int wanted) { return (unsigned char)std::max(wanted, 0); };
+    if (!isKnown(instrument.bankHigh, sent.bankHigh)) send({(unsigned char)(0xb0 + channel), 0, value(instrument.bankHigh)});
+    if (!isKnown(instrument.bankLow, sent.bankLow)) send({(unsigned char)(0xb0 + channel), 32, value(instrument.bankLow)});
+    send({(unsigned char)(0xc0 + channel), value(instrument.program)}); //the bank is only used by the next program
+}
+
 //play the next "elapsed" seconds (real time, before applying the speed factor)
 void GameManager::advance(double elapsed)
 {
-
+    if (hasJumped) restoreInstruments();
     if (gameMode==0) // listen
     {
        prevsongTime = songTime;
        songTime += elapsed*RTFactor;
-       for (int i = 0; i <midifile.getTrackCount(); i ++)
-       {
-           if ( selectedTrack != 0 && selectedTrack - 1 != i) continue;
-            for (int j = 0; j < midifile[i].getEventCount(); j++ )
-            {
-                if (midifile[i][j].seconds >= prevsongTime && midifile[i][j].seconds < songTime )
-                {
-                    sendEvent(midifile[i][j]);
-                }
-            }
-       }
    }
 
    //play MIDI OUT and compare MIDI IN to midifile.
@@ -499,22 +556,16 @@ void GameManager::advance(double elapsed)
        }
    }
 
-   //play notes of other tracks in GameMode 1 and 2
-   if ( gameMode == 1 || gameMode == 2)
+   for (int i = 0; i < midifile.getTrackCount(); i++)
    {
-        for (int i = 0; i <midifile.getTrackCount(); i ++)
-        {
-            for (int j = 0; j < midifile[i].getEventCount(); j++ )
-            {
-                if ( selectedTrack != 0 && selectedTrack - 1 != i) //automatically play all notes of the non-active tracks
-                {
-                    if (midifile[i][j].seconds >= prevsongTime && midifile[i][j].seconds < songTime )
-                    {
-                        if (midifile[i][j].isNoteOn() || midifile[i][j].isNoteOff()) sendEvent(midifile[i][j]);
-                    }
-                }
-            }
-        }
+       const bool isPlayed = isPlayedByTheSong(i);
+       for (int j = 0; j < midifile[i].getEventCount(); j++)
+       {
+           const smf::MidiEvent &event = midifile[i][j];
+           if (event.seconds < prevsongTime || event.seconds >= songTime) continue;
+           if (isPlayed && (gameMode == 0 || event.isNoteOn() || event.isNoteOff())) sendEvent(event);
+           else if (options.separateChannels && Instrument().read(event) && songChannels.count(event.getChannel())) sendEvent(event); //can be in any track
+       }
    }
 
    //same time limit for all modes; only time increase may change.
@@ -698,6 +749,8 @@ void GameManager::silence()
     const std::set<int> channels = pedalChannels;
     for (const auto &note : notes) send({(unsigned char)(0x80 + note.first), (unsigned char)note.second, 0});
     for (int channel : channels) send({(unsigned char)(176 + channel), 64, 0}); //release the sustain pedal
+
+    hasJumped = true;
 
     //Learn mode : what was pressed before the jump does not count after it
     keyPresses.clear();

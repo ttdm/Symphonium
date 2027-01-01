@@ -94,6 +94,14 @@
         <translation>Symphonium tidak menghasilkan suara sendiri: keluarannya adalah keyboard Anda atau synthesizer.</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>Mainkan setiap instrumen dengan suaranya sendiri</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>Biarkan nonaktif jika sebagian not menjadi senyap: beberapa piano digital hanya memainkan kanal MIDI pertama.</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>Tampilan</translation>
     </message>

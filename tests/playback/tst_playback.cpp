@@ -31,6 +31,29 @@ class TestPlayback : public QObject
         return channels;
     }
 
+    // Instruments 40 then 41 on the fourth channel, given by the first track; bank 8 before the second one
+    QString instruments()
+    {
+        return song({}, 3, [](smf::MidiFile &f) {
+            f.addPatchChange(0, 100, 3, 40);
+            f.addController(0, 2000, 3, 0, 8);
+            f.addPatchChange(0, 2000, 3, 41);
+            f.addController(1, 2000, 3, 7, 100);
+            f.addNoteOn(1, 3000, 3, 64, 80);
+            f.addNoteOff(1, 4000, 3, 64);
+            f.addPatchChange(2, 100, 0, 5); // the instrument of the player, in learn and play modes
+            f.addNoteOn(2, 3500, 0, 60, 80);
+            f.addNoteOff(2, 4000, 0, 60);
+        });
+    }
+    static std::vector<MidiMsg> instrumentChanges(const std::vector<MidiMsg> &sent, int channel)
+    {
+        std::vector<MidiMsg> changes;
+        for (const MidiMsg &msg : sent)
+            if (msg[0] == 0xc0 + channel || (msg[0] == 0xb0 + channel && (msg[1] == 0 || msg[1] == 32))) changes.push_back(msg);
+        return changes;
+    }
+
 private slots:
     void init() { sandbox.reset(new Sandbox); }
     void cleanup() { sandbox.reset(); }
@@ -203,6 +226,80 @@ private slots:
         m.songTime = 0;
         play(m, 1.2);
         QCOMPARE(sounding(m.midiout->sent), std::set<int>({65, 69, 9 * 128 + 60}));
+    }
+
+    void instrumentsAreSeparatedOnDemand()
+    {
+        GameManager m;
+        load(m, band());
+        m.options.separateChannels = true;
+        m.songTime = 0;
+        play(m, 1.2);
+        QCOMPARE(sounding(m.midiout->sent), std::set<int>({60, 3 * 128 + 64, 9 * 128 + 60}));
+        m.silence();
+        QVERIFY(sounding(m.midiout->sent).empty());
+    }
+
+    void instrumentsAreRestoredAfterAJump()
+    {
+        GameManager m;
+        load(m, instruments());
+        m.options.separateChannels = true;
+        m.silence(); // called by every jump
+        m.songTime = 2.5;
+        play(m, 0.1);
+        const std::vector<MidiMsg> second = {{0xb3, 0, 8}, {0xc3, 41}};
+        QCOMPARE(instrumentChanges(m.midiout->sent, 3), second);
+        QCOMPARE(int(m.lastMIDIVolume[3]), 100);
+
+        m.midiout->sent.clear();
+        m.silence(); // a pause: the device already knows the instruments
+        play(m, 0.1);
+        QVERIFY(instrumentChanges(m.midiout->sent, 3).empty());
+
+        m.silence();
+        m.songTime = 1;
+        play(m, 0.1);
+        const std::vector<MidiMsg> first = {{0xb3, 0, 0}, {0xc3, 40}};
+        QCOMPARE(instrumentChanges(m.midiout->sent, 3), first);
+    }
+
+    void instrumentsOfThePreviousSongAreForgotten()
+    {
+        GameManager m;
+        load(m, instruments());
+        m.songTime = 0;
+        play(m, 1);
+        m.midiout->sent.clear();
+        m.selectMIDIFile(song({{0, 1, 2, 60}}));
+        const std::vector<MidiMsg> piano = {{0xc3, 0}};
+        QCOMPARE(instrumentChanges(m.midiout->sent, 3), piano);
+    }
+
+    void accompanimentHasItsInstruments_data()
+    {
+        QTest::addColumn<int>("mode");
+        QTest::addColumn<bool>("separate");
+        QTest::newRow("learn") << 1 << true;
+        QTest::newRow("play") << 2 << true;
+        QTest::newRow("learn, one channel") << 1 << false;
+        QTest::newRow("play, one channel") << 2 << false;
+    }
+    void accompanimentHasItsInstruments()
+    {
+        QFETCH(int, mode);
+        QFETCH(bool, separate);
+        GameManager m;
+        load(m, instruments());
+        m.options.separateChannels = separate;
+        m.gameMode = mode;
+        m.selectedTrack = 3;
+        m.songTime = 1;
+        play(m, 2.2);
+        const std::vector<MidiMsg> expected = {{0xc3, 40}, {0xb3, 0, 8}, {0xc3, 41}};
+        QCOMPARE(instrumentChanges(m.midiout->sent, 3), separate ? expected : std::vector<MidiMsg>());
+        QVERIFY(instrumentChanges(m.midiout->sent, 0).empty()); // the one of the player does not change
+        QCOMPARE(channelsOfNotes(m.midiout->sent), std::set<int>({separate ? 3 : 0}));
     }
 
     void sysexIsSentEntirely()

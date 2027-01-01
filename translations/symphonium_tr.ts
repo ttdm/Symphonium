@@ -94,6 +94,14 @@
         <translation>Symphonium kendisi ses üretmez: çıkış, klavyeniz veya bir synthesizer&apos;dır.</translation>
     </message>
     <message>
+        <source>Play each instrument with its own sound</source>
+        <translation>Her enstrümanı kendi sesiyle çal</translation>
+    </message>
+    <message>
+        <source>Leave it off if some notes become silent: some digital pianos only play the first MIDI channel.</source>
+        <translation>Bazı notalar duyulmaz olursa kapalı bırakın: bazı dijital piyanolar yalnızca ilk MIDI kanalını çalar.</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>Görünüm</translation>
     </message>
