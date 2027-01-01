@@ -108,10 +108,10 @@ include(src/audio.pri)
 include(src/audiodevice.pri)
 include(translations/translations.pri)
 
-# The sounds of the instruments: run scripts/get-soundbank.sh once. Too big for git.
+# The sounds of the instruments: run scripts/get-dependencies.sh once. Too big for git.
 BANKS = $$files($$PWD/soundbanks/GeneralUser-GS*)
 isEmpty(BANKS) {
-    warning("No sound bank: run scripts/get-soundbank.sh, or the built-in sound will be silent")
+    warning("No sound bank: run scripts/get-dependencies.sh, or the built-in sound will be silent")
 } else: macx {
     bundledbank.files = $$BANKS
     bundledbank.path = Contents/Resources/soundbanks

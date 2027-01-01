@@ -20,13 +20,13 @@ Non technical users will probably get more informations from reading the [websit
 
 ### How to compile
 
-It's pretty simple : It's a QT Creator project so you will QT Creator for your plaform.
-And that's all. All the others libraries are shipped (as sources or .Lib) with the project. 
+It's a QT Creator project, so you will need QT Creator for your platform, and git.
 
-So you only need to open the project file (.pro) with QT Creator and then you can build and run with Ctrl+R
+1. Run `scripts/get-dependencies.sh` once (in Git Bash on Windows). It downloads what is too big for git, in fixed versions, and checks it:
+   the libraries of the built-in sound (to `libs/external/`) and the sounds of the instruments (31 MB, to `soundbanks/`).
+2. Open the project file (.pro) with QT Creator, then build and run with Ctrl+R.
 
-To hear the built-in sound, also run `scripts/get-soundbank.sh` once (in Git Bash on Windows), then qmake again: it downloads
-the sounds of the instruments (31 MB) to `soundbanks/`, checks them, and the build takes them from there.
+The other libraries are in the project.
 
 Compilation options, directly by editing the Symphonium.pro file : 
 - line 20-28, you get to choose the MIDI input/output library you will use and to link it. 

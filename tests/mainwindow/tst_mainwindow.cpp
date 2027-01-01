@@ -644,7 +644,7 @@ private slots:
         QVERIFY(timer && timer->isActive());
         QVERIFY(!row->findChild<QVariantAnimation *>()); // just appeared
 
-        QTest::qWait(50);
+        QTest::qWait(1000); // Qt may move such a timer by 5%
         const int before = timer->remainingTime();
         chooseMode("Play"); // again, while the message is displayed
         QCOMPARE(messages().size(), 1);
