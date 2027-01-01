@@ -4,6 +4,8 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
+#include <algorithm>
+
 GameOptions::GameOptions()
 {
     //setup default options for every game options.
@@ -16,9 +18,15 @@ GameOptions::GameOptions()
     timeB4Restart = 5.0;
     settingsFileName = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/symphonium/settings.ini";
 
+    resetColors();
+}
+
+void GameOptions::resetColors()
+{
     keyboardNoteColor = QColor(0x79, 0x1C, 0xF8);
     backgroundColor = QColor(40, 40, 40);
     //often : track 0 without notes, 1 for the right hand and 2 for the left hand
+    MIDINoteColors.clear();
     for (const char *color : {"#4CAF50", "#318CE7", "#F5A623", "#26C6DA", "#E6D72A", "#F06EAA", "#9ACD32", "#C49A6C", "#1DE9B6"})
         MIDINoteColors << QColor(color);
 }
@@ -26,27 +34,22 @@ GameOptions::GameOptions()
 bool GameOptions::saveConfig()
 {
     QSettings settings(settingsFileName,QSettings::IniFormat);
-    //save DirList :
-    if(dirLibrary.size() != 0)
-    {
-        settings.beginWriteArray("dirLibrary");
-        for (int i = 0; i < dirLibrary.size(); ++i) {
-            settings.setArrayIndex(i);
-            settings.setValue("dir", dirLibrary.at(i).path());
-        }
-        settings.endArray();
+    settings.remove("dirLibrary"); //or the folders removed from the end of the list would stay
+    settings.beginWriteArray("dirLibrary", dirLibrary.size());
+    for (int i = 0; i < dirLibrary.size(); ++i) {
+        settings.setArrayIndex(i);
+        settings.setValue("dir", dirLibrary.at(i).path());
     }
+    settings.endArray();
 
-    //save fileList :
-    if(fileLibrary.size() != 0)
-    {
-        settings.beginWriteArray("fileLibrary");
-        for (int i = 0; i < fileLibrary.size(); ++i) {
-            settings.setArrayIndex(i);
-            settings.setValue("file", fileLibrary.at(i));
-        }
-        settings.endArray();
+    settings.remove("fileLibrary");
+    settings.beginWriteArray("fileLibrary", fileLibrary.size());
+    for (int i = 0; i < fileLibrary.size(); ++i) {
+        settings.setArrayIndex(i);
+        settings.setValue("file", fileLibrary.at(i));
     }
+    settings.endArray();
+    settings.setValue("hiddenFiles", hiddenFiles);
 
     //save port config
     settings.setValue("MIDIinPortName", MIDIinPortName);
@@ -55,6 +58,15 @@ bool GameOptions::saveConfig()
     //save time B4 restart
     settings.setValue("timeB4Restart", timeB4Restart);
     settings.setValue("showMeasures", showMeasures);
+    settings.setValue("showOctaves", showOctaves);
+    settings.setValue("noteEffect", noteEffect);
+    settings.setValue("speed", speed);
+    settings.setValue("volume", volume);
+    settings.setValue("transpose", transpose);
+    settings.setValue("visibleTime", visibleTime);
+    settings.setValue("forwardKeyboard", forwardKeyboard);
+    settings.setValue("showLibrary", showLibrary);
+    settings.setValue("windowGeometry", windowGeometry);
     settings.setValue("useTrackColorForKeys", useTrackColorForKeys);
 
 
@@ -117,7 +129,17 @@ bool GameOptions::loadConfig()
     if (settings.contains("MIDIoutPortName")) MIDIoutPortName = settings.value("MIDIoutPortName").toString();
     if (settings.contains("timeB4Restart")) timeB4Restart = settings.value("timeB4Restart").toDouble();
 
+    hiddenFiles = settings.value("hiddenFiles").toStringList();
     showMeasures = settings.value("showMeasures", showMeasures).toBool();
+    showOctaves = settings.value("showOctaves", showOctaves).toBool();
+    noteEffect = std::clamp(settings.value("noteEffect", noteEffect).toInt(), int(NoEffect), int(Beam));
+    speed = std::clamp(settings.value("speed", speed).toInt(), 1, 500);
+    volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);
+    transpose = std::clamp(settings.value("transpose", transpose).toInt(), -50, 50);
+    visibleTime = std::clamp(settings.value("visibleTime", visibleTime).toDouble(), 1., 20.);
+    forwardKeyboard = settings.value("forwardKeyboard", forwardKeyboard).toBool();
+    showLibrary = settings.value("showLibrary", showLibrary).toBool();
+    windowGeometry = settings.value("windowGeometry").toByteArray();
     useTrackColorForKeys = settings.value("useTrackColorForKeys", useTrackColorForKeys).toBool();
 
     if (settings.contains("backgroundColor")) backgroundColor = QColor::fromRgba(settings.value("backgroundColor").toUInt());

@@ -1,6 +1,5 @@
 #include "gamemanager.h"
 
-#include "QMessageBox"
 #include <QDebug>
 #include <QRegularExpression>
 #include <QFile>
@@ -42,10 +41,10 @@ GameManager::~GameManager()
 }
 
 //ALSA adds the "client:port" numbers at the end of the names, and they change from one launch to another.
-static QString portNameWithoutNumber(QString name)
+QString GameManager::portNameWithoutNumber(QString name)
 {
     static const QRegularExpression number(" \\d+:\\d+$");
-    return name.remove(number).toLower();
+    return name.remove(number);
 }
 
 //returns -1 if the port is not found
@@ -64,7 +63,7 @@ template <class Port> static int findPort(Port *port, const QString &wantedName)
     if (wantedName.isEmpty()) return -1;
     //the exact name first : two identical devices only differ by their number
     for (size_t i = 0; i < names.size(); i++) if (!names[i].compare(wantedName, Qt::CaseInsensitive)) return i;
-    for (size_t i = 0; i < names.size(); i++) if (portNameWithoutNumber(names[i]) == portNameWithoutNumber(wantedName)) return i;
+    for (size_t i = 0; i < names.size(); i++) if (!GameManager::portNameWithoutNumber(names[i]).compare(GameManager::portNameWithoutNumber(wantedName), Qt::CaseInsensitive)) return i;
     return -1;
 }
 
@@ -80,33 +79,32 @@ template <class Port> static int defaultPort(Port *port)
     return 0;
 }
 
-void GameManager::connectRTMIDIatStart()
+bool GameManager::connectRTMIDIatStart()
 {
     const int inId = findPort(midiin, options.MIDIinPortName);
     const int outId = findPort(midiout, options.MIDIoutPortName);
 
     //exit if no correspoding port has been found :
-    if (inId == -1 || outId == -1) return;
+    if (options.MIDIinPortName.isEmpty() && options.MIDIoutPortName.isEmpty()) return false;
+    if (inId == -1 && !options.MIDIinPortName.isEmpty()) return false;
+    if (outId == -1 && !options.MIDIoutPortName.isEmpty()) return false;
 
-    connectRTMIDIobjects2ports(inId,outId);
+    return connectRTMIDIobjects2ports(inId,outId);
 }
 
 void GameManager::connectRTMIDIToDefault(){
     // if we have at least an output MIDI port, connect to it.
     // else display a message box
     if (midiout->getPortCount() == 0) {
-        QMessageBox Msgbox;
-        Msgbox.setWindowTitle("No MIDI port detected");
-        Msgbox.setTextFormat(Qt::RichText);
-        Msgbox.setText("<center>We were unable to find a MIDI device. Please connect your MIDI devices or try to reconnect it.<br>"
-                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issues\">github issue</a>.</center>");
-        Msgbox.exec();
+        notify(QObject::tr("No MIDI device found: you can watch the songs, but not hear or play them."));
         return;
     }
-    connectRTMIDIobjects2ports(defaultPort(midiin), defaultPort(midiout));
+    connectRTMIDIobjects2ports(midiin->getPortCount() == 0 ? -1 : defaultPort(midiin), defaultPort(midiout),
+                               options.MIDIinPortName.isEmpty() && options.MIDIoutPortName.isEmpty());
 }
 
-bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
+//"remember" : false if the user did not choose these ports, to find the saved ones the next time they are plugged in
+bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
 {
     bool inFail = false;
     bool outFail = false;
@@ -114,14 +112,14 @@ bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
     if (midiin->isPortOpen()) midiin->closePort();
     if (midiout->isPortOpen()) midiout->closePort();
     try {
-        midiin->openPort(inId);
+        if (inId >= 0) midiin->openPort(inId);
     }
     catch ( RtMidiError &error ) {
       error.printMessage();
       inFail = true;
     }
     try {
-        midiout->openPort(outId);
+        if (outId >= 0) midiout->openPort(outId);
     }
     catch ( RtMidiError &error ) {
       error.printMessage();
@@ -132,31 +130,23 @@ bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
     isMIDIDeviceReady = midiin->isPortOpen() || midiout->isPortOpen();
 
     if (outFail){
-        QMessageBox Msgbox;
-        Msgbox.setWindowTitle("Error while connecting to the selected MIDI devices");
-        Msgbox.setTextFormat(Qt::RichText);
-        Msgbox.setText("<center>Error while connecting to the selected devices. Please try to connect to another MIDI device.<br>"
-                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issues\">github issue</a>.</center>");
-        Msgbox.exec();
+        notify(QObject::tr("Unable to connect to this MIDI output. Please choose another device."));
     }
     else if (inFail) {
-        QMessageBox Msgbox;
-        Msgbox.setWindowTitle("Connexion to an output MIDI device only");
-        Msgbox.setTextFormat(Qt::RichText);
-        Msgbox.setText("<center>You are connected to an output MIDI device only.<br>"
-                         "This means that you can watch the MIDIFiles and to listen to them but you wont be able to play them.<br><br>"
-                         "Feel free to ask for help by opening a <a href=\"https://github.com/ttdm/symphonium/issues\">github issue</a>.</center>");
-        Msgbox.exec();
+        notify(QObject::tr("Unable to connect to this MIDI keyboard. Please choose another device."));
     }
+    midiInName = midiin->isPortOpen() ? QString::fromStdString(midiin->getPortName(inId)) : QString();
+    midiOutName = midiout->isPortOpen() ? QString::fromStdString(midiout->getPortName(outId)) : QString();
+    setVolume();
     if (inFail||outFail) return false; //don't update the config and display error msg
 
+    if (!remember) return true;
+
     // update config if needed
-    const QString inName = QString::fromStdString(midiin->getPortName(inId));
-    const QString outName = QString::fromStdString(midiout->getPortName(outId));
-    if (portNameWithoutNumber(options.MIDIinPortName) != portNameWithoutNumber(inName)
-        || portNameWithoutNumber(options.MIDIoutPortName) != portNameWithoutNumber(outName)) options.isConfigModified = true;
-    options.MIDIinPortName = inName;
-    options.MIDIoutPortName = outName;
+    if (portNameWithoutNumber(options.MIDIinPortName).compare(portNameWithoutNumber(midiInName), Qt::CaseInsensitive)
+        || portNameWithoutNumber(options.MIDIoutPortName).compare(portNameWithoutNumber(midiOutName), Qt::CaseInsensitive)) options.isConfigModified = true;
+    options.MIDIinPortName = midiInName;
+    options.MIDIoutPortName = midiOutName;
 
     return true;
 }
@@ -206,6 +196,25 @@ bool GameManager::readMIDIFile(smf::MidiFile &midifile, const QString &path)
     if (!file.open(QIODevice::ReadOnly) || file.peek(4) != "MThd") return false;
     std::istringstream content(file.readAll().toStdString());
     return midifile.read(content);
+}
+
+//The last event is often irrelevant : some files are way longer than their last note.
+//doTimeAnalysis() must have been called.
+double GameManager::durationInSeconds(smf::MidiFile &midifile)
+{
+    double duration = 0;
+    for (int i = 0; i < midifile.getTrackCount(); i++)
+        for (int j = 0; j < midifile[i].getEventCount(); j++)
+            if (midifile[i][j].isNoteOn() || midifile[i][j].isNoteOff()) duration = std::max(duration, midifile[i][j].seconds);
+    return duration;
+}
+
+void GameManager::applyOptions()
+{
+    RTFactor = options.speed / 100.;
+    userVolumeMultiplier = options.volume / 100.;
+    transpose = options.transpose;
+    restreamMIDIIn = options.forwardKeyboard;
 }
 
 //The measures are counted in ticks, so they follow the changes of tempo of the performance.
@@ -282,9 +291,7 @@ void GameManager::selectMIDIFile(QString path)
     const bool success = readMIDIFile(midifile, path);
     if ( !success )
     {
-        QMessageBox Msgbox;
-          Msgbox.setText("Error while reading the selected MIDI file.");
-            Msgbox.exec();
+        notify(QObject::tr("Unable to read this MIDI file."));
             return;
     }
 
@@ -294,17 +301,7 @@ void GameManager::selectMIDIFile(QString path)
     midifile.doTimeAnalysis(); //get time in second for all events
     midifile.linkNotePairs(); //get note durations
 
-    double totalTime = 0.0;
-    for (int i = 0; i < midifile.getTrackCount() ; i++ )
-    {
-        for (int j = 0; j <midifile[i].getEventCount() ; j++ )
-        {
-            if (!midifile[i][j].isNoteOn() && !midifile[i][j].isNoteOff() )  continue;
-                if (midifile.getTimeInSeconds(i,j) > totalTime)  totalTime = midifile.getTimeInSeconds(i,j);
-        }
-    }
-    songDuration = totalTime; //note : this is way longer than just checking for the last event of each track;
-    // but quite often this last event is irrelevant and the midi file is way longer than the last note
+    songDuration = durationInSeconds(midifile);
 
     findMeasures();
 

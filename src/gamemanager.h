@@ -12,6 +12,7 @@
 
 #include <QElapsedTimer>
 #include <deque>
+#include <functional>
 #include <map>
 #include <set>
 #include <vector>
@@ -27,10 +28,14 @@ public:
 
     void update();
     void advance(double elapsed);
-    void connectRTMIDIatStart();
+    bool connectRTMIDIatStart(); //false if the saved devices are not available
     void connectRTMIDIToDefault();
     bool createRTMIDIobjects();
-    bool connectRTMIDIobjects2ports(uint inId, uint outId);
+    bool connectRTMIDIobjects2ports(int inId, int outId, bool remember = true); //-1 : none
+    std::function<void(const QString &)> notify = [](const QString &) {}; //how to tell something to the user
+    void applyOptions(); //speed, volume and transposition of the last session
+    static double durationInSeconds(smf::MidiFile &midifile); //until the last note
+    static QString portNameWithoutNumber(QString name);
     void setVolume();
     void readMIDIin();
     void sendStopMessage();
@@ -42,6 +47,7 @@ public:
     RtMidiOut *midiout = nullptr;
     bool isMIDIDeviceReady;
     int midiInPort, midiOutPort;
+    QString midiInName, midiOutName; //of the connected devices, empty if there is none
 
     GameOptions options; //all game options that can be set up from config file.
 

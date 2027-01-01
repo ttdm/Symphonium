@@ -6,21 +6,24 @@
 #include <QSettings>
 #include <QVector>
 #include <QDir>
-#include <QString>
+#include <QStringList>
+#include <QByteArray>
 #include <QColor>
 
 class GameOptions
 {
 public:
     GameOptions();
+    void resetColors();
     //all stuff linked to the config file.
-    bool isConfigModified; //true if any parameter in the config file has changed and a message box needs to be printed when closing the app.
+    bool isConfigModified; //true if something has to be saved
     bool isConfigModifiedSinceLastDisplay; //true means that all the display options will be updated (and not just a few dynamic ones)
     QString settingsFileName;
 
     //MIDI library handling
     QVector<QDir> dirLibrary;
     QVector<QString> fileLibrary;
+    QStringList hiddenFiles; //removed from the library by the user, although their folder is in it
     bool loadConfig();
     bool saveConfig();
     void importOldConfig();
@@ -34,6 +37,17 @@ public:
     double negativeTimeErrorAllowed; //delta delay allowed between midiin and midifile before considering a note missed;
 
     bool showMeasures = true;
+    bool showOctaves = true;
+    enum NoteEffect { NoEffect, Glow, Sparks, Ripple, Beam };
+    int noteEffect = NoEffect; //when a note reaches the keyboard
+
+    int speed = 100, volume = 100; //in %
+    int transpose = 0; //in semitones
+    double visibleTime = 5; //seconds of music displayed above the keyboard
+    bool forwardKeyboard = false; //send the keys pressed to the MIDI output
+
+    bool showLibrary = true;
+    QByteArray windowGeometry;
 
     //colors
     bool useTrackColorForKeys = false; //for the keys pressed by the user, instead of keyboardNoteColor
