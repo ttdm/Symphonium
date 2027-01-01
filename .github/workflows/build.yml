@@ -1,0 +1,152 @@
+# Builds, launches (--self-test) and packages Symphonium for Linux, Windows and macOS.
+# Pushing a "v*" tag also prepares a DRAFT release, to be published by hand.
+name: build
+on:
+  push:
+    branches: [master, "ci/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  QT: "6.8.3"
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04   # oldest image available: its old glibc makes the AppImage run on more systems
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+            libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 xvfb
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT }}
+          arch: linux_gcc_64
+          cache: true
+      - name: Build
+        run: |
+          qmake PREFIX=/usr Symphonium.pro
+          make -j"$(nproc)"
+          make install INSTALL_ROOT="$PWD/AppDir"
+      - name: AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          base=https://github.com/linuxdeploy
+          curl -fLO $base/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -fLO $base/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy*.AppImage
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage
+          mkdir out
+          mv Symphonium*.AppImage out/Symphonium-linux-x86_64.AppImage
+      - name: Launch the AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          mkdir shot
+          env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH timeout 60 \
+            xvfb-run -a out/Symphonium-linux-x86_64.AppImage --self-test shot/linux.png
+          test -s shot/linux.png
+      - uses: actions/upload-artifact@v7
+        with: {name: linux, path: out/*, if-no-files-found: error}
+      - uses: actions/upload-artifact@v7
+        with: {name: screenshot-linux, path: shot/*, if-no-files-found: error}
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT }}
+          arch: win64_mingw
+          tools: "tools_mingw1310,qt.tools.win64_mingw1310"
+          add-tools-to-path: true
+          cache: true
+      - name: Build
+        run: |
+          qmake Symphonium.pro; if ($LASTEXITCODE) { exit 1 }
+          mingw32-make -j4; if ($LASTEXITCODE) { exit 1 }
+      - name: Package
+        run: |
+          mkdir out, pkg/Symphonium | Out-Null
+          cp release/Symphonium.exe pkg/Symphonium/
+          windeployqt --release --compiler-runtime pkg/Symphonium/Symphonium.exe; if ($LASTEXITCODE) { exit 1 }
+          Compress-Archive pkg/Symphonium out/Symphonium-windows-x64.zip
+      - name: Launch the packaged app
+        run: |
+          mkdir shot | Out-Null
+          $shot = "$PWD/shot/windows.png"
+          # Hide Qt and MinGW so that a DLL missing from the package is noticed
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
+          $p = Start-Process pkg/Symphonium/Symphonium.exe -ArgumentList '--self-test', "`"$shot`"" -PassThru
+          $null = $p.Handle   # needed for ExitCode to be available
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "still running after 60 s" }
+          if ($p.ExitCode) { throw "exit code $($p.ExitCode)" }
+          if (-not (Test-Path $shot)) { throw "no screenshot" }
+      - uses: actions/upload-artifact@v7
+        with: {name: windows, path: out/*.zip, if-no-files-found: error}
+      - uses: actions/upload-artifact@v7
+        with: {name: screenshot-windows, path: shot/*, if-no-files-found: error}
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT }}
+          arch: clang_64
+          cache: true
+      - name: Build (Intel + Apple Silicon)
+        run: |
+          qmake Symphonium.pro QMAKE_APPLE_DEVICE_ARCHS="x86_64 arm64"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo Symphonium.app/Contents/MacOS/Symphonium -verify_arch x86_64 arm64
+      - name: Package
+        run: |
+          macdeployqt Symphonium.app
+          # Ad-hoc signature: required to run on Apple Silicon, does not avoid the Gatekeeper warning
+          codesign --force --deep --sign - Symphonium.app
+          codesign --verify --deep --strict Symphonium.app
+          mkdir out dmg
+          cp -R Symphonium.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Symphonium -srcfolder dmg -format UDZO out/Symphonium-macos-universal.dmg
+      - name: Launch the packaged app
+        run: |
+          mkdir shot
+          unset QT_PLUGIN_PATH DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH
+          perl -e 'alarm 60; exec @ARGV' Symphonium.app/Contents/MacOS/Symphonium --self-test "$PWD/shot/macos.png"
+          test -s shot/macos.png
+      - uses: actions/upload-artifact@v7
+        with: {name: macos, path: out/*, if-no-files-found: error}
+      - uses: actions/upload-artifact@v7
+        with: {name: screenshot-macos, path: shot/*, if-no-files-found: error}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: {path: out, pattern: "[lwm]*", merge-multiple: true}
+      - uses: softprops/action-gh-release@v3
+        with: {files: out/*, draft: true}
