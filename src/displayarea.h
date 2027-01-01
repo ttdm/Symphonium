@@ -25,7 +25,7 @@ public:
     void getParamsFromManager(GameManager *manager);
     double songTimeShowed;
     QColor keyboardNoteColor;
-    QColor midiNoteColor, backgroundColor;
+    QColor backgroundColor;
     QVector<QColor> trackColors;
 
 public slots:
@@ -36,12 +36,15 @@ protected:
 
 private:
     void paintNotes(QPainter *painter);
+    void paintMeasures(QPainter *painter);
     void paintPiano(QPainter *painter);
     int getPianoHeight();
     int getNoteAreaHeight();
     int getNoteX0(int note);
     int getHeightForTime(float t);
     bool isBlackKey(int keyId);
+    QColor getTrackColor(int track);
+    QColor getPressedKeyColor(int note);
     void setOneLoopDisplayParameters();
 
     bool isMidiSelectedFileValid = false;
@@ -55,8 +58,9 @@ private:
 
     smf::MidiFile *midifile = nullptr;
     int whiteKeySize, blackKeySize;
-    QVector<int> midiCurrentNotes;
-    std::set<int> currPressedNotes;
+    const std::vector<Measure> *measures = nullptr; //null if they are hidden
+    std::map<int, QColor> midiCurrentNotes; //notes being played, with the color of their track
+    std::set<int> currPressedNotes, wrongNotes;
 
     double songTime;
     int selectedTrack;
@@ -66,6 +70,7 @@ private:
     double intInitTime, intFinalTime;
 
     int transpose = 0;
+    bool useTrackColorForKeys = false;
 
 };
 

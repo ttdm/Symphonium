@@ -11,8 +11,13 @@
 #include "gameoptions.h"
 
 #include <QElapsedTimer>
+#include <deque>
+#include <map>
 #include <set>
+#include <vector>
 
+
+struct Measure { double time; int number; }; //start of the measure, in seconds
 
 class GameManager
 {
@@ -40,6 +45,8 @@ public:
 
     GameOptions options; //all game options that can be set up from config file.
 
+    std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
+
     //Game live and moving variables
     double songTime = 0, prevsongTime = 0, songDuration = 0;
 
@@ -60,6 +67,8 @@ public:
     bool isIntervalOn; //true if we play only a specific interval
     double intInitTime = 0, intFinalTime = 0; //interval initial and final time
 
+    QString trackName(int track); //empty if the file does not give it
+    bool trackHasNotes(int track);
     static bool readMIDIFile(smf::MidiFile &midifile, const QString &path);
     void selectMIDIFile(QString path);
     QElapsedTimer qtime;
@@ -72,10 +81,25 @@ public:
     //what the song is playing on the MIDI output
     std::set<int> soundingNotes, pedalChannels;
 
+    std::set<int> wrongNotes; //Learn mode : keys held that were not expected
+
 private:
+    void findMeasures();
     void send(const std::vector<unsigned char> &message);
+    void sendRaw(const std::vector<unsigned char> &message);
+    bool isEcho(const std::vector<unsigned char> &message);
+    std::deque<std::pair<std::vector<unsigned char>, qint64>> sentMessages; //the last ones, with their time in ms
+    QElapsedTimer midiClock;
     void sendEvent(const smf::MidiEvent &event);
     bool isInInterval(double time) const;
+
+    //Learn mode
+    double learnClock = 0; //real time spent playing, in seconds
+    std::map<int, std::vector<double>> keyPresses; //for each pitch, time of the key presses not used yet
+    std::map<int, double> lastLearned; //for each pitch, song time of the last note played
+    std::set<std::pair<double,int>> notesToLearn(double begin, double end);
+    void learnKeyPressed(int note);
+    bool hasPress(int note);
 };
 
 #endif // GAMEMANAGER_H

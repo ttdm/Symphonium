@@ -18,7 +18,9 @@ GameOptions::GameOptions()
 
     keyboardNoteColor = QColor(0x79, 0x1C, 0xF8);
     backgroundColor = QColor(40, 40, 40);
-    for (int i = 0; i < 9 ; i++ ) MIDINoteColors << QColor(0x31, 0x8C, 0xE7) ;
+    //often : track 0 without notes, 1 for the right hand and 2 for the left hand
+    for (const char *color : {"#4CAF50", "#318CE7", "#F5A623", "#26C6DA", "#E6D72A", "#F06EAA", "#9ACD32", "#C49A6C", "#1DE9B6"})
+        MIDINoteColors << QColor(color);
 }
 
 bool GameOptions::saveConfig()
@@ -52,6 +54,8 @@ bool GameOptions::saveConfig()
 
     //save time B4 restart
     settings.setValue("timeB4Restart", timeB4Restart);
+    settings.setValue("showMeasures", showMeasures);
+    settings.setValue("useTrackColorForKeys", useTrackColorForKeys);
 
 
     //save colors ;
@@ -113,15 +117,21 @@ bool GameOptions::loadConfig()
     if (settings.contains("MIDIoutPortName")) MIDIoutPortName = settings.value("MIDIoutPortName").toString();
     if (settings.contains("timeB4Restart")) timeB4Restart = settings.value("timeB4Restart").toDouble();
 
+    showMeasures = settings.value("showMeasures", showMeasures).toBool();
+    useTrackColorForKeys = settings.value("useTrackColorForKeys", useTrackColorForKeys).toBool();
+
     if (settings.contains("backgroundColor")) backgroundColor = QColor::fromRgba(settings.value("backgroundColor").toUInt());
     if (settings.contains("keyboardNoteColor")) keyboardNoteColor = QColor::fromRgba(settings.value("keyboardNoteColor").toUInt());
 
+    QVector<QColor> colors = MIDINoteColors;
     size = settings.beginReadArray("MIDINoteColors");
-    for (int i = 0; i < size && i < MIDINoteColors.size(); ++i) {
+    for (int i = 0; i < size && i < colors.size(); ++i) {
         settings.setArrayIndex(i);
-        MIDINoteColors[i] = QColor::fromRgba(settings.value("MIDINoteColor").toUInt());
+        colors[i] = QColor::fromRgba(settings.value("MIDINoteColor").toUInt());
     }
     settings.endArray();
+    //version 1.0 saved the same blue for every track, unless the user had chosen other colors
+    if (colors.count(QColor(0x31, 0x8C, 0xE7)) != colors.size()) MIDINoteColors = colors;
 
     return true;
 }

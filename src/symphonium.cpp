@@ -39,6 +39,7 @@ Symphonium::Symphonium(QWidget *parent)
 
     //if there is one load the config stored in memory
     manager.options.loadConfig();
+    ui->actionShow_Measures->setChecked(manager.options.showMeasures);
 
     //create the toolbar (since the QTdesigner doesnt give much options to do so)
     setupToolbar();
@@ -470,14 +471,18 @@ void Symphonium::on_libraryTableWidget_itemSelectionChanged()
     manager.isMIDIPlaying = wasPlaying;
 
     ui->toolBar->removeAction(trackSelectionWidgetAddAction);
+    delete trackSelectionWidgetAddAction; //and the previous list with it
     QComboBox *trackCombo = new QComboBox();
     trackCombo->addItem("All Tracks",Qt::DisplayRole);
     for (int i = 0; i < manager.midifile.getTrackCount() ; i++ )
     {
-        trackCombo->addItem("Track " + tr("%1").arg(i),Qt::DisplayRole);
+        if (!manager.trackHasNotes(i)) continue; //title, copyright, pedal ...
+        const QString name = manager.trackName(i);
+        trackCombo->addItem(name.isEmpty() ? tr("Track %1").arg(i) : QString("%1: %2").arg(i).arg(name), i + 1);
     }
+    trackCombo->setMaximumWidth(250);
     trackSelectionWidgetAddAction = ui->toolBar->insertWidget(trackSelectionFollowingWidgetAction,trackCombo);
-    connect(trackCombo, SIGNAL(activated(int)), this, SLOT(selectTrackMode(int)));
+    connect(trackCombo, &QComboBox::activated, this, [this, trackCombo](int index) { selectTrackMode(trackCombo->itemData(index).toInt()); });
 
     //by default the interval is the whole song, rounded up to the next second
     const QTime zero(0,0,0);
@@ -551,6 +556,12 @@ void Symphonium::on_actionFull_Screen_triggered()
       } else {
          this->setWindowState(Qt::WindowFullScreen);
       }
+}
+
+void Symphonium::on_actionShow_Measures_triggered(bool checked)
+{
+    manager.options.showMeasures = checked;
+    manager.options.isConfigModified = true;
 }
 
 void Symphonium::on_actionAbout_triggered()
@@ -661,7 +672,15 @@ void Symphonium::on_actionColors_triggered()
     colorDialog->setOption(QColorDialog::ShowAlphaChannel,true);
     colorDialog->setOption(QColorDialog::NoButtons,true);
     colorDialog->setOption(QColorDialog::DontUseNativeDialog,true);
+    selectColorTochange(0); //start from the current color instead of white
     connect(colorDialog, SIGNAL(currentColorChanged(QColor)), this, SLOT(colorChanged(QColor)));
+
+    QCheckBox *useTrackColor = new QCheckBox("Keys I press: use the color of the track instead of \"Keyboard notes color\"");
+    useTrackColor->setChecked(manager.options.useTrackColorForKeys);
+    connect(useTrackColor, &QCheckBox::toggled, this, [this](bool checked) {
+        manager.options.useTrackColorForKeys = checked;
+        manager.options.isConfigModified = true;
+    });
 
     QPushButton *apply = new QPushButton;
     apply->setText("Apply");
@@ -678,6 +697,7 @@ void Symphonium::on_actionColors_triggered()
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addWidget(colorCombo);
     layout->addWidget(colorDialog);
+    layout->addWidget(useTrackColor);
     layout->addLayout(buttonLayout);
     midiDialog->setLayout(layout);
 

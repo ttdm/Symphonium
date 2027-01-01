@@ -2,6 +2,8 @@
 #include "testsupport.h"
 
 #include <QAction>
+#include <QCheckBox>
+#include <QColorDialog>
 #include <QComboBox>
 #include <QMessageBox>
 #include <QPushButton>
@@ -61,6 +63,50 @@ class TestMainWindow : public QObject
         QFAIL("transposition not found");
     }
     void refresh() { QVERIFY(QMetaObject::invokeMethod(window.data(), "update", Qt::DirectConnection)); }
+    void pressKey(int note) { RtMidiIn::instance->queue.push_back({144, (unsigned char)note, 80}); refresh(); }
+    void releaseKey(int note) { RtMidiIn::instance->queue.push_back({128, (unsigned char)note, 0}); refresh(); }
+    template <class T> T *dialogChild() // in the dialogs opened by the menus
+    {
+        for (QWidget *widget : QApplication::topLevelWidgets())
+            if (widget->isVisible() && widget != window.data()) if (T *child = widget->findChild<T *>()) return child;
+        qFatal("no such widget in the dialogs");
+        return nullptr;
+    }
+    static std::function<bool(const QColor &)> like(QColor track) // the keys are slightly transparent, over white
+    {
+        return [track](const QColor &c) { return std::abs(c.hsvHue() - track.hsvHue()) < 8 && c.hsvSaturation() > 60; };
+    }
+    QColor background() { return child<DisplayArea>("displayArea")->grab().toImage().pixelColor(50, 50); }
+    bool isAKeyColored(std::function<bool(const QColor &)> expected)
+    {
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        int count = 0;
+        for (int y = image.height() * 0.9; y < image.height(); y++)
+            for (int x = 0; x < image.width(); x++) if (expected(image.pixelColor(x, y))) count++;
+        return count > 20;
+    }
+    static bool isGray(const QColor &c) { return c.red() > 90 && c.red() < 200 && std::abs(c.red() - c.blue()) < 10 && std::abs(c.red() - c.green()) < 10; }
+    int displayedMeasures() // horizontal lines on the right of the display, where there is no note
+    {
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        const int x = image.width() - 3;
+        const QRgb background = image.pixel(x, 1);
+        int lines = 0;
+        for (int y = 2; y < image.height() * 0.7; y++) if (image.pixel(x, y) != background && image.pixel(x, y - 1) == background) lines++;
+        return lines;
+    }
+    bool isAKeyRed(double height = 0.9) // look at the piano from this height (0 = top of the display) to the bottom
+    {
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        int red = 0;
+        for (int y = image.height() * height; y < image.height(); y++)
+            for (int x = 0; x < image.width(); x++)
+            {
+                const QColor c = image.pixelColor(x, y);
+                if (c.red() > 180 && c.green() < 90 && c.blue() < 90) red++;
+            }
+        return red > 20;
+    }
     static const std::vector<MidiMsg> &sent() { return RtMidiOut::instance->sent; }
 
 private slots:
@@ -81,6 +127,7 @@ private slots:
     }
     void cleanup()
     {
+        for (QWidget *widget : QApplication::topLevelWidgets()) if (widget != window.data()) widget->hide();
         window.reset();
         sandbox.reset();
     }
@@ -183,6 +230,165 @@ private slots:
         const int count = notesOn(sent())[60];
         QTest::qWait(150);
         QCOMPARE(notesOn(sent())[60], count);
+    }
+
+    // ---- Learn mode ----
+
+    void wrongNotesAreRed_data()
+    {
+        QTest::addColumn<int>("note");
+        QTest::addColumn<double>("height"); // the black keys are shorter
+        QTest::addColumn<bool>("red");
+        QTest::newRow("right") << 60 << 0.9 << false;
+        QTest::newRow("white key") << 62 << 0.9 << true;
+        QTest::newRow("black key") << 61 << 0.8 << true;
+        QTest::newRow("left of the displayed keys") << 30 << 0.9 << true;
+        QTest::newRow("right of the displayed keys") << 100 << 0.9 << true;
+    }
+    void wrongNotesAreRed()
+    {
+        QFETCH(int, note);
+        QFETCH(double, height);
+        QFETCH(bool, red);
+        launch({song({{0, 3, 3.5, 60}, {0, 9, 10, 55}, {0, 9, 10, 72}})});
+        choose("Listen to the song", 1);
+        trigger("actionPlay_Pause");
+        refresh();
+        QVERIFY(!isAKeyRed(height));
+        pressKey(note);
+        QCOMPARE(isAKeyRed(height), red);
+        releaseKey(note);
+        QVERIFY(!isAKeyRed(height));
+    }
+
+    void noKeyIsRedOutsideOfTheLearnMode()
+    {
+        launch({song({{0, 1, 2, 60}, {0, 1, 2, 72}})});
+        pressKey(62); // not playing
+        QVERIFY(!isAKeyRed());
+        releaseKey(62);
+        trigger("actionPlay_Pause"); // listen
+        pressKey(62);
+        QVERIFY(!isAKeyRed());
+    }
+
+    // ---- Tracks ----
+
+    void tracksAreListedByName()
+    {
+        launch({song({{1, 0, 1, 60}, {3, 0, 1, 40}}, 4, [](smf::MidiFile &f) {
+            f.addTrackName(0, 0, "Title of the song");
+            f.addTrackName(1, 0, "Piano right");
+        })});
+        QStringList tracks;
+        for (QComboBox *combo : window->findChildren<QComboBox *>())
+            if (combo->itemText(0) == "All Tracks") for (int i = 1; i < combo->count(); i++) tracks << combo->itemText(i);
+        QCOMPARE(tracks, QStringList({"1: Piano right", "Track 3"})); // those without notes are hidden
+
+        choose("All Tracks", 2); // track 3
+        trigger("actionPlay_Pause");
+        QTRY_VERIFY(notesOn(sent()).count(40));
+        QVERIFY(!notesOn(sent()).count(60));
+    }
+
+    void keysHaveTheColorOfTheirTrack()
+    {
+        launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
+        trigger("actionPlay_Pause");
+        QTest::qWait(50);
+        const GameOptions options;
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[0])));
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[1])));
+    }
+
+    void keysOfInactiveTracksAreGray()
+    {
+        launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
+        trigger("actionPlay_Pause");
+        QTest::qWait(50);
+        QVERIFY(!isAKeyColored(isGray));
+        choose("All Tracks", 1);
+        refresh();
+        QVERIFY(isAKeyColored(isGray));
+    }
+
+    void activeTrackWinsWhenBothPlayTheSameKey()
+    {
+        launch({song({{0, 0, 5, 60}, {1, 0, 5, 60}}, 2)});
+        trigger("actionPlay_Pause");
+        QTest::qWait(50);
+        for (int track : {1, 2})
+        {
+            choose("All Tracks", track);
+            refresh();
+            QVERIFY(!isAKeyColored(isGray));
+        }
+    }
+
+    void veryShortNotesAreVisible()
+    {
+        launch({song({{0, 2, 2.001, 60}, {0, 9, 10, 72}})});
+        refresh();
+        const QColor color = GameOptions().MIDINoteColors[0];
+        const QImage image = child<DisplayArea>("displayArea")->grab().toImage();
+        int rows = 0;
+        for (int y = 0; y < image.height() * 0.7; y++)
+            for (int x = 0; x < image.width(); x++) if (image.pixelColor(x, y) == color) { rows++; break; }
+        QVERIFY2(rows >= 4, qPrintable(QString::number(rows)));
+    }
+
+    // ---- Colors ----
+
+    void colorDialogStartsFromTheCurrentColor()
+    {
+        launch();
+        trigger("actionColors");
+        QCOMPARE(dialogChild<QColorDialog>()->currentColor().rgb(), GameOptions().backgroundColor.rgb());
+        QCOMPARE(background().rgb(), GameOptions().backgroundColor.rgb());
+        dialogChild<QColorDialog>()->setCurrentColor(QColor(10, 60, 120));
+        refresh();
+        QCOMPARE(background(), QColor(10, 60, 120));
+    }
+
+    void backgroundIsNeverTransparent()
+    {
+        launch();
+        trigger("actionColors");
+        dialogChild<QColorDialog>()->setCurrentColor(QColor(10, 60, 120, 30));
+        refresh();
+        QCOMPARE(background(), QColor(10, 60, 120));
+    }
+
+    void pressedKeysCanHaveTheColorOfTheTrack()
+    {
+        const GameOptions options;
+        launch({song({{0, 3, 4, 60}, {1, 3, 4, 72}}, 2)});
+        pressKey(72);
+        QVERIFY(isAKeyColored(like(options.keyboardNoteColor)));
+
+        trigger("actionColors");
+        dialogChild<QCheckBox>()->setChecked(true);
+        refresh();
+        QVERIFY(!isAKeyColored(like(options.keyboardNoteColor)));
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[1]))); // the track that has this note
+
+        choose("All Tracks", 1);
+        refresh();
+        QVERIFY(isAKeyColored(like(options.MIDINoteColors[0]))); // the track being played
+    }
+
+    // ---- Measures ----
+
+    void measuresCanBeHidden()
+    {
+        QList<Note> notes;
+        for (int i = 0; i < 20; i++) notes << Note{0, double(i), i + 0.5, 60};
+        launch({song(notes, 1, [](smf::MidiFile &f) { f.addTimeSignature(0, 0, 2, 4); })});
+        refresh();
+        QVERIFY(displayedMeasures() >= 2); // one every 2 s, 5 s displayed
+        trigger("actionShow_Measures");
+        refresh();
+        QCOMPARE(displayedMeasures(), 0);
     }
 
     // ---- Interval ----
