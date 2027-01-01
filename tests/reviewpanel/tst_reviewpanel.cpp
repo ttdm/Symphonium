@@ -185,6 +185,22 @@ private slots:
         QTRY_VERIFY(child<QScrollArea>("reviewSummary")->isVisible());
     }
 
+    void songsAreChangedQuickly()
+    {
+        const QString path = song(), other = song("other.mid", 60);
+        playYesterday(path);
+        // the other song has many sessions where nothing was played: the worker is still reading them when the song changes again
+        const QString id = Sessions::fingerprint(other);
+        QVERIFY(Sessions::save({id, "other", QDateTime::currentDateTime().addDays(-1), {}}));
+        QCOMPARE(Sessions::files(id).size(), 1);
+        for (int i = 0; i < 1000; i++) QVERIFY(QFile::copy(Sessions::files(id)[0], QString("%1/%2-%3.json").arg(Sessions::folder(), id).arg(i)));
+        launch({path, other});
+        review();
+        selectSong(other);
+        selectSong(path);
+        QTRY_VERIFY(child<QScrollArea>("reviewSummary")->isVisible());
+    }
+
     void tabsAndList()
     {
         const QString path = song();

@@ -594,7 +594,8 @@ int GameManager::shownTrack() const
 
 void GameManager::reviewPreviousSession()
 {
-    if (reviewed || isReviewing() || session.song.isEmpty()) return;
+    if (reviewed || session.song.isEmpty()) return;
+    //if the worker is comparing a take of this song, its review comes first, and this one is ignored
     worker.add([this, song = session.song, notes = songNotes, measures = measures, number = reviewNumber]() -> Worker::Result {
         std::shared_ptr<const ReviewedTake> take;
         QStringList damaged;
