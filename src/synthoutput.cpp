@@ -7,8 +7,9 @@
 #include <utility>
 
 static const int POLYPHONY = 512;  // 256 is reached by real songs with the biggest banks
-static const float GAIN = 0.8f;    // the songs are played at half the volume by default, see MidiEngine
+static const float GAIN = 1.6f;    // the songs are played at half the volume by default, see MidiEngine
 static const int REVERB_SEND = 90; // of the channels that the song does not set
+static const int PERCUSSION = 9; // channel
 static const int ALL_NOTES_OFF = 123, PEDAL = 64, REVERB = 91, VOLUME = 7, PAN = 10, RESET_CONTROLLERS = 121;
 static const Time MAX_DELAY = 300'000'000; // a note older than that is not played
 static const Time RENDER_TIMEOUT = 1'500'000'000;
@@ -36,7 +37,21 @@ public:
         delete_fluid_synth(synth);
         delete_fluid_settings(settings);
     }
-    bool load(const std::string &path) { return synth && !path.empty() && fluid_synth_sfload(synth, path.c_str(), 1) != FLUID_FAILED; }
+    bool load(const std::string &path)
+    {
+        if (!synth || path.empty()) return false;
+        const int id = fluid_synth_sfload(synth, path.c_str(), 1);
+        if (id == FLUID_FAILED) return false;
+        fluid_sfont_t *bank = fluid_synth_get_sfont_by_id(synth, id);
+        brightPiano = fluid_sfont_get_preset(bank, 0, 0) && !fluid_sfont_get_preset(bank, 0, 1) ? 0 : 1;
+        return true;
+    }
+
+    // The bright acoustic piano is often chosen instead of the first one: a bank with a single piano plays both
+    void setProgram(int channel, int program) noexcept
+    {
+        fluid_synth_program_change(synth, channel, program == 1 && channel != PERCUSSION ? brightPiano : program);
+    }
 
     void setReverb(int percent) noexcept
     {
@@ -50,7 +65,7 @@ public:
 
 private:
     fluid_settings_t *settings = nullptr;
-    int reverb = 0;
+    int reverb = 0, brightPiano = 1; // the last one: program to use instead of 1
 };
 
 bool SynthOutput::canPlay(const std::string &bank)
@@ -211,7 +226,7 @@ void SynthOutput::apply(const Event &event, Time now) noexcept
     else if (status == 0x80 || status == 0x90) fluid_synth_noteoff(fluid, channel, data[1]);
     else if (status == 0xb0 && data[1] == ALL_NOTES_OFF) fluid_synth_all_notes_off(fluid, channel);
     else if (status == 0xb0) fluid_synth_cc(fluid, channel, data[1], data[2]);
-    else if (status == 0xc0) fluid_synth_program_change(fluid, channel, data[1]);
+    else if (status == 0xc0) synth->setProgram(channel, data[1]);
     else if (status == 0xa0) fluid_synth_key_pressure(fluid, channel, data[1], data[2]);
     else if (status == 0xd0) fluid_synth_channel_pressure(fluid, channel, data[1]);
     else if (status == 0xe0) fluid_synth_pitch_bend(fluid, channel, data[1] + 128 * data[2]);
@@ -249,7 +264,7 @@ void SynthOutput::restoreChannels() noexcept
             if (channel.controllers[controller] >= 0 && !isParameter) fluid_synth_cc(synth->synth, i, controller, channel.controllers[controller]);
         }
         if (channel.controllers[REVERB] < 0) fluid_synth_cc(synth->synth, i, REVERB, REVERB_SEND); // only heard if there is a reverberation
-        if (channel.program >= 0) fluid_synth_program_change(synth->synth, i, channel.program);
+        if (channel.program >= 0) synth->setProgram(i, channel.program);
         if (channel.bend >= 0) fluid_synth_pitch_bend(synth->synth, i, channel.bend);
     }
 }

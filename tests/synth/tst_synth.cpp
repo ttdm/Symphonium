@@ -80,7 +80,7 @@ class TestSynth : public QObject
 private slots:
     void initTestCase()
     {
-        all = writeBank(dir.filePath("all.sf2"), {{0, 0, 500}, {0, 33, 200}, {128, 0, 3000}});
+        all = writeBank(dir.filePath("all.sf2"), {{0, 0, 500}, {0, 33, 200}, {0, 1, 700}, {128, 0, 3000}});
         piano = writeBank(dir.filePath("piano.sf2"), {{0, 0, 1000}});
     }
     void init()
@@ -172,6 +172,7 @@ private slots:
         };
         QCOMPARE(play(0, 0), 1000);
         QCOMPARE(play(1, 33), 200);
+        QCOMPARE(play(2, 1), 1000); // the other acoustic piano
         QCOMPARE(play(9, -1), 3000);
 
         // the other bank, without stopping: the instruments are kept
@@ -179,6 +180,7 @@ private slots:
         for (int i = 0; i < 500 && play(0, -1) != 500; i++) QTest::qWait(10);
         QCOMPARE(play(0, -1), 500);
         QCOMPARE(play(1, -1), 200);
+        QCOMPARE(play(2, -1), 700);
         QCOMPARE(FakeAudio::source != nullptr, true);
 
         // a file that is not a bank

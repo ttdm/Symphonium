@@ -195,7 +195,7 @@ void Preferences::addBanks(QWidget *section)
     });
     section->layout()->addWidget(softLabel(tr("If a bank only has a piano, the other instruments are played by GeneralUser GS.")));
 
-    const auto size = [](qint64 bytes) { return QLocale().formattedDataSize(bytes, 0, QLocale::DataSizeTraditionalFormat); };
+    const auto size = [](qint64 bytes) { return QLocale().formattedDataSize(bytes, bytes < (1 << 30) ? 0 : 1, QLocale::DataSizeTraditionalFormat); };
     for (const SoundBank &bank : SoundBanks::downloadable())
     {
         QPushButton *button = new QPushButton;
