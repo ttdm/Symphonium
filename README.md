@@ -25,6 +25,9 @@ And that's all. All the others libraries are shipped (as sources or .Lib) with t
 
 So you only need to open the project file (.pro) with QT Creator and then you can build and run with Ctrl+R
 
+To hear the built-in sound, also run `scripts/get-soundbank.sh` once (in Git Bash on Windows), then qmake again: it downloads
+the sounds of the instruments (31 MB) to `soundbanks/`, checks them, and the build takes them from there.
+
 Compilation options, directly by editing the Symphonium.pro file : 
 - line 20-28, you get to choose the MIDI input/output library you will use and to link it. 
 - By default, it will select ALSA for linux (and link it); and WindowsMM for windows. You can also, if you want, switch to JACK when using linux. 
@@ -118,6 +121,11 @@ The following libraries are used in the soft :
 - FluidSynth 2.6.4 (LGPL 2.1 or later), the built-in synthesizer, with GCE-Math (Apache 2.0). What was left out and changed is in `libs/fluidsynth/symphonium/README`.
 - miniaudio (MIT-0 or public domain), to open the audio output of the 3 systems
 - stb_vorbis (MIT or public domain), for the compressed sound banks
+- LZMA SDK (public domain) and bzip2 (BSD), to read the archives of the sound banks
+
+The sounds of the instruments come from [GeneralUser GS](https://www.schristiancollins.com/generaluser) 2.0.3 by S. Christian Collins (its licence is given with it).
+The other banks are downloaded from their authors only when the user asks for them: MuseScore General (MIT), Upright piano KW (CC0),
+YDP grand piano and Salamander grand piano (CC BY 3.0).
 
 Now that an alpha version is available, I'm totally open to contributions !
 Thanks to the ones that already took some time to improve Symphonium : 

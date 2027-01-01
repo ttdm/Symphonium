@@ -800,7 +800,7 @@ void Symphonium::on_actionAbout_triggered()
                    + tr("Symphonium is an open source and cross-platform project designed to help you learn to play the piano.") + "<br>"
                    + tr("More information can be found on its <a href=\"%1\">website</a>.").arg("https://symphonium.net") + "<br>"
                    + tr("Its source code is on <a href=\"%1\">GitHub</a>. Any help to improve it is welcome!").arg("https://github.com/ttdm/symphonium/") + "<br>"
-                   + tr("It uses %1.").arg("Qt, RtMidi, MidiFile, <a href=\"https://www.fluidsynth.org\">FluidSynth</a> (LGPL 2.1), GCE-Math, stb_vorbis, miniaudio") + "<br>"
+                   + tr("It uses %1.").arg("Qt, RtMidi, MidiFile, <a href=\"https://www.fluidsynth.org\">FluidSynth</a> (LGPL 2.1), GCE-Math, stb_vorbis, miniaudio, LZMA SDK, bzip2, GeneralUser GS (S. Christian Collins)") + "<br>"
                    + tr("Initially developed by %1.").arg("<a href=\"https://ttdm.github.io/\">TTDM</a>") + "</center>");
     Msgbox.exec();
 }

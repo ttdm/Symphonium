@@ -217,6 +217,46 @@
         <translation>重置颜色</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>乐器</translation>
+    </message>
+    <message>
+        <source>If a bank only has a piano, the other instruments are played by GeneralUser GS.</source>
+        <translation>如果音色库只有钢琴,其他乐器将由 GeneralUser GS 演奏。</translation>
+    </message>
+    <message>
+        <source>%1 to download, %2 on the disk. %3</source>
+        <translation>下载 %1,占用磁盘 %2。%3</translation>
+    </message>
+    <message>
+        <source>Cancel (%1%)</source>
+        <translation>取消(%1%)</translation>
+    </message>
+    <message>
+        <source>Choose a file...</source>
+        <translation>选择文件...</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>下载</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Choose a sound bank</source>
+        <translation>选择音色库</translation>
+    </message>
+    <message>
+        <source>Sound banks (%1)</source>
+        <translation>音色库 (%1)</translation>
+    </message>
+    <message>
+        <source>This file is not a sound bank.</source>
+        <translation>此文件不是音色库。</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>无</translation>
     </message>
@@ -257,6 +297,25 @@
     <message>
         <source>Loop to %1</source>
         <translation>循环终点：%1</translation>
+    </message>
+</context>
+<context>
+    <name>SoundBankDownload</name>
+    <message>
+        <source>Unable to write in this folder: %1</source>
+        <translation>无法写入此文件夹:%1</translation>
+    </message>
+    <message>
+        <source>There is not enough space on the disk.</source>
+        <translation>磁盘空间不足。</translation>
+    </message>
+    <message>
+        <source>The download failed. Check your Internet connection, then try again.</source>
+        <translation>下载失败。请检查网络连接,然后重试。</translation>
+    </message>
+    <message>
+        <source>The file received is not the expected one. It was deleted.</source>
+        <translation>收到的文件与预期不符,已将其删除。</translation>
     </message>
 </context>
 <context>

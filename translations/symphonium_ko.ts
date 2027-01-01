@@ -217,6 +217,46 @@
         <translation>색상 초기화</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>악기</translation>
+    </message>
+    <message>
+        <source>If a bank only has a piano, the other instruments are played by GeneralUser GS.</source>
+        <translation>피아노만 있는 음원을 선택하면 다른 악기는 GeneralUser GS로 연주됩니다.</translation>
+    </message>
+    <message>
+        <source>%1 to download, %2 on the disk. %3</source>
+        <translation>다운로드 %1, 디스크 %2. %3</translation>
+    </message>
+    <message>
+        <source>Cancel (%1%)</source>
+        <translation>취소 (%1%)</translation>
+    </message>
+    <message>
+        <source>Choose a file...</source>
+        <translation>파일 선택...</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>다운로드</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Choose a sound bank</source>
+        <translation>음원 파일 선택</translation>
+    </message>
+    <message>
+        <source>Sound banks (%1)</source>
+        <translation>음원 파일 (%1)</translation>
+    </message>
+    <message>
+        <source>This file is not a sound bank.</source>
+        <translation>이 파일은 음원 파일이 아닙니다.</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>없음</translation>
     </message>
@@ -257,6 +297,25 @@
     <message>
         <source>Loop to %1</source>
         <translation>반복 끝: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SoundBankDownload</name>
+    <message>
+        <source>Unable to write in this folder: %1</source>
+        <translation>이 폴더에 쓸 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>There is not enough space on the disk.</source>
+        <translation>디스크 공간이 부족합니다.</translation>
+    </message>
+    <message>
+        <source>The download failed. Check your Internet connection, then try again.</source>
+        <translation>다운로드하지 못했습니다. 인터넷 연결을 확인한 후 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>The file received is not the expected one. It was deleted.</source>
+        <translation>받은 파일이 예상한 파일이 아니어서 삭제했습니다.</translation>
     </message>
 </context>
 <context>

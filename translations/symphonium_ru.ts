@@ -217,6 +217,46 @@
         <translation>Сбросить цвета</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>Инструменты</translation>
+    </message>
+    <message>
+        <source>If a bank only has a piano, the other instruments are played by GeneralUser GS.</source>
+        <translation>Если в банке есть только фортепиано, остальные инструменты играет GeneralUser GS.</translation>
+    </message>
+    <message>
+        <source>%1 to download, %2 on the disk. %3</source>
+        <translation>Загрузка: %1, на диске: %2. %3</translation>
+    </message>
+    <message>
+        <source>Cancel (%1%)</source>
+        <translation>Отмена (%1 %)</translation>
+    </message>
+    <message>
+        <source>Choose a file...</source>
+        <translation>Выбрать файл...</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Скачать</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Choose a sound bank</source>
+        <translation>Выбрать звуковой банк</translation>
+    </message>
+    <message>
+        <source>Sound banks (%1)</source>
+        <translation>Звуковые банки (%1)</translation>
+    </message>
+    <message>
+        <source>This file is not a sound bank.</source>
+        <translation>Этот файл не является звуковым банком.</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>Нет</translation>
     </message>
@@ -257,6 +297,25 @@
     <message>
         <source>Loop to %1</source>
         <translation>Повтор до %1</translation>
+    </message>
+</context>
+<context>
+    <name>SoundBankDownload</name>
+    <message>
+        <source>Unable to write in this folder: %1</source>
+        <translation>Не удаётся записать в эту папку: %1</translation>
+    </message>
+    <message>
+        <source>There is not enough space on the disk.</source>
+        <translation>Недостаточно места на диске.</translation>
+    </message>
+    <message>
+        <source>The download failed. Check your Internet connection, then try again.</source>
+        <translation>Не удалось скачать. Проверьте подключение к Интернету и попробуйте снова.</translation>
+    </message>
+    <message>
+        <source>The file received is not the expected one. It was deleted.</source>
+        <translation>Полученный файл не соответствует ожидаемому. Он удалён.</translation>
     </message>
 </context>
 <context>

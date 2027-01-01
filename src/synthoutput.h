@@ -61,6 +61,8 @@ public:
     SynthOutput();
     ~SynthOutput() override;
 
+    static bool canPlay(const std::string &bank); // without any audio device
+
     // By any thread, without waiting
     void open(const Settings &settings); // or change the settings
     void close();

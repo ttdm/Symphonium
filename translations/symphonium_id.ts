@@ -217,6 +217,46 @@
         <translation>Atur ulang warna</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>Instrumen</translation>
+    </message>
+    <message>
+        <source>If a bank only has a piano, the other instruments are played by GeneralUser GS.</source>
+        <translation>Jika sebuah bank hanya berisi piano, instrumen lainnya dimainkan oleh GeneralUser GS.</translation>
+    </message>
+    <message>
+        <source>%1 to download, %2 on the disk. %3</source>
+        <translation>%1 untuk diunduh, %2 di disk. %3</translation>
+    </message>
+    <message>
+        <source>Cancel (%1%)</source>
+        <translation>Batal (%1%)</translation>
+    </message>
+    <message>
+        <source>Choose a file...</source>
+        <translation>Pilih berkas...</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Unduh</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Choose a sound bank</source>
+        <translation>Pilih bank suara</translation>
+    </message>
+    <message>
+        <source>Sound banks (%1)</source>
+        <translation>Bank suara (%1)</translation>
+    </message>
+    <message>
+        <source>This file is not a sound bank.</source>
+        <translation>Berkas ini bukan bank suara.</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>Tidak ada</translation>
     </message>
@@ -257,6 +297,25 @@
     <message>
         <source>Loop to %1</source>
         <translation>Ulangi sampai %1</translation>
+    </message>
+</context>
+<context>
+    <name>SoundBankDownload</name>
+    <message>
+        <source>Unable to write in this folder: %1</source>
+        <translation>Tidak dapat menulis di folder ini: %1</translation>
+    </message>
+    <message>
+        <source>There is not enough space on the disk.</source>
+        <translation>Ruang disk tidak cukup.</translation>
+    </message>
+    <message>
+        <source>The download failed. Check your Internet connection, then try again.</source>
+        <translation>Unduhan gagal. Periksa koneksi Internet Anda, lalu coba lagi.</translation>
+    </message>
+    <message>
+        <source>The file received is not the expected one. It was deleted.</source>
+        <translation>Berkas yang diterima tidak sesuai. Berkas tersebut telah dihapus.</translation>
     </message>
 </context>
 <context>

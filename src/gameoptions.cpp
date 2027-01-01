@@ -61,6 +61,7 @@ bool GameOptions::saveConfig()
     //save port config
     settings.setValue("MIDIinPortName", MIDIinPortName);
     settings.setValue("MIDIoutPortName", MIDIoutPortName);
+    settings.setValue("soundBank", soundBank);
     settings.setValue("soundBuffer", soundBuffer);
     settings.setValue("reverb", reverb);
 
@@ -146,6 +147,7 @@ bool GameOptions::loadConfig()
     onlySongFrets = settings.value("onlySongFrets", onlySongFrets).toBool();
     showMeasures = settings.value("showMeasures", showMeasures).toBool();
     showOctaves = settings.value("showOctaves", showOctaves).toBool();
+    soundBank = settings.value("soundBank").toString();
     soundBuffer = std::clamp(settings.value("soundBuffer", soundBuffer).toInt(), 32, 4096);
     reverb = std::clamp(settings.value("reverb", reverb).toInt(), 0, 100);
     volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);

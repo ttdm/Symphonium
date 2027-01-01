@@ -1,14 +1,18 @@
 #include "preferences.h"
 #include "gamemanager.h"
 #include "language.h"
+#include "soundbanks.h"
 #include "widgets.h"
 
 #include <QAction>
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLocale>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -78,6 +82,7 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
 
     // ---- Built-in sound ----
     QWidget *sound = addSection(tr("Built-in sound"));
+    addBanks(sound);
     addChoice(sound, tr("Delay of the notes"), "soundBuffer", {{tr("Quick response"), 64}, {tr("Balanced"), 128}, {tr("Safe"), 512}}, manager.options.soundBuffer);
     sound->layout()->addWidget(softLabel(tr("Choose \"Safe\" if the sound crackles.")));
     addChoice(sound, tr("Reverberation"), "reverb", {{tr("Off"), 0}, {tr("Light"), 30}, {tr("Strong"), 80}}, manager.options.reverb);
@@ -173,6 +178,111 @@ QComboBox *Preferences::addChoice(QWidget *section, const QString &name, const c
     return combo;
 }
 
+// ---- Sound banks ----
+
+static const QString FROM_A_FILE = "file";
+
+void Preferences::addBanks(QWidget *section)
+{
+    bankChoice = new ComboBox;
+    bankChoice->setObjectName("soundBank");
+    bankChoice->setFixedWidth(270);
+    addRow(section, tr("Instruments"), bankChoice);
+    connect(bankChoice, &QComboBox::activated, this, [this]() {
+        const QString choice = bankChoice->currentData().toString();
+        if (choice == FROM_A_FILE) chooseBankFile();
+        else chooseBank(choice);
+    });
+    section->layout()->addWidget(softLabel(tr("If a bank only has a piano, the other instruments are played by GeneralUser GS.")));
+
+    const auto size = [](qint64 bytes) { return QLocale().formattedDataSize(bytes, 0, QLocale::DataSizeTraditionalFormat); };
+    for (const SoundBank &bank : SoundBanks::downloadable())
+    {
+        QPushButton *button = new QPushButton;
+        button->setObjectName("bank " + bank.id);
+        button->setAccessibleName(bank.name);
+        connect(button, &QPushButton::clicked, this, [this, id = bank.id]() { downloadOrDelete(id); });
+        bankButtons << std::pair(bank.id, button);
+        addRow(section, bank.name, button);
+        section->layout()->addWidget(softLabel(tr("%1 to download, %2 on the disk. %3").arg(size(bank.downloadSize), size(bank.size), bank.credits)));
+    }
+    bankMessage = new QLabel;
+    bankMessage->setObjectName("bankMessage");
+    bankMessage->setWordWrap(true);
+    bankMessage->hide();
+    section->layout()->addWidget(bankMessage);
+
+    download = new SoundBankDownload(this);
+    connect(download, &SoundBankDownload::progress, this, [this](int percent) {
+        for (const auto &[id, button] : bankButtons) if (id == download->id()) button->setText(tr("Cancel (%1%)").arg(percent));
+    });
+    connect(download, &SoundBankDownload::finished, this, [this](const QString &error) {
+        bankMessage->setText(error);
+        bankMessage->setVisible(!error.isEmpty());
+        fillBanks();
+    });
+    fillBanks();
+}
+
+void Preferences::fillBanks()
+{
+    const QString current = manager.options.soundBank;
+    bankChoice->clear();
+    bankChoice->addItem("GeneralUser GS", QString());
+    for (const SoundBank &bank : SoundBanks::downloadable()) if (!SoundBanks::path(bank.id).isEmpty()) bankChoice->addItem(bank.name, bank.id);
+    if (QFileInfo(current).isAbsolute() && !SoundBanks::path(current).isEmpty()) bankChoice->addItem(QFileInfo(current).fileName(), current);
+    bankChoice->addItem(tr("Choose a file..."), FROM_A_FILE);
+    bankChoice->setCurrentIndex(std::max(0, bankChoice->findData(current)));
+
+    for (const auto &[id, button] : bankButtons)
+    {
+        const bool isDownloading = download->id() == id;
+        button->setEnabled(isDownloading || !download->isRunning());
+        if (isDownloading) button->setText(tr("Cancel (%1%)").arg(0));
+        else button->setText(SoundBanks::path(id).isEmpty() ? tr("Download") : tr("Delete"));
+    }
+}
+
+void Preferences::chooseBank(const QString &choice)
+{
+    bankMessage->hide();
+    manager.options.soundBank = choice;
+    manager.options.isConfigModified = true;
+    manager.openSynth();
+    fillBanks();
+}
+
+void Preferences::chooseBankFile()
+{
+    fillBanks(); //if nothing is chosen
+    QFileDialog *dialog = new QFileDialog(this, tr("Choose a sound bank"), QString(), tr("Sound banks (%1)").arg("*.sf2 *.sf3"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFile);
+    connect(dialog, &QFileDialog::fileSelected, this, [this](const QString &file) {
+        if (SoundBanks::isBank(file))
+        {
+            chooseBank(file);
+            return;
+        }
+        bankMessage->setText(tr("This file is not a sound bank."));
+        bankMessage->show();
+    });
+    dialog->open();
+}
+
+void Preferences::downloadOrDelete(const QString &id)
+{
+    bankMessage->hide();
+    if (download->id() == id) download->cancel();
+    else if (const QString path = SoundBanks::path(id); !path.isEmpty())
+    {
+        if (manager.options.soundBank == id) chooseBank(QString());
+        QFile::remove(path);
+    }
+    else for (const SoundBank &bank : SoundBanks::downloadable()) if (bank.id == id) download->start(bank);
+    fillBanks();
+}
+
 void Preferences::showSection(Section section)
 {
     fillDevices();
@@ -198,6 +308,7 @@ static void fillPorts(QComboBox *combo, const QStringList &ports, const QString 
 
 void Preferences::fillDevices()
 {
+    fillBanks();
     fillPorts(inputs, manager.inputPorts(), tr("None"), manager.midiInName);
     fillPorts(outputs, manager.outputPorts(), tr("None"), manager.midiOutName);
     outputs->insertItem(1, tr("Built-in sound"), GameManager::SYNTH_PORT);

@@ -53,6 +53,16 @@ private:
     int reverb = 0;
 };
 
+bool SynthOutput::canPlay(const std::string &bank)
+{
+    Synth synth(48000);
+    if (!synth.load(bank)) return false;
+    fluid_synth_noteon(synth.synth, 0, 60, 100);
+    std::array<float, 9600> samples;
+    fluid_synth_write_float(synth.synth, int(samples.size() / 2), samples.data(), 0, 2, samples.data(), 1, 2);
+    return std::any_of(samples.begin(), samples.end(), [](float sample) { return std::abs(sample) > 1e-3f; });
+}
+
 // ---- Messages ----
 
 SynthOutput::SynthOutput()

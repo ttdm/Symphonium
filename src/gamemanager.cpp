@@ -220,6 +220,7 @@ void GameManager::openSynth()
     if (!isSynthUsed()) return;
     SynthOutput::Settings settings;
     settings.bank = SoundBanks::mainBank().toStdString();
+    settings.topBank = SoundBanks::path(options.soundBank).toStdString();
     settings.bufferSize = options.soundBuffer;
     settings.reverb = options.reverb;
     synth.open(settings);

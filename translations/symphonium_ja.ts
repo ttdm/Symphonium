@@ -217,6 +217,46 @@
         <translation>色をリセット</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>楽器</translation>
+    </message>
+    <message>
+        <source>If a bank only has a piano, the other instruments are played by GeneralUser GS.</source>
+        <translation>ピアノだけの音源を選んだ場合、ほかの楽器はGeneralUser GSで演奏されます。</translation>
+    </message>
+    <message>
+        <source>%1 to download, %2 on the disk. %3</source>
+        <translation>ダウンロード%1、ディスク上%2。%3</translation>
+    </message>
+    <message>
+        <source>Cancel (%1%)</source>
+        <translation>キャンセル(%1%)</translation>
+    </message>
+    <message>
+        <source>Choose a file...</source>
+        <translation>ファイルを選択...</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>ダウンロード</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Choose a sound bank</source>
+        <translation>音源ファイルを選択</translation>
+    </message>
+    <message>
+        <source>Sound banks (%1)</source>
+        <translation>音源ファイル (%1)</translation>
+    </message>
+    <message>
+        <source>This file is not a sound bank.</source>
+        <translation>このファイルは音源ファイルではありません。</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>なし</translation>
     </message>
@@ -257,6 +297,25 @@
     <message>
         <source>Loop to %1</source>
         <translation>ループ終了: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SoundBankDownload</name>
+    <message>
+        <source>Unable to write in this folder: %1</source>
+        <translation>このフォルダーに書き込めません:%1</translation>
+    </message>
+    <message>
+        <source>There is not enough space on the disk.</source>
+        <translation>ディスクの空き容量が足りません。</translation>
+    </message>
+    <message>
+        <source>The download failed. Check your Internet connection, then try again.</source>
+        <translation>ダウンロードに失敗しました。インターネット接続を確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The file received is not the expected one. It was deleted.</source>
+        <translation>受信したファイルが想定と異なるため、削除しました。</translation>
     </message>
 </context>
 <context>

@@ -100,6 +100,23 @@ include(src/audio.pri)
 include(src/audiodevice.pri)
 include(translations/translations.pri)
 
+# The sounds of the instruments: run scripts/get-soundbank.sh once. Too big for git.
+BANKS = $$files($$PWD/soundbanks/GeneralUser-GS*)
+isEmpty(BANKS) {
+    warning("No sound bank: run scripts/get-soundbank.sh, or the built-in sound will be silent")
+} else: macx {
+    bundledbank.files = $$BANKS
+    bundledbank.path = Contents/Resources/soundbanks
+    QMAKE_BUNDLE_DATA += bundledbank
+} else {
+    !equals(OUT_PWD, $$PWD) {
+        CONFIG += file_copies
+        COPIES += copiedbank
+        copiedbank.files = $$BANKS
+        copiedbank.path = $$OUT_PWD/soundbanks
+    }
+}
+
 linux-g++ {
     isEmpty(PREFIX) {
         PREFIX = /usr
@@ -110,6 +127,12 @@ linux-g++ {
     desktop.files += resources/symphonium.desktop
     icon.path = $$PREFIX/share/icons/hicolor/64x64/apps
     icon.files += resources/symphonium.png
+
+    !isEmpty(BANKS) {
+        bank.path = $$PREFIX/share/symphonium/soundbanks
+        bank.files = $$BANKS
+        INSTALLS += bank
+    }
 
     INSTALLS += icon
     INSTALLS += desktop

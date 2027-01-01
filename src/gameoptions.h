@@ -34,6 +34,7 @@ public:
     QString MIDIinPortName, MIDIoutPortName; //the output can also be GameManager::SYNTH_NAME
 
     //built-in sound
+    QString soundBank; //id of a SoundBank, or path of a file. Empty for the one of the application
     int soundBuffer = 128; //in frames: the smaller it is, the sooner the notes are heard
     int reverb = 0; //in %
 

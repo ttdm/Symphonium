@@ -1,6 +1,6 @@
 # One test program per topic, run them all with "make check"
 TEMPLATE = subdirs
-SUBDIRS = app engine playback learn songinfo devices settings mainwindow translations strings guitarpro reviewview review synth
+SUBDIRS = app engine playback learn songinfo devices settings mainwindow translations strings guitarpro reviewview review synth soundbanks
 engine.depends = app
 playback.depends = app
 learn.depends = app
@@ -14,3 +14,4 @@ guitarpro.depends = app
 reviewview.depends = app
 review.depends = app
 synth.depends = app
+soundbanks.depends = app

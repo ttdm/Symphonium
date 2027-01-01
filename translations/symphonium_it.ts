@@ -217,6 +217,46 @@
         <translation>Ripristina i colori</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>Strumenti</translation>
+    </message>
+    <message>
+        <source>If a bank only has a piano, the other instruments are played by GeneralUser GS.</source>
+        <translation>Se un banco ha solo un pianoforte, gli altri strumenti sono suonati da GeneralUser GS.</translation>
+    </message>
+    <message>
+        <source>%1 to download, %2 on the disk. %3</source>
+        <translation>%1 da scaricare, %2 su disco. %3</translation>
+    </message>
+    <message>
+        <source>Cancel (%1%)</source>
+        <translation>Annulla (%1%)</translation>
+    </message>
+    <message>
+        <source>Choose a file...</source>
+        <translation>Scegli un file...</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Scarica</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Elimina</translation>
+    </message>
+    <message>
+        <source>Choose a sound bank</source>
+        <translation>Scegli un banco di suoni</translation>
+    </message>
+    <message>
+        <source>Sound banks (%1)</source>
+        <translation>Banchi di suoni (%1)</translation>
+    </message>
+    <message>
+        <source>This file is not a sound bank.</source>
+        <translation>Questo file non è un banco di suoni.</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>Nessuno</translation>
     </message>
@@ -257,6 +297,25 @@
     <message>
         <source>Loop to %1</source>
         <translation>Ripeti fino a %1</translation>
+    </message>
+</context>
+<context>
+    <name>SoundBankDownload</name>
+    <message>
+        <source>Unable to write in this folder: %1</source>
+        <translation>Impossibile scrivere in questa cartella: %1</translation>
+    </message>
+    <message>
+        <source>There is not enough space on the disk.</source>
+        <translation>Non c&apos;è abbastanza spazio su disco.</translation>
+    </message>
+    <message>
+        <source>The download failed. Check your Internet connection, then try again.</source>
+        <translation>Il download non è riuscito. Controlla la connessione a Internet e riprova.</translation>
+    </message>
+    <message>
+        <source>The file received is not the expected one. It was deleted.</source>
+        <translation>Il file ricevuto non è quello previsto. È stato eliminato.</translation>
     </message>
 </context>
 <context>

@@ -40,6 +40,9 @@ jobs:
           qmake ../tests/tests.pro
           make -j"$(nproc)"
           make check
+      - name: Sound bank
+        shell: bash
+        run: scripts/get-soundbank.sh
       - name: Build
         run: |
           qmake PREFIX=/usr Symphonium.pro
@@ -90,6 +93,9 @@ jobs:
           qmake ../tests/tests.pro; if ($LASTEXITCODE) { exit 1 }
           mingw32-make -j4; if ($LASTEXITCODE) { exit 1 }
           mingw32-make check; if ($LASTEXITCODE) { exit 1 }
+      - name: Sound bank
+        shell: bash
+        run: scripts/get-soundbank.sh
       - name: Build
         run: |
           qmake Symphonium.pro; if ($LASTEXITCODE) { exit 1 }
@@ -98,6 +104,7 @@ jobs:
         run: |
           mkdir out, pkg/Symphonium | Out-Null
           cp release/Symphonium.exe pkg/Symphonium/
+          cp -Recurse soundbanks pkg/Symphonium/
           windeployqt --release --compiler-runtime pkg/Symphonium/Symphonium.exe; if ($LASTEXITCODE) { exit 1 }
           Compress-Archive pkg/Symphonium out/Symphonium-windows-x64.zip
       - name: Launch the packaged app
@@ -133,6 +140,9 @@ jobs:
           qmake ../tests/tests.pro
           make -j"$(sysctl -n hw.ncpu)"
           make check
+      - name: Sound bank
+        shell: bash
+        run: scripts/get-soundbank.sh
       - name: Build (Intel + Apple Silicon)
         run: |
           qmake Symphonium.pro QMAKE_APPLE_DEVICE_ARCHS="x86_64 arm64"

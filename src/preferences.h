@@ -8,10 +8,12 @@
 #include <functional>
 
 class GameManager;
+class SoundBankDownload;
 class QAction;
 class QColorDialog;
 class QCheckBox;
 class QComboBox;
+class QLabel;
 class QPushButton;
 class QScrollArea;
 class QVBoxLayout;
@@ -35,6 +37,11 @@ private:
     void fillDevices();
     void connectDevices();
     QComboBox *addChoice(QWidget *section, const QString &name, const char *id, const QList<std::pair<QString, int>> &choices, int &option);
+    void addBanks(QWidget *section);
+    void fillBanks();
+    void chooseBank(const QString &choice);
+    void chooseBankFile();
+    void downloadOrDelete(const QString &bank);
     void addColor(QWidget *section, const QString &name, std::function<QColor &()> color);
     void updateSwatches();
     void chooseColor(const QString &name, std::function<QColor &()> color);
@@ -45,6 +52,10 @@ private:
     QList<QWidget *> sections;
     QComboBox *inputs, *outputs;
     QCheckBox *separateChannels;
+    QComboBox *bankChoice;
+    SoundBankDownload *download;
+    QLabel *bankMessage;
+    QList<std::pair<QString, QPushButton *>> bankButtons; //by id of the bank
     QColorDialog *colorDialog = nullptr;
     QList<std::pair<QPushButton *, std::function<QColor &()>>> swatches;
 };
