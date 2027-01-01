@@ -224,6 +224,18 @@
         <translation>Ses (çıkış)</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>Klavyemi bu çıkıştan duy</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>Piyanonuz kendi sesini çıkarıyorsa kapalı bırakın: her notayı iki kez duyarsınız.</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>Klavyemin ses düzeyi</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Her enstrümanı kendi sesiyle çal</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> sn</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>Klavyemi çıkışa yönlendir</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>Enstrüman</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>Yarım ton olarak</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>Piyanonuz kendi sesini çıkarıyorsa kapalı bırakın</translation>
     </message>
     <message>
         <source>Pause</source>

@@ -485,16 +485,6 @@ QFrame *Symphonium::createSettingsPanel()
         manager.options.isConfigModified = true;
     });
 
-    QCheckBox *forward = new QCheckBox;
-    forward->setObjectName("forwardKeyboard");
-    forward->setAccessibleName(tr("Replay my keyboard through the output"));
-    forward->setChecked(options.forwardKeyboard);
-    connect(forward, &QCheckBox::toggled, this, [this](bool checked) {
-        manager.restreamMIDIIn = checked;
-        manager.options.forwardKeyboard = checked;
-        manager.options.isConfigModified = true;
-    });
-
     for (QAbstractSpinBox *spin : QList<QAbstractSpinBox *>{visibleTime, restartPause, transpose})
         spin->setFixedWidth(spin->fontMetrics().horizontalAdvance("60.0" + seconds) + 22);
     addRow(tr("Instrument"), tr("How the notes are shown"), instrument);
@@ -502,7 +492,6 @@ QFrame *Symphonium::createSettingsPanel()
     addRow(tr("Visible time"), tr("How far ahead the notes are shown"), new Stepper(visibleTime, 5.));
     addRow(tr("Pause between repeats"), tr("Half before the song, half after"), new Stepper(restartPause, 5.));
     addRow(tr("Transpose"), tr("In semitones"), new Stepper(transpose, 0));
-    addRow(tr("Replay my keyboard through the output"), tr("Leave it off if your piano makes its own sound"), forward);
     return panel;
 }
 

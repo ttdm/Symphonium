@@ -71,6 +71,7 @@ public:
 
     // By the thread of MidiEngine
     void send(const MidiMessage &message, Time when) noexcept override;
+    bool sendKey(const MidiMessage &message, float volume, Time when) noexcept override;
     void silence() noexcept override;
     bool click(bool first, float volume, Time when) noexcept override;
     bool alive() const noexcept override { return currentState != NoDevice; }
@@ -81,11 +82,11 @@ private:
     // ---- The messages ----
     struct Event
     {
-        enum Kind : std::uint8_t { Midi, Silence, Click, FirstClick };
+        enum Kind : std::uint8_t { Midi, Key, Silence, Click, FirstClick };
         Time when = 0;
         MidiMessage message;
         Kind kind = Midi;
-        float volume = 1; // of the clicks
+        float volume = 1; // of the keys and the clicks
     };
     SpscQueue<Event, 8192> queue;
     std::atomic<bool> isOverflowing{false}; // some messages were lost: stop everything, not to leave a note on
@@ -96,7 +97,7 @@ private:
     void render(float *samples, int frames, Time now) noexcept override;
     void renderPart(float *samples, int frames) noexcept;
     void apply(const Event &event, Time now) noexcept;
-    void remember(const MidiMessage &message) noexcept;
+    void remember(const MidiMessage &message, int channel) noexcept;
     void restoreChannels() noexcept;
     void dropMessages() noexcept; // but remember the instruments
     void forgetChannels() noexcept;
@@ -108,7 +109,7 @@ private:
         int program, bend;
         std::array<std::int8_t, 120> controllers;
     };
-    std::array<Channel, 16> channels;
+    std::array<Channel, 32> channels; // the 16 of the song, then the 16 of the keyboard: it has its own volume, and does not stop the notes of the song
     std::atomic<int> wantedReverb{0};
     int rate = 48000;
     double clock = 0;      // time of the current call, without its irregularities

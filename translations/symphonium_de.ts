@@ -224,6 +224,18 @@
         <translation>Klang (Ausgang)</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>Mein Keyboard über diesen Ausgang hören</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>Lass es aus, wenn dein Klavier selbst klingt: Du würdest jede Note doppelt hören.</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>Lautstärke meines Keyboards</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Jedes Instrument mit seinem eigenen Klang spielen</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> s</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>Meine Tastatur über den Ausgang wiedergeben</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>Instrument</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>In Halbtönen</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>Ausgeschaltet lassen, wenn Ihr Klavier selbst klingt</translation>
     </message>
     <message>
         <source>Pause</source>

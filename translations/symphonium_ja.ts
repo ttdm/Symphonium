@@ -224,6 +224,18 @@
         <translation>サウンド (出力)</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>自分のキーボードの音をこの出力から鳴らす</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>ピアノ自体から音が出る場合はオフにしてください。各音が二重に聞こえてしまいます。</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>自分のキーボードの音量</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>楽器ごとにそれぞれの音色で演奏する</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> 秒</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>キーボードの演奏を出力に転送する</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>楽器</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>半音単位</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>ピアノ自体から音が出る場合はオフのままにしてください</translation>
     </message>
     <message>
         <source>Pause</source>

@@ -10,7 +10,8 @@ static const int POLYPHONY = 512;  // 256 is reached by real songs with the bigg
 static const float GAIN = 1.6f;    // the songs are played at half the volume by default, see MidiEngine
 static const int REVERB_SEND = 90; // of the channels that the song does not set
 static const int PERCUSSION = 9; // channel
-static const int ALL_NOTES_OFF = 123, PEDAL = 64, REVERB = 91, VOLUME = 7, PAN = 10, RESET_CONTROLLERS = 121;
+static const int KEYBOARD = 16, CHANNELS = 32; // first channel of the keyboard, and number of them
+static const int ALL_NOTES_OFF = 123, PEDAL = 64, REVERB = 91, VOLUME = 7, PAN = 10, EXPRESSION = 11, RESET_CONTROLLERS = 121;
 static const Time MAX_DELAY = 300'000'000; // a note older than that is not played
 static const Time RENDER_TIMEOUT = 1'500'000'000;
 
@@ -26,11 +27,13 @@ public:
         fluid_settings_setnum(settings, "synth.sample-rate", rate);
         fluid_settings_setnum(settings, "synth.gain", GAIN);
         fluid_settings_setint(settings, "synth.polyphony", POLYPHONY);
+        fluid_settings_setint(settings, "synth.midi-channels", CHANNELS);
         fluid_settings_setint(settings, "synth.chorus.active", 0);
         fluid_settings_setint(settings, "synth.reverb.active", 0);
         fluid_settings_setint(settings, "synth.threadsafe-api", 0); // otherwise it locks: only one thread at a time uses it here
         fluid_settings_setint(settings, "synth.lock-memory", 0);
         synth = new_fluid_synth(settings);
+        if (synth) fluid_synth_set_channel_type(synth, KEYBOARD + PERCUSSION, CHANNEL_TYPE_DRUM);
     }
     ~Synth()
     {
@@ -43,6 +46,8 @@ public:
         const int id = fluid_synth_sfload(synth, path.c_str(), 1);
         if (id == FLUID_FAILED) return false;
         fluid_sfont_t *bank = fluid_synth_get_sfont_by_id(synth, id);
+        fluid_synth_bank_select(synth, KEYBOARD + PERCUSSION, 128);
+        fluid_synth_program_change(synth, KEYBOARD + PERCUSSION, 0); // it was not for percussion when it was created
         brightPiano = fluid_sfont_get_preset(bank, 0, 0) && !fluid_sfont_get_preset(bank, 0, 1) ? 0 : 1;
         return true;
     }
@@ -50,7 +55,7 @@ public:
     // The bright acoustic piano is often chosen instead of the first one: a bank with a single piano plays both
     void setProgram(int channel, int program) noexcept
     {
-        fluid_synth_program_change(synth, channel, program == 1 && channel != PERCUSSION ? brightPiano : program);
+        fluid_synth_program_change(synth, channel, program == 1 && channel % KEYBOARD != PERCUSSION ? brightPiano : program);
     }
 
     void setReverb(int percent) noexcept
@@ -80,6 +85,13 @@ bool SynthOutput::canPlay(const std::string &bank)
 
 // ---- Messages ----
 
+// The program, and its bank
+static bool isInstrument(const MidiMessage &message)
+{
+    const int status = message.data[0] & 0xf0;
+    return status == 0xc0 || (status == 0xb0 && (message.data[1] == 0 || message.data[1] == 32));
+}
+
 SynthOutput::SynthOutput()
 {
     forgetChannels();
@@ -102,6 +114,11 @@ void SynthOutput::push(const Event &event) noexcept
 }
 
 void SynthOutput::send(const MidiMessage &message, Time when) noexcept { push({when, message, Event::Midi}); }
+bool SynthOutput::sendKey(const MidiMessage &message, float volume, Time when) noexcept
+{
+    push({when, message, Event::Key, volume});
+    return true;
+}
 void SynthOutput::silence() noexcept { push({0, {}, Event::Silence}); }
 bool SynthOutput::click(bool first, float volume, Time when) noexcept
 {
@@ -180,8 +197,9 @@ void SynthOutput::renderPart(float *samples, int frames) noexcept
 
 void SynthOutput::apply(const Event &event, Time now) noexcept
 {
-    const auto &data = event.message.data;
-    const int status = data[0] & 0xf0, channel = data[0] & 0x0f;
+    MidiMessage message = event.message;
+    auto &data = message.data;
+    const int status = data[0] & 0xf0, channel = (data[0] & 0x0f) + (event.kind == Event::Key ? KEYBOARD : 0);
     switch (event.kind)
     {
     case Event::Click:
@@ -195,27 +213,34 @@ void SynthOutput::apply(const Event &event, Time now) noexcept
     case Event::Silence:
         for (Channel &state : channels) state.controllers[PEDAL] = -1;
         if (!synth) return;
-        for (int i = 0; i < 16; i++)
+        for (int i = 0; i < CHANNELS; i++)
         {
             fluid_synth_cc(synth->synth, i, PEDAL, 0);
             fluid_synth_all_notes_off(synth->synth, i);
         }
         return;
+    case Event::Key:
+        if (status == 0xb0 && data[1] == VOLUME) data[1] = EXPRESSION; // a slider of the keyboard: on top of the volume chosen here
+        break;
     case Event::Midi:
         break;
     }
 
-    remember(event.message);
+    remember(message, channel);
+    const bool isForBoth = event.kind == Event::Midi && isInstrument(message);
+    if (isForBoth) remember(message, channel + KEYBOARD); // the keyboard has the instruments of the song
     if (!synth) return;
     fluid_synth_t *fluid = synth->synth;
+    if (event.kind == Event::Key && status == 0x90 && data[2] > 0)
+        fluid_synth_cc(fluid, channel, VOLUME, std::clamp(int(std::lround(90 * std::sqrt(event.volume))), 0, 127)); // twice as loud for 200%
     if (data[0] == 255)
     {
         // as fluid_synth_system_reset(), which allocates memory
-        for (int i = 0; i < 16; i++)
+        for (int i = 0; i < CHANNELS; i++)
         {
             fluid_synth_all_sounds_off(fluid, i);
             fluid_synth_cc(fluid, i, RESET_CONTROLLERS, 0);
-            fluid_synth_bank_select(fluid, i, 0);
+            fluid_synth_bank_select(fluid, i, i % KEYBOARD == PERCUSSION ? 128 : 0);
             fluid_synth_program_change(fluid, i, 0);
             fluid_synth_cc(fluid, i, VOLUME, 100);
             fluid_synth_cc(fluid, i, PAN, 64);
@@ -225,8 +250,16 @@ void SynthOutput::apply(const Event &event, Time now) noexcept
     else if (status == 0x90 && data[2] > 0) { if (now - event.when < MAX_DELAY) fluid_synth_noteon(fluid, channel, data[1], data[2]); }
     else if (status == 0x80 || status == 0x90) fluid_synth_noteoff(fluid, channel, data[1]);
     else if (status == 0xb0 && data[1] == ALL_NOTES_OFF) fluid_synth_all_notes_off(fluid, channel);
-    else if (status == 0xb0) fluid_synth_cc(fluid, channel, data[1], data[2]);
-    else if (status == 0xc0) synth->setProgram(channel, data[1]);
+    else if (status == 0xb0)
+    {
+        fluid_synth_cc(fluid, channel, data[1], data[2]);
+        if (isForBoth) fluid_synth_cc(fluid, channel + KEYBOARD, data[1], data[2]);
+    }
+    else if (status == 0xc0)
+    {
+        synth->setProgram(channel, data[1]);
+        if (isForBoth) synth->setProgram(channel + KEYBOARD, data[1]);
+    }
     else if (status == 0xa0) fluid_synth_key_pressure(fluid, channel, data[1], data[2]);
     else if (status == 0xd0) fluid_synth_channel_pressure(fluid, channel, data[1]);
     else if (status == 0xe0) fluid_synth_pitch_bend(fluid, channel, data[1] + 128 * data[2]);
@@ -241,10 +274,10 @@ void SynthOutput::forgetChannels() noexcept
     }
 }
 
-void SynthOutput::remember(const MidiMessage &message) noexcept
+void SynthOutput::remember(const MidiMessage &message, int number) noexcept
 {
     const auto &data = message.data;
-    Channel &channel = channels[data[0] & 0x0f];
+    Channel &channel = channels[std::size_t(number)];
     const int status = data[0] & 0xf0;
     if (data[0] == 255) forgetChannels();
     else if (status == 0xc0) channel.program = data[1];
@@ -255,7 +288,7 @@ void SynthOutput::remember(const MidiMessage &message) noexcept
 void SynthOutput::restoreChannels() noexcept
 {
     if (!synth) return;
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i < CHANNELS; i++)
     {
         const Channel &channel = channels[i];
         for (int controller = 0; controller < int(channel.controllers.size()); controller++)
@@ -273,7 +306,12 @@ void SynthOutput::dropMessages() noexcept
 {
     while (const Event *event = queue.front())
     {
-        if (event->kind == Event::Midi) remember(event->message);
+        const int channel = event->message.data[0] & 0x0f;
+        if (event->kind == Event::Midi)
+        {
+            remember(event->message, channel);
+            if (isInstrument(event->message)) remember(event->message, channel + KEYBOARD);
+        }
         else if (event->kind == Event::Silence) for (Channel &state : channels) state.controllers[PEDAL] = -1;
         queue.pop();
     }

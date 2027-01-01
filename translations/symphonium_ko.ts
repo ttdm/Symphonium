@@ -224,6 +224,18 @@
         <translation>소리(출력)</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>내 키보드 소리를 이 출력으로 듣기</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>피아노에서 직접 소리가 난다면 꺼 두세요. 모든 음이 두 번 들리게 됩니다.</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>내 키보드 음량</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>각 악기를 고유한 음색으로 연주</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> 초</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>내 키보드 연주를 출력으로 다시 보내기</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>악기</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>반음 단위</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>피아노에서 직접 소리가 나면 꺼 두세요</translation>
     </message>
     <message>
         <source>Pause</source>

@@ -122,6 +122,22 @@ private slots:
         QVERIFY(engine.takeEvents().empty());
     }
 
+    void keysHaveTheirOwnVolume()
+    {
+        FakeOutput output;
+        MidiEngine engine;
+        engine.setOutput(&output);
+        engine.setForwarding(true, 1.5);
+        receive(engine, {0x90, 60, 40});
+        receive(engine, {0x90, 62, 100}); // at most 127
+        receive(engine, {0x90, 60, 0});
+        receive(engine, {0xb0, 64, 50});
+        engine.setForwarding(true, 0);
+        receive(engine, {0x90, 64, 40}); // 0 would be a note off
+        QCOMPARE(output.messages(), std::vector<MidiMsg>({{0x90, 60, 60}, {0x90, 62, 127}, {0x90, 60, 0}, {0xb0, 64, 50}, {0x90, 64, 1}}));
+        QCOMPARE(int(engine.takeEvents()[0].message.data[2]), 40); // the one that is displayed and recorded
+    }
+
     void soundsAreNeverForwarded()
     {
         FakeOutput output;

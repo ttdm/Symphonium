@@ -143,6 +143,7 @@ private:
 
     void findMeasures();
     bool isForwarding = false; //what the engine knows
+    int sentKeyboardVolume = 100;
     Time engineTime = 0; //without its thread
     PlaybackSettings sentPlayback; //what the engine knows
     PlaybackSettings playback() const;

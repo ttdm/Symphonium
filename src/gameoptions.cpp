@@ -85,6 +85,7 @@ bool GameOptions::saveConfig()
     if (separateChannelsChoice) settings.setValue("separateChannelsChoice", *separateChannelsChoice);
     else settings.remove("separateChannelsChoice");
     settings.setValue("forwardKeyboard", forwardKeyboard);
+    settings.setValue("keyboardVolume", keyboardVolume);
     settings.setValue("language", language);
     settings.setValue("showLibrary", showLibrary);
     settings.setValue("windowGeometry", windowGeometry);
@@ -171,6 +172,7 @@ bool GameOptions::loadConfig()
     visibleTime = std::clamp(settings.value("visibleTime", visibleTime).toDouble(), 1., 20.);
     if (settings.contains("separateChannelsChoice")) separateChannelsChoice = settings.value("separateChannelsChoice").toBool();
     forwardKeyboard = settings.value("forwardKeyboard", forwardKeyboard).toBool();
+    keyboardVolume = std::clamp(settings.value("keyboardVolume", keyboardVolume).toInt(), 0, 200);
     language = settings.value("language").toString();
     showLibrary = settings.value("showLibrary", showLibrary).toBool();
     windowGeometry = settings.value("windowGeometry").toByteArray();

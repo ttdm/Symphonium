@@ -263,6 +263,7 @@ private slots:
     void noNoteIsStuckAfterClosing()
     {
         launch({song({{0, 0.01, 9, 60}})});
+        trigger("actionPreferences");
         child<QCheckBox>("forwardKeyboard")->setChecked(true);
         refresh();
         pressKey(70);
@@ -456,6 +457,32 @@ private slots:
         relaunch();
         trigger("actionPreferences");
         QVERIFY(child<QCheckBox>("separateChannels")->isChecked());
+    }
+
+    void keyboardIsHeardWithTheBuiltInSound()
+    {
+        launch({song({})});
+        trigger("actionPreferences");
+        QCheckBox *forward = child<QCheckBox>("forwardKeyboard");
+        QSlider *volume = child<QSlider>("keyboardVolume");
+        QVERIFY(!forward->isChecked() && !volume->isEnabled());
+        QComboBox *outputs = child<QComboBox>("midiOutput");
+        const auto choose = [&](int index) { outputs->setCurrentIndex(index); emit outputs->activated(index); };
+        choose(1); // the built-in sound
+        QVERIFY(forward->isChecked() && volume->isEnabled());
+        volume->setValue(150);
+        relaunch();
+        trigger("actionPreferences");
+        forward = child<QCheckBox>("forwardKeyboard");
+        outputs = child<QComboBox>("midiOutput");
+        QVERIFY(forward->isChecked());
+        QCOMPARE(child<QSlider>("keyboardVolume")->value(), 150);
+        forward->setChecked(false); // the choice of the user stays when another device does not change the sound
+        choose(1);
+        QVERIFY(!forward->isChecked());
+        forward->setChecked(true);
+        choose(outputs->count() - 1);
+        QVERIFY(!forward->isChecked()); // a piano makes its own sound
     }
 
     void bassHasItsOwnSound()

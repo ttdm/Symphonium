@@ -224,6 +224,18 @@
         <translation>Suara (keluaran)</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>Dengarkan keyboard saya lewat keluaran ini</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>Biarkan mati jika piano Anda berbunyi sendiri: setiap nada akan terdengar dua kali.</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>Volume keyboard saya</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Mainkan setiap instrumen dengan suaranya sendiri</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> dtk</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>Teruskan keyboard saya ke keluaran</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>Instrumen</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>Dalam seminada</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>Biarkan nonaktif jika piano Anda menghasilkan suara sendiri</translation>
     </message>
     <message>
         <source>Pause</source>

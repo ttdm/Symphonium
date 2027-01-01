@@ -105,7 +105,7 @@ public:
     void sync(std::function<void()> command); // the same, but waits for the end. Not from the engine itself
 
     void setOutput(SoundOutput *output); // waits until the previous one is not used anymore. Can be null
-    void setForwarding(bool on);         // send what is received to the output
+    void setForwarding(bool on, double volume = 1); // send what is received to the output
     void releaseForwarded();             // stop the notes of the keyboard, before changing a device
     void silenceOutput();
     void forgetDevice();                 // the output is a new device: send it the volumes and the instruments
@@ -151,7 +151,10 @@ private:
     bool isForwarding = false;
     std::set<std::pair<int, int>> forwardedNotes; // channel, note
     std::set<int> forwardedPedals;                // channels
+    double keyboardVolume = 1;
     void forward(const NoteEvent &event);
+    void deliverKey(MidiMessage message, Time when);
+    void releaseKeys();
     void read(NoteEvent &event);
 
     using Bytes = std::vector<std::uint8_t>;

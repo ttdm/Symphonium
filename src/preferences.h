@@ -16,6 +16,7 @@ class QComboBox;
 class QLabel;
 class QPushButton;
 class QScrollArea;
+class QSlider;
 class QVBoxLayout;
 
 class Preferences : public QDialog
@@ -51,7 +52,8 @@ private:
     QVBoxLayout *content;
     QList<QWidget *> sections;
     QComboBox *inputs, *outputs;
-    QCheckBox *separateChannels;
+    QCheckBox *forwardKeyboard, *separateChannels;
+    QSlider *keyboardVolume;
     QComboBox *bankChoice;
     SoundBankDownload *download;
     QLabel *bankMessage;

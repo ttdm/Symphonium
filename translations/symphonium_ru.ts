@@ -224,6 +224,18 @@
         <translation>Звук (выход)</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>Слышать мою клавиатуру через этот выход</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>Не включайте, если пианино звучит само: каждая нота будет слышна дважды.</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>Громкость моей клавиатуры</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Воспроизводить каждый инструмент его собственным звуком</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> с</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>Пересылать мою игру на выход</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>Инструмент</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>В полутонах</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>Не включайте, если ваше пианино звучит само</translation>
     </message>
     <message>
         <source>Pause</source>

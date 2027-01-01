@@ -224,6 +224,18 @@
         <translation>Âm thanh (đầu ra)</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>Nghe bàn phím của tôi qua đầu ra này</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>Hãy để tắt nếu đàn của bạn tự phát ra âm thanh: bạn sẽ nghe mỗi nốt hai lần.</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>Âm lượng bàn phím của tôi</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>Phát mỗi nhạc cụ bằng âm thanh riêng của nó</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> giây</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>Chuyển tiếp bàn phím của tôi đến đầu ra</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>Nhạc cụ</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>Tính bằng nửa cung</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>Hãy để tắt nếu đàn piano của bạn tự phát ra âm thanh</translation>
     </message>
     <message>
         <source>Pause</source>

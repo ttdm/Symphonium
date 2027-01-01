@@ -67,10 +67,11 @@ static bool isSameTake(PlaybackSettings a, const PlaybackSettings &b)
 
 void GameManager::sendSettings()
 {
-    if (isForwarding != restreamMIDIIn)
+    if (isForwarding != restreamMIDIIn || sentKeyboardVolume != options.keyboardVolume)
     {
         isForwarding = restreamMIDIIn;
-        engine.setForwarding(isForwarding);
+        sentKeyboardVolume = options.keyboardVolume;
+        engine.setForwarding(isForwarding, sentKeyboardVolume / 100.);
     }
     const PlaybackSettings current = playback();
     if (sentPlayback == current) return;

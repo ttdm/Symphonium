@@ -108,7 +108,7 @@ void MidiEngine::stop()
 {
     post([this]() {
         silenceSong();
-        release(forwardedNotes, forwardedPedals);
+        releaseKeys();
         isStopping = true;
     });
     if (!isRunning) return;
@@ -278,13 +278,28 @@ void MidiEngine::forward(const NoteEvent &event)
         if (isOn) forwardedPedals.insert(channel);
         else forwardedPedals.erase(channel);
     }
-    deliver(message.data, message.size, event.time);
+    deliverKey(message, event.time);
 }
 
-void MidiEngine::setForwarding(bool on)
+// A MIDI device has no other volume for the keys: they are pressed harder, or softer
+void MidiEngine::deliverKey(MidiMessage message, Time when)
 {
-    post([this, on]() {
-        if (isForwarding && !on) release(forwardedNotes, forwardedPedals); // their "note off" will not be forwarded
+    if (!output || output->sendKey(message, float(keyboardVolume), when)) return;
+    if ((message.data[0] & 0xf0) == 0x90 && message.data[2] > 0) message.data[2] = std::uint8_t(std::clamp(message.data[2] * keyboardVolume, 1., 127.));
+    deliver(message.data, message.size, when);
+}
+
+void MidiEngine::releaseKeys()
+{
+    for (const auto &[channel, note] : std::exchange(forwardedNotes, {})) deliverKey({{std::uint8_t(0x80 + channel), std::uint8_t(note), 0}, 3}, currentTime);
+    for (int channel : std::exchange(forwardedPedals, {})) deliverKey({{std::uint8_t(0xb0 + channel), 64, 0}, 3}, currentTime);
+}
+
+void MidiEngine::setForwarding(bool on, double volume)
+{
+    post([this, on, volume]() {
+        keyboardVolume = volume;
+        if (isForwarding && !on) releaseKeys(); // their "note off" will not be forwarded
         isForwarding = on;
     });
 }
@@ -295,14 +310,14 @@ void MidiEngine::setOutput(SoundOutput *newOutput)
 {
     sync([this, newOutput]() {
         silenceSong();
-        release(forwardedNotes, forwardedPedals);
+        releaseKeys();
         output = newOutput;
     });
 }
 
 void MidiEngine::releaseForwarded()
 {
-    post([this]() { release(forwardedNotes, forwardedPedals); });
+    post([this]() { releaseKeys(); });
 }
 
 void MidiEngine::silenceOutput()

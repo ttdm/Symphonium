@@ -118,6 +118,58 @@ private slots:
         QVERIFY(!FakeAudio::source);
     }
 
+    void keyboardIsSeparateFromTheSong()
+    {
+        SynthOutput synth;
+        synth.open(settings(all));
+        QTRY_COMPARE(synth.state(), SynthOutput::Playing);
+        listen(4800);
+        const auto loudness = [&](float volume) {
+            synth.sendKey(message(0x90, 60, 80), volume, time);
+            listen(4800);
+            const float result = peak(listen(4800));
+            synth.sendKey(message(0x80, 60), volume, time);
+            listen(RATE);
+            return result;
+        };
+        synth.send(message(0xb0, 7, 64), time); // the usual volume of a song
+        synth.send(message(0x90, 60, 80), time);
+        listen(4800);
+        const float song = peak(listen(4800));
+        synth.sendKey(message(0x90, 60, 80), 1, time);
+        synth.sendKey(message(0x80, 60), 1, time);
+        listen(RATE);
+        QVERIFY(std::abs(peak(listen(4800)) - song) < 0.05f * song); // the note of the song goes on
+        synth.send(message(0x80, 60), time);
+        listen(RATE);
+
+        const float normal = loudness(1);
+        QVERIFY(std::abs(normal / song - 2) < 0.15f);
+        QVERIFY(std::abs(loudness(2) / normal - 2) < 0.15f);
+        QVERIFY(loudness(0) < 1e-4f);
+        synth.send(message(0xb0, 7, 10), time);
+        QVERIFY(std::abs(loudness(1) / normal - 1) < 0.05f);
+
+        synth.send(message(0xc0, 33, 0, 2), time);
+        synth.sendKey(message(0x90, 60, 100), 1, time);
+        QCOMPARE(frequency(listen(RATE)), 200); // the instrument of the song
+        synth.silence();
+        listen(RATE);
+        QVERIFY(peak(listen(4800)) < 1e-4f);
+        synth.sendKey(message(0x99, 60, 100), 1, time);
+        QCOMPARE(frequency(listen(RATE)), 3000); // percussion
+        synth.send(message(255, 0, 0, 1), time); // another song
+        synth.silence();
+        listen(RATE);
+        synth.send(message(0xc9, 0, 0, 2), time);
+        synth.send(message(0x99, 60, 100), time);
+        QCOMPARE(frequency(listen(RATE)), 3000);
+        synth.silence();
+        listen(RATE);
+        synth.sendKey(message(0x99, 60, 100), 1, time);
+        QCOMPARE(frequency(listen(RATE)), 3000);
+    }
+
     // whatever the moment at which they arrive, two notes are separated by the same time as in the song
     void startsNotesOnTime_data()
     {

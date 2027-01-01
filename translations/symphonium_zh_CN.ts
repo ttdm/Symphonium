@@ -224,6 +224,18 @@
         <translation>声音（输出）</translation>
     </message>
     <message>
+        <source>Hear my keyboard through this output</source>
+        <translation>通过此输出听到我的键盘</translation>
+    </message>
+    <message>
+        <source>Leave it off if your piano makes its own sound: you would hear each note twice.</source>
+        <translation>如果您的钢琴自己会发声,请保持关闭:否则每个音会听到两次。</translation>
+    </message>
+    <message>
+        <source>Volume of my keyboard</source>
+        <translation>我的键盘音量</translation>
+    </message>
+    <message>
         <source>Play each instrument with its own sound</source>
         <translation>用各自的音色演奏每种乐器</translation>
     </message>
@@ -891,10 +903,6 @@
         <translation> 秒</translation>
     </message>
     <message>
-        <source>Replay my keyboard through the output</source>
-        <translation>将我的键盘演奏转发到输出</translation>
-    </message>
-    <message>
         <source>Instrument</source>
         <translation>乐器</translation>
     </message>
@@ -929,10 +937,6 @@
     <message>
         <source>In semitones</source>
         <translation>以半音为单位</translation>
-    </message>
-    <message>
-        <source>Leave it off if your piano makes its own sound</source>
-        <translation>如果您的钢琴自己会发声，请保持关闭</translation>
     </message>
     <message>
         <source>Pause</source>

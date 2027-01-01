@@ -133,10 +133,11 @@ void Theme::apply(QApplication &app)
         #reviewSummary, #reviewSummary > QWidget > QWidget { background: #202024; }
         #displayStudio, #displayStudio > QWidget > QWidget { background: #202024; }
         #displayStudio QLabel { background: transparent; }
-        #displayStudio QSlider { background: transparent; min-height: 24px; }
-        #displayStudio QSlider::groove:horizontal { background: #47474E; height: 4px; border-radius: 2px; }
-        #displayStudio QSlider::sub-page:horizontal { background: #F4F0E6; border-radius: 2px; }
-        #displayStudio QSlider::handle:horizontal { background: #F4F0E6; width: 16px; margin: -6px 0; border-radius: 8px; }
+        #displayStudio QSlider, #keyboardVolume { background: transparent; min-height: 24px; }
+        #displayStudio QSlider::groove:horizontal, #keyboardVolume::groove:horizontal { background: #47474E; height: 4px; border-radius: 2px; }
+        #displayStudio QSlider::sub-page:horizontal, #keyboardVolume::sub-page:horizontal { background: #F4F0E6; border-radius: 2px; }
+        #displayStudio QSlider::handle:horizontal, #keyboardVolume::handle:horizontal { background: #F4F0E6; width: 16px; margin: -6px 0; border-radius: 8px; }
+        #keyboardVolume::sub-page:horizontal:disabled, #keyboardVolume::handle:horizontal:disabled { background: #6A6A72; }
         #reviewSummary { border-right: 1px solid #2D2D32; }
         #reviewSummary QLabel { background: transparent; }
         QLabel[small="true"] { color: #A5A29B; font-size: 12px; }

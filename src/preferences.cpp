@@ -16,6 +16,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QSlider>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -69,6 +70,39 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
     addRow(midi, tr("Keyboard (input)"), inputs);
     addRow(midi, tr("Sound (output)"), outputs);
     midi->layout()->addWidget(softLabel(tr("Use the built-in sound if your keyboard has no speakers, or if you only want to listen to the songs.")));
+    forwardKeyboard = new QCheckBox(tr("Hear my keyboard through this output"));
+    forwardKeyboard->setObjectName("forwardKeyboard");
+    forwardKeyboard->setChecked(manager.options.forwardKeyboard);
+    midi->layout()->addWidget(forwardKeyboard);
+    midi->layout()->addWidget(softLabel(tr("Leave it off if your piano makes its own sound: you would hear each note twice.")));
+    keyboardVolume = new QSlider(Qt::Horizontal);
+    keyboardVolume->setObjectName("keyboardVolume");
+    keyboardVolume->setAccessibleName(tr("Volume of my keyboard"));
+    keyboardVolume->setRange(0, 200);
+    keyboardVolume->setPageStep(10);
+    keyboardVolume->setValue(manager.options.keyboardVolume);
+    keyboardVolume->setEnabled(manager.options.forwardKeyboard);
+    QLabel *percent = new QLabel(QString("%1%").arg(manager.options.keyboardVolume));
+    percent->setFixedWidth(percent->fontMetrics().horizontalAdvance("200%") + 4);
+    percent->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    QWidget *volume = new QWidget;
+    volume->setFixedWidth(270);
+    QHBoxLayout *volumeLayout = new QHBoxLayout(volume);
+    volumeLayout->setContentsMargins(0, 0, 0, 0);
+    volumeLayout->addWidget(keyboardVolume, 1);
+    volumeLayout->addWidget(percent);
+    addRow(midi, tr("Volume of my keyboard"), volume);
+    connect(forwardKeyboard, &QCheckBox::toggled, this, [this](bool checked) {
+        keyboardVolume->setEnabled(checked);
+        this->manager.restreamMIDIIn = checked;
+        this->manager.options.forwardKeyboard = checked;
+        this->manager.options.isConfigModified = true;
+    });
+    connect(keyboardVolume, &QSlider::valueChanged, this, [this, percent](int value) {
+        percent->setText(QString("%1%").arg(value));
+        this->manager.options.keyboardVolume = value;
+        this->manager.options.isConfigModified = true;
+    });
     separateChannels = new QCheckBox(tr("Play each instrument with its own sound"));
     separateChannels->setObjectName("separateChannels");
     updateSeparateChannels();
@@ -325,7 +359,9 @@ void Preferences::updateSeparateChannels()
 void Preferences::connectDevices()
 {
     manager.silence(); //on the previous device
+    const bool wasSynthUsed = manager.isSynthUsed();
     manager.connectRTMIDIobjects2ports(inputs->currentData().toInt(), outputs->currentData().toInt());
+    if (manager.isSynthUsed() != wasSynthUsed) forwardKeyboard->setChecked(!wasSynthUsed); //a piano plays its keys itself
     updateSeparateChannels();
     emit devicesChanged();
 }
