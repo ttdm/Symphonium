@@ -78,6 +78,15 @@ public:
     std::function<void()> takeReviewed = []() {}; //"reviewed" is a new one. Called by update()
     bool isReviewing() { return worker.isBusy(); } //"reviewed" will soon change
     void waitForReviews();
+    //Review mode: the song can be listened to again, with the results on its notes
+    static constexpr int REVIEW = 3; //gameMode
+    void startReview();
+    void showReview(); //after changing one of these
+    bool isOffsetRemoved = false; //show the timings without the usual difference of the player
+    bool isLevelReview = false; //show the volumes instead of the timings
+    int reviewedTrack = 0; //the only one whose results are shown, 0 for all of them
+    int shownTrack() const, shownTranspose() const; //those of the take in Review mode
+
     void reviewPreviousSession(); //the last take of the last time this song was played, if nothing was played since. Then "reviewed" may still be null
     std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
 
@@ -87,7 +96,7 @@ public:
     //Game Live Parameters (reset when closing the app)
     bool isMidiSelectedFileValid;
     bool isMIDIPlaying;
-    int gameMode; //0 : list to song, 1 : pratice song ; 2 : play song
+    int gameMode; //0 : list to song, 1 : pratice song ; 2 : play song ; 3 : review what was played
     int selectedTrack; // which track will be taken into account when checking inputs vs midifile
     int handsInplay; //0 : left hand, 1 : right hand, 2 both
     double RTFactor; //factor that is used to

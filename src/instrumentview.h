@@ -23,6 +23,7 @@ struct Scene
     bool hasSong = false;
     SharedNotes notes = std::make_shared<SongNotes>();
     SharedReview review; // null outside of the Review mode
+    bool isLevelReview = false; // the colors and the numbers show the volumes, not the timings
     double time = -2, visibleTime = 5; // in seconds
     int transpose = 0;
     int selectedTrack = 0; // 0 : all of them
@@ -61,19 +62,24 @@ protected:
 
     void readReview(const Scene &scene); // at the beginning of paint()
     const NoteResult *resultOf(size_t note) const { return note < results.size() ? results[note] : nullptr; } // null: not in what was played
-    const std::vector<const NoteResult *> &extraNotes() const { return extras; } // their played note exists
+    const std::vector<const NoteResult *> &extraNotes() const { return shownExtras; } // their played note exists
     const PlayedNote *playedNote(const NoteResult &result) const; // null if there is none
 
-    static bool isOff(const NoteResult &result); // too early or too late
-    static QColor colorOf(const NoteResult &result);
-    static QString timingText(const NoteResult &result); // empty if it is on time
+    bool isOff(const NoteResult &result) const; // too early or too late, or too quiet or too loud
+    bool isLate(const NoteResult &result) const { return !isLevelReview && isOff(result); } // or early
+    QColor colorOf(const NoteResult &result) const;
+    QString differenceText(const NoteResult &result) const; // in milliseconds, or the volume. Empty if it is right
     static QString noteName(int pitch);
     static void paintCross(QPainter *painter, const QPointF &center, qreal radius);
 
 private:
     SharedReview review;
     SharedNotes reviewedNotes;
-    std::vector<const NoteResult *> results, extras; // results: by note of the song
+    void sortResults(const Scene &scene);
+    bool isLevelReview = false;
+    std::vector<const NoteResult *> results, shownExtras; // results: by note of the song
+    std::vector<std::pair<const NoteResult *, int>> extras; // with the track that they look like
+    double valueOf(const NoteResult &result) const { return isLevelReview ? result.level : result.timing; }
 };
 
 #endif // INSTRUMENTVIEW_H

@@ -82,10 +82,10 @@ PlaybackSettings GameManager::playback() const
 {
     PlaybackSettings settings;
     settings.isPlaying = isMIDIPlaying;
-    settings.mode = gameMode;
+    settings.mode = gameMode == REVIEW ? int(PlaybackSettings::Listen) : gameMode;
     settings.track = selectedTrack;
     settings.speed = RTFactor;
-    settings.transpose = transpose;
+    settings.transpose = shownTranspose();
     settings.isLoopOn = isIntervalOn;
     settings.loopBegin = intInitTime;
     settings.loopEnd = intFinalTime;
@@ -448,6 +448,7 @@ void GameManager::update()
     // it update currPressedNotes which allow to display the pressed keys
     readMIDIin();
     worker.applyResults();
+    if (gameMode != REVIEW) review = nullptr;
 
     const double elapsed = qtime.nsecsElapsed()/1e9; //not in ms : at 250Hz, the truncation slows the song down
     qtime.restart();
@@ -511,6 +512,7 @@ void GameManager::reviewTakes()
             return [this, take]() {
                 if (take->take.notes != songNotes) return; //another song was chosen
                 reviewed = take;
+                showReview();
                 takeReviewed();
             };
         });
@@ -522,6 +524,29 @@ void GameManager::reviewTakes()
             saveFailed = true;
         };
     });
+}
+
+void GameManager::startReview()
+{
+    isMIDIPlaying = false;
+    gameMode = REVIEW;
+    silence(); //ends the take: its review will come soon
+    showReview();
+}
+
+void GameManager::showReview()
+{
+    if (gameMode != REVIEW || !reviewed) review = nullptr;
+    else if (isOffsetRemoved && !std::isnan(reviewed->summary.offset)) review = removeOffset(*reviewed->review, reviewed->summary.offset);
+    else review = reviewed->review;
+}
+
+int GameManager::shownTranspose() const { return gameMode == REVIEW && reviewed ? reviewed->take.transpose : transpose; }
+
+int GameManager::shownTrack() const
+{
+    if (gameMode != REVIEW || !reviewed) return selectedTrack;
+    return reviewed->take.track != -1 ? reviewed->take.track + 1 : reviewedTrack;
 }
 
 void GameManager::reviewPreviousSession()
@@ -544,6 +569,7 @@ void GameManager::reviewPreviousSession()
             for (const QString &name : damaged) notify(QObject::tr("This saved session is damaged, it was ignored: %1").arg(name));
             if (!take || reviewed || take->take.notes != songNotes) return;
             reviewed = take;
+            showReview();
             takeReviewed();
         };
     });

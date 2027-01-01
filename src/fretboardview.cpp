@@ -263,8 +263,8 @@ void FretboardView::paintNote(const SongNote &note, const Place &place, const No
     painter->drawRoundedRect(rect, 9 * scale, 9 * scale);
 
     const qreal textSize = std::min({30., target.height() * (isOpen ? 0.9 : 0.62), fretWidth * 0.5}) * scale;
-    //what was found, next to the number: the difference in milliseconds, or the note that was played instead
-    QString found = result ? timingText(*result) : QString();
+    //what was found, next to the number: the difference, or the note that was played instead
+    QString found = result ? differenceText(*result) : QString();
     if (result && result->kind == NoteKind::Uncertain) found = "?";
     if (result && result->kind == NoteKind::WrongPitch && played) found = noteName(played->pitch);
     const qreal foundSize = std::max(textSize * 0.6, std::min(textSize, 9.)), shift = found.isEmpty() ? 0 : std::min(rect.width() * 0.2, textSize * 1.4);

@@ -40,6 +40,9 @@ struct NoteResult
 // Real seconds. Up to ON_TIME the note is on time, beyond CLEARLY_OFF the difference is clear
 constexpr double ON_TIME = 0.05, CLEARLY_OFF = 0.1;
 
+// NoteResult::level, like the velocities
+constexpr double BALANCED = 15, CLEARLY_UNBALANCED = 30;
+
 struct Review
 {
     std::vector<PlayedNote> played;  // by time

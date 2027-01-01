@@ -104,6 +104,42 @@ private slots:
         QVERIFY(draw("bass4") == usual); // they come back
     }
 
+    void volumesInsteadOfTimings()
+    {
+        NoteResult loud = result(NoteKind::Correct, 0, 0, -0.2), quiet = result(NoteKind::Correct, 1, 1, 0.2), balanced = result(NoteKind::Correct, 2, 2, 0.2);
+        loud.level = 20;
+        quiet.level = -20;
+        balanced.level = 14;
+        const SharedReview all = review({loud, quiet, balanced}, {played(0.8, 36), played(2.4, 40), played(3.6, 43)});
+        for (const char *instrument : {"piano", "bass4"})
+        {
+            manager->isLevelReview = false;
+            const QImage timings = draw(instrument, all);
+            manager->isLevelReview = true;
+            const QImage volumes = draw(instrument, all);
+            QVERIFY(volumes != timings);
+            for (const QColor &color : {onTime, late, early}) QVERIFY(countColor(volumes, color) > 100);
+        }
+        manager->isLevelReview = false;
+    }
+
+    void onlyOneTrack()
+    {
+        load(*manager, writeMidi(sandbox->path("two.mid"), {{0, 1, 2, 60}, {1, 1, 2, 40}}, 2));
+        manager->songTime = 0.9;
+        manager->gameMode = GameManager::REVIEW;
+        const SharedReview both = review({result(NoteKind::Missed, 0), result(NoteKind::Correct, 1, 0, 0.1), result(NoteKind::Extra, -1, 1)}, {played(1.1, 40), played(2.5, 62)});
+        manager->selectedTrack = 0;
+        const int mistakes = countColor(draw("piano", both), mistake);
+        QVERIFY(mistakes > 50);
+        manager->selectedTrack = 1;
+        QVERIFY(countColor(draw("piano", both), late) < 10);
+        QVERIFY(countColor(draw("piano", both), mistake) > 50);
+        manager->selectedTrack = 2;
+        QVERIFY(countColor(draw("piano", both), late) > 100);
+        QCOMPARE(countColor(draw("piano", both), mistake), 0); // the extra note looks like the other track
+    }
+
     void playedTimeIsInSecondsOfTheSong() // the timing is in real seconds: only its text and its color are used
     {
         const auto late = [&](double time, double speed) {

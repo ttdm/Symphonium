@@ -37,8 +37,9 @@ void DisplayArea::getParamsFromManager(GameManager *manager)
     scene.review = manager->review;
     scene.time = manager->songTime;
     scene.visibleTime = options.visibleTime;
-    scene.transpose = manager->transpose;
-    scene.selectedTrack = manager->selectedTrack;
+    scene.transpose = manager->shownTranspose();
+    scene.selectedTrack = manager->shownTrack();
+    scene.isLevelReview = manager->isLevelReview;
     scene.isPlayMode = manager->gameMode == 2;
 
     scene.isLoopOn = manager->isIntervalOn;

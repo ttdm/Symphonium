@@ -588,6 +588,36 @@ static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::p
     return passages;
 }
 
+int closestTrack(const PlayedNote &played, const SongNotes &notes, int transpose, const std::function<bool(std::size_t)> &wasExpected)
+{
+    int track = -1;
+    double smallest = INFINITY;
+    for (std::size_t i = 0; i < notes.size(); i++)
+    {
+        const double distance = std::abs(notes[i].start - played.time) * 20 + std::abs(notes[i].transposed(transpose) - played.pitch); // 50 ms are worth a semitone
+        if (distance >= smallest || !wasExpected(i)) continue;
+        smallest = distance;
+        track = notes[i].track;
+    }
+    return track;
+}
+
+SharedReview removeOffset(const Review &review, double offset)
+{
+    auto moved = std::make_shared<Review>(review);
+    for (PlayedNote &note : moved->played)
+    {
+        note.time -= offset * note.speed;
+        note.end -= offset * note.speed;
+    }
+    for (NoteResult &result : moved->results)
+    {
+        result.timing -= offset;
+        result.trend -= offset;
+    }
+    return moved;
+}
+
 ReviewSummary summarize(const Take &take, const Review &review, const std::vector<ReviewSummary::Bar> &bars)
 {
     ReviewSummary summary;

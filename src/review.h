@@ -7,6 +7,9 @@
 #include "reviewresult.h"
 #include "songnotes.h"
 
+#include <cstddef>
+#include <functional>
+
 // What was played in one go: a jump, a turn of the loop, another track or another transposition starts a new take.
 // A pause does not, as the times are those of the song.
 struct Take
@@ -22,6 +25,12 @@ struct Take
 // Percussion is expected only if its track is chosen, like in the Learn mode.
 // A played note without result is not a mistake: outside of the take, for another track, or too unclear.
 SharedReview reviewTake(const Take &take);
+
+// The same review as if the player had been "offset" real seconds earlier
+SharedReview removeOffset(const Review &review, double offset);
+
+// The track that an extra note looks like, among the notes that were expected. -1 if there is none
+int closestTrack(const PlayedNote &played, const SongNotes &notes, int transpose, const std::function<bool(std::size_t)> &wasExpected);
 
 struct ReviewSummary
 {

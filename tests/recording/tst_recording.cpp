@@ -166,6 +166,45 @@ private slots:
         QCOMPARE(reviews, 0);
     }
 
+    void reviewMode()
+    {
+        startPlayMode(song());
+        m->transpose = 2;
+        m->seek(0);
+        playAll(0, 8, 0.1, 2);
+        m->startReview(); // ends the take
+        QVERIFY(!m->isMIDIPlaying);
+        QVERIFY(!m->review);
+        m->waitForReviews();
+        QVERIFY(m->review);
+        QCOMPARE(m->review, m->reviewed->review);
+
+        m->isOffsetRemoved = true;
+        m->showReview();
+        QVERIFY(std::abs(m->review->results[0].timing) < 0.005);
+        QVERIFY(std::abs(m->review->played[0].time - 1) < 0.005);
+        m->isOffsetRemoved = false;
+        m->showReview();
+        QCOMPARE(m->review, m->reviewed->review);
+
+        // The settings of the take are shown and heard, even if they were changed since
+        m->transpose = 0;
+        m->selectedTrack = 0;
+        QCOMPARE(m->shownTranspose(), 2);
+        QCOMPARE(m->shownTrack(), 1);
+        RtMidiOut::clearSent();
+        m->isMIDIPlaying = true;
+        m->seek(0.9);
+        play(*m, 0.3);
+        QCOMPARE(notesOn(RtMidiOut::sent()), (std::map<int, int>{{62, 1}, {50, 1}}));
+        QVERIFY(m->reviewed->take.played.size() == 8);
+
+        m->gameMode = 0;
+        m->update();
+        QVERIFY(!m->review);
+        QCOMPARE(m->shownTranspose(), 0);
+    }
+
     void withTheThread()
     {
         m->startEngine();
