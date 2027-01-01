@@ -476,21 +476,15 @@ void Symphonium::on_libraryTableWidget_itemSelectionChanged()
     trackSelectionWidgetAddAction = ui->toolBar->insertWidget(trackSelectionFollowingWidgetAction,trackCombo);
     connect(trackCombo, SIGNAL(activated(int)), this, SLOT(selectTrackMode(int)));
 
-    int minutes = std::floor(manager.songDuration/60.0);
-    int seconds = manager.songDuration - 60 * minutes;
-
-    intervalBeginTime->setMinimumTime(QTime(0,0,0));
-    intervalBeginTime->setTime(QTime(0,0,0));
-    intervalEndTime->setMinimumTime(QTime(0,0,1));
-    intervalEndTime->setMaximumTime(QTime(0,minutes,seconds));
-    intervalEndTime->setTime(QTime(0,minutes,seconds));
-
-    //minus 1sec properly :
-    if (seconds == 0) { seconds = 59; minutes--; }
-    else seconds--;
-    intervalBeginTime->setMaximumTime(QTime(0,minutes,seconds));
-
-
+    //by default the interval is the whole song, rounded up to the next second
+    const QTime zero(0,0,0);
+    const QTime songEnd = zero.addSecs(std::max(1, (int)std::ceil(manager.songDuration)));
+    intervalBeginTime->setMinimumTime(zero);
+    intervalBeginTime->setTime(zero);
+    intervalEndTime->setMinimumTime(zero.addSecs(1));
+    intervalEndTime->setMaximumTime(songEnd);
+    intervalEndTime->setTime(songEnd);
+    intervalBeginTime->setMaximumTime(songEnd.addSecs(-1));
 }
 
 Symphonium::~Symphonium()
@@ -776,13 +770,13 @@ void Symphonium::restreamMIDIin(int state)
 
 void Symphonium::intervalBeginTimeChanged(QTime t)
 {
-    manager.intInitTime = 60 * t.minute() + t.second();
-    intervalEndTime->setMinimumTime(QTime(0,t.minute(),t.second()+1));
+    manager.intInitTime = QTime(0,0,0).secsTo(t);
+    intervalEndTime->setMinimumTime(t.addSecs(1));
 }
 void Symphonium::intervalEndTimeChanged(QTime t)
 {
-    manager.intFinalTime = 60 * t.minute() + t.second();
-    intervalBeginTime->setMaximumTime(QTime(0,t.minute(),t.second()-1));
+    manager.intFinalTime = QTime(0,0,0).secsTo(t);
+    intervalBeginTime->setMaximumTime(t.addSecs(-1));
 }
 
 
