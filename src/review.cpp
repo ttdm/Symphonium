@@ -523,7 +523,7 @@ static double mistakes(const NoteResult &result)
     return std::isnan(result.timing) ? 0 : std::min(std::abs(result.timing - result.trend) / 0.15, 1.);
 }
 
-static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::pair<double, const NoteResult *>> &results, const std::vector<Bar> &bars, double end)
+static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::pair<double, const NoteResult *>> &results, const std::vector<ReviewSummary::Bar> &bars, double end)
 {
     std::vector<ReviewSummary::Passage> slices;
     if (results.empty()) return slices;
@@ -531,7 +531,7 @@ static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::p
         if (!slices.empty()) slices.back().end = begin;
         slices.push_back({begin, end, number, number, 0, 0, 0, 0, 0, 0});
     };
-    for (const Bar &bar : bars) add(bar.time, bar.number);
+    for (const ReviewSummary::Bar &bar : bars) add(bar.time, bar.number);
     if (bars.empty()) for (double time = std::floor(results.front().first / 4) * 4; time < end; time += 4) add(time, -1);
     if (slices.empty()) return slices;
 
@@ -588,7 +588,7 @@ static std::vector<ReviewSummary::Passage> findPassages(const std::vector<std::p
     return passages;
 }
 
-ReviewSummary summarize(const Take &take, const Review &review, const std::vector<Bar> &bars)
+ReviewSummary summarize(const Take &take, const Review &review, const std::vector<ReviewSummary::Bar> &bars)
 {
     ReviewSummary summary;
     const std::vector<Expected> expected = keyPresses(take);

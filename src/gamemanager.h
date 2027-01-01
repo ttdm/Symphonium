@@ -11,8 +11,10 @@
 #include "gameoptions.h"
 #include "midiengine.h"
 #include "midiportoutput.h"
-#include "reviewresult.h"
+#include "recorder.h"
+#include "review.h"
 #include "songnotes.h"
+#include "worker.h"
 
 #include <QElapsedTimer>
 #include <functional>
@@ -23,6 +25,15 @@
 
 
 struct Measure { double time; int number; int beats; }; //start of the measure, in seconds
+
+//A take that was compared with the song
+struct ReviewedTake
+{
+    Take take;
+    TakeEnd reason;
+    SharedReview review; //never null
+    ReviewSummary summary;
+};
 
 class GameManager
 {
@@ -62,6 +73,10 @@ public:
 
     SharedNotes songNotes = std::make_shared<SongNotes>(); //of the midifile
     SharedReview review; //what the Review mode displays, about songNotes. Null outside of this mode
+    std::shared_ptr<const ReviewedTake> reviewed; //the last take of this song, null if there is none
+    std::function<void()> takeReviewed = []() {}; //"reviewed" is a new one. Called by update()
+    bool isReviewing() { return worker.isBusy(); } //"reviewed" will soon change
+    void waitForReviews();
     std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
 
     //Game live and moving variables
@@ -112,6 +127,14 @@ private:
     int jump = 0, restarts = 0; //see SongPosition
     void readPosition();
     void songRestarted();
+
+    //what is played in Play mode, for the review
+    Recorder recorder;
+    SongPosition readRecording();
+    void startTake();
+    void stopTake();
+    void reviewTakes(); //those that are finished
+    Worker worker;
 
     bool isInInterval(double time) const;
 

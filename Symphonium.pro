@@ -62,7 +62,8 @@ SOURCES += \
     src/songnotes.cpp \
     src/symphonium.cpp \
     src/theme.cpp \
-    src/widgets.cpp
+    src/widgets.cpp \
+    src/worker.cpp
 
 HEADERS += \
     libs/MIDIFile/include/Binasc.h \
@@ -93,7 +94,8 @@ HEADERS += \
     src/soundoutput.h \
     src/symphonium.h \
     src/theme.h \
-    src/widgets.h
+    src/widgets.h \
+    src/worker.h
 
 FORMS += \
     src/symphonium.ui

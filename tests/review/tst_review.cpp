@@ -593,7 +593,7 @@ private slots:
     void passages()
     {
         const SongNotes notes = scale(160); //40 s, measures of 2 s
-        std::vector<Bar> bars;
+        std::vector<ReviewSummary::Bar> bars;
         for (int i = 0; i < 20; i++) bars.push_back({i * 2., i + 1});
         std::vector<PlayedNote> played;
         for (size_t i = 0; i < notes.size(); i++)

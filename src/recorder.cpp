@@ -104,6 +104,7 @@ void Recorder::follow(const SongPosition &position, double time)
     if (restarts == -1) restarts = position.restarts;
     if (position.restarts > restarts) restart(position.restarts);
 
+    if (position.speed > 0) settings.speed = position.speed;
     const double late = LATE * settings.speed;
     if (isOpen && time >= lastTime() + late && time < settings.end(duration)) keep(close(time)); // the song will restart much later
     if (previous && settings.end(duration) - lastTime() + time - settings.restarted(duration, INFINITY) >= late) keep(*std::exchange(previous, std::nullopt));
