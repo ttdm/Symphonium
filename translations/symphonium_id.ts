@@ -47,8 +47,8 @@
         <translation>+ Folder</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>Tidak ada file MIDI di folder &quot;%1&quot;.</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>Tidak ada lagu di folder &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>File saya</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>Tambahkan file MIDI</translation>
+        <source>Add songs</source>
+        <translation>Tambahkan lagu</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>File MIDI (*.mid *.midi *.MID *.MIDI);;Semua file (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>Lagu (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>Tambahkan folder file MIDI</translation>
+        <source>All files</source>
+        <translation>Semua file</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>Bukan file MIDI yang valid: %1</translation>
+        <source>Add a folder of songs</source>
+        <translation>Tambahkan folder lagu</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>Bukan file yang valid: %1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>Tidak dapat terhubung ke keyboard MIDI ini. Silakan pilih perangkat lain.</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>Tidak dapat membaca file MIDI ini.</translation>
+        <source>Unable to read this file.</source>
+        <translation>Tidak dapat membaca file ini.</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>Tidak dapat menyimpan pengaturan Anda di %1</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>Tambahkan file MIDI untuk memulai</translation>
+        <source>Add songs to start</source>
+        <translation>Tambahkan lagu untuk memulai</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>Anda memerlukan perangkat MIDI untuk mempelajari atau memainkan lagu.</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>Tambahkan file MIDI ke pustaka terlebih dahulu.</translation>
+        <source>Add songs to the library first.</source>
+        <translation>Tambahkan lagu ke pustaka terlebih dahulu.</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>

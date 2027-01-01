@@ -47,8 +47,8 @@
         <translation>+ 폴더</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>&quot;%1&quot; 폴더에 MIDI 파일이 없습니다.</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>&quot;%1&quot; 폴더에 곡이 없습니다.</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>내 파일</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>MIDI 파일 추가</translation>
+        <source>Add songs</source>
+        <translation>곡 추가</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>MIDI 파일 (*.mid *.midi *.MID *.MIDI);;모든 파일 (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>곡 (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>MIDI 파일 폴더 추가</translation>
+        <source>All files</source>
+        <translation>모든 파일</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>올바른 MIDI 파일이 아님: %1</translation>
+        <source>Add a folder of songs</source>
+        <translation>곡 폴더 추가</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>올바른 파일이 아님: %1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>이 MIDI 키보드에 연결할 수 없습니다. 다른 장치를 선택하세요.</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>이 MIDI 파일을 읽을 수 없습니다.</translation>
+        <source>Unable to read this file.</source>
+        <translation>이 파일을 읽을 수 없습니다.</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>%1에 설정을 저장할 수 없습니다</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>시작하려면 MIDI 파일을 추가하세요</translation>
+        <source>Add songs to start</source>
+        <translation>시작하려면 곡을 추가하세요</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>곡을 배우거나 연주하려면 MIDI 장치가 필요합니다.</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>먼저 라이브러리에 MIDI 파일을 추가하세요.</translation>
+        <source>Add songs to the library first.</source>
+        <translation>먼저 라이브러리에 곡을 추가하세요.</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>

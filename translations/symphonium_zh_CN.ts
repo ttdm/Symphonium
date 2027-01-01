@@ -47,8 +47,8 @@
         <translation>+ 文件夹</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>文件夹“%1”中没有 MIDI 文件。</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>文件夹“%1”中没有乐曲。</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>我的文件</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>添加 MIDI 文件</translation>
+        <source>Add songs</source>
+        <translation>添加乐曲</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>MIDI 文件 (*.mid *.midi *.MID *.MIDI);;所有文件 (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>乐曲 (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>添加 MIDI 文件夹</translation>
+        <source>All files</source>
+        <translation>所有文件</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>不是有效的 MIDI 文件：%1</translation>
+        <source>Add a folder of songs</source>
+        <translation>添加乐曲文件夹</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>不是有效的文件：%1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>无法连接到此 MIDI 键盘。请选择其他设备。</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>无法读取此 MIDI 文件。</translation>
+        <source>Unable to read this file.</source>
+        <translation>无法读取此文件。</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>无法将设置保存到 %1</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>添加 MIDI 文件以开始</translation>
+        <source>Add songs to start</source>
+        <translation>添加乐曲以开始</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>学习或弹奏乐曲需要 MIDI 设备。</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>请先将 MIDI 文件添加到曲库。</translation>
+        <source>Add songs to the library first.</source>
+        <translation>请先将乐曲添加到曲库。</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>

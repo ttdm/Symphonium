@@ -64,7 +64,7 @@ If Qt is not translated in this language, also add a `qtbase_<language>.ts`, lik
 
 ### First steps inside the soft
 
-1. Add MIDI files (".mid") or a folder with the buttons below the library, on the left.
+1. Add MIDI files (".mid"), Guitar Pro files (".gp3", ".gp4", ".gp5", ".gpx", ".gp") or a folder with the buttons below the library, on the left.
 
 2. Choose your MIDI devices in "File > MIDI devices...". Without any MIDI device, you can only watch the notes fall on the keyboard in the "Listen" mode.
 

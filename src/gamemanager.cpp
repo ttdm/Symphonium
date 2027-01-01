@@ -1,4 +1,5 @@
 #include "gamemanager.h"
+#include "guitarpro.h"
 
 #include <QDebug>
 #include <QRegularExpression>
@@ -203,7 +204,15 @@ bool GameManager::readMIDIFile(smf::MidiFile &midifile, const QString &path)
 {
     midifile.clear();
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly) || file.peek(4) != "MThd") return false;
+    if (!file.open(QIODevice::ReadOnly)) return false;
+    const QByteArray beginning = file.peek(32);
+    if (GuitarPro::isGuitarPro(beginning))
+    {
+        //do not read every archive of a folder
+        if (beginning.startsWith("PK") && !path.endsWith(".gp", Qt::CaseInsensitive)) return false;
+        return GuitarPro::read(file.readAll(), midifile);
+    }
+    if (!beginning.startsWith("MThd")) return false;
     std::istringstream content(file.readAll().toStdString());
     return midifile.read(content);
 }
@@ -302,7 +311,7 @@ void GameManager::selectMIDIFile(QString path)
     songNotes = std::make_shared<SongNotes>();
     if ( !success )
     {
-        notify(QObject::tr("Unable to read this MIDI file."));
+        notify(QObject::tr("Unable to read this file."));
             return;
     }
 

@@ -15,7 +15,8 @@ static const QColor wood(58, 42, 30), openStrings(31, 31, 33), fretColor(185, 18
 
 FretboardView::FretboardView(const Instrument &instrument) : instrument(instrument)
 {
-    for (const Instrument::String &string : instrument.strings) tuning.push_back(string.pitch);
+    for (const Instrument::String &string : instrument.strings) usualTuning.push_back(string.pitch);
+    tuning = usualTuning;
 }
 
 void FretboardView::paint(QPainter *painter, const QSize &size, const Scene &scene)
@@ -38,7 +39,9 @@ void FretboardView::findNotePlaces()
     placedNotes = scene->notes;
     placedTranspose = scene->transpose;
     placedTrack = scene->selectedTrack;
-    places = findPlaces(*placedNotes, tuning, Instrument::maxFret, placedTranspose, placedTrack - 1);
+    Fingering fingering = findFingering(*placedNotes, usualTuning, Instrument::maxFret, placedTranspose, placedTrack - 1);
+    tuning = std::move(fingering.tuning);
+    places = std::move(fingering.places);
 
     unreachable = 0;
     int lowest = Instrument::maxFret, highest = 0;
@@ -166,7 +169,7 @@ void FretboardView::paintNeck()
         const Instrument::String &string = instrument.strings[i];
         const qreal thickness = 5 - i * 3. / instrument.strings.size();
         painter->fillRect(QRectF(namesWidth, stringY(i) - thickness / 2, right - namesWidth, thickness), string.color);
-        paintText({namesWidth / 2, stringY(i)}, names[string.pitch % 12], 17, string.color);
+        paintText({namesWidth / 2, stringY(i)}, names[tuning[i] % 12], 17, string.color);
     }
 }
 

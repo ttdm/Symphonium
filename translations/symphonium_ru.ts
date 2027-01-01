@@ -47,8 +47,8 @@
         <translation>+ Папка</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>В папке «%1» нет MIDI-файлов.</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>В папке «%1» нет произведений.</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>Мои файлы</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>Добавить MIDI-файлы</translation>
+        <source>Add songs</source>
+        <translation>Добавить произведения</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>MIDI-файлы (*.mid *.midi *.MID *.MIDI);;Все файлы (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>Произведения (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>Добавить папку с MIDI-файлами</translation>
+        <source>All files</source>
+        <translation>Все файлы</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>Недопустимый MIDI-файл: %1</translation>
+        <source>Add a folder of songs</source>
+        <translation>Добавить папку с произведениями</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>Недопустимый файл: %1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>Не удалось подключиться к этой MIDI-клавиатуре. Выберите другое устройство.</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>Не удалось прочитать этот MIDI-файл.</translation>
+        <source>Unable to read this file.</source>
+        <translation>Не удалось прочитать этот файл.</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>Не удалось сохранить настройки в %1</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>Добавьте MIDI-файлы, чтобы начать</translation>
+        <source>Add songs to start</source>
+        <translation>Добавьте произведения, чтобы начать</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>Чтобы учить или играть произведение, нужно MIDI-устройство.</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>Сначала добавьте MIDI-файлы в библиотеку.</translation>
+        <source>Add songs to the library first.</source>
+        <translation>Сначала добавьте произведения в библиотеку.</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>

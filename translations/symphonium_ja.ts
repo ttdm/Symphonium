@@ -47,8 +47,8 @@
         <translation>+ フォルダー</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>フォルダー「%1」に MIDI ファイルがありません。</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>フォルダー「%1」に曲がありません。</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>マイファイル</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>MIDI ファイルを追加</translation>
+        <source>Add songs</source>
+        <translation>曲を追加</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>MIDI ファイル (*.mid *.midi *.MID *.MIDI);;すべてのファイル (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>曲 (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>MIDI ファイルのフォルダーを追加</translation>
+        <source>All files</source>
+        <translation>すべてのファイル</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>有効な MIDI ファイルではありません: %1</translation>
+        <source>Add a folder of songs</source>
+        <translation>曲のフォルダーを追加</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>有効なファイルではありません: %1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>この MIDI キーボードに接続できません。別のデバイスを選んでください。</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>この MIDI ファイルを読み込めません。</translation>
+        <source>Unable to read this file.</source>
+        <translation>このファイルを読み込めません。</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>設定を %1 に保存できません</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>MIDI ファイルを追加して始めましょう</translation>
+        <source>Add songs to start</source>
+        <translation>曲を追加して始めましょう</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>曲を練習または演奏するには MIDI デバイスが必要です。</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>まずライブラリに MIDI ファイルを追加してください。</translation>
+        <source>Add songs to the library first.</source>
+        <translation>まずライブラリに曲を追加してください。</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>

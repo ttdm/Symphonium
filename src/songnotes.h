@@ -16,6 +16,10 @@ struct SongNote
     int channel = 0;   // 0 to 15
     int velocity = 64; // 1 to 127
 
+    // Only if the file gives them, like Guitar Pro. Otherwise findPlaces() chooses them.
+    int string = -1, fret = -1; // string 0 is the lowest
+    int stringCount = 0;        // of the instrument of the track
+
     bool isPercussion() const { return channel == 9; }
     int transposed(int semitones) const { return isPercussion() ? pitch : pitch + semitones; } // like GameManager::transposed()
 };
@@ -27,6 +31,9 @@ using SharedNotes = std::shared_ptr<const SongNotes>;
 
 // doTimeAnalysis() and linkNotePairs() must have been called
 SharedNotes readNotes(smf::MidiFile &midifile);
+
+// Write in the MIDI file where a note is played, for readNotes(). Other software ignores it.
+void addPlace(smf::MidiFile &midifile, int track, int tick, int pitch, int string, int stringCount, int fret);
 
 // The first track with one of these General MIDI sounds (from 0), -1 if there is none
 int findTrack(smf::MidiFile &midifile, int firstProgram, int lastProgram);

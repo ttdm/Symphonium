@@ -567,7 +567,7 @@ void Symphonium::selectSong(const QString &path)
 void Symphonium::updateWelcome()
 {
     welcome->setVisible(!manager.isMidiSelectedFileValid);
-    welcomeText->setText(library->isEmpty() ? tr("Add MIDI files to start") : tr("Choose a song in the library"));
+    welcomeText->setText(library->isEmpty() ? tr("Add songs to start") : tr("Choose a song in the library"));
     QPalette palette = welcomeText->palette(); //readable on the background chosen by the user
     palette.setColor(QPalette::WindowText, manager.options.backgroundColor.lightness() > 128 ? Theme::window : Theme::ivory);
     welcomeText->setPalette(palette);
@@ -625,7 +625,7 @@ void Symphonium::on_actionPlay_Pause_triggered()
 {
     if (!manager.isMidiSelectedFileValid)
     {
-        showMessage(library->isEmpty() ? tr("Add MIDI files to the library first.") : tr("Choose a song in the library first."));
+        showMessage(library->isEmpty() ? tr("Add songs to the library first.") : tr("Choose a song in the library first."));
         return;
     }
     manager.isMIDIPlaying = !manager.isMIDIPlaying;

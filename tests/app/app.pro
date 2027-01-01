@@ -7,10 +7,10 @@ DESTDIR = $$OUT_PWD/../lib
 
 APP = $$PWD/../..
 SOURCES += $$files($$APP/libs/MIDIFile/src/*.cpp) \
-    $$APP/src/displayarea.cpp $$APP/src/fingering.cpp $$APP/src/fretboardview.cpp $$APP/src/instrument.cpp $$APP/src/instrumentview.cpp $$APP/src/pianoview.cpp $$APP/src/songnotes.cpp \
+    $$APP/src/displayarea.cpp $$APP/src/fingering.cpp $$APP/src/fretboardview.cpp $$APP/src/guitarpro.cpp $$APP/src/guitarprobinary.cpp $$APP/src/guitarprocontainers.cpp $$APP/src/guitarproxml.cpp $$APP/src/instrument.cpp $$APP/src/instrumentview.cpp $$APP/src/pianoview.cpp $$APP/src/songnotes.cpp \
     $$APP/src/gamemanager.cpp $$APP/src/gameoptions.cpp $$APP/src/symphonium.cpp \
     $$APP/src/librarypanel.cpp $$APP/src/preferences.cpp $$APP/src/language.cpp $$APP/src/theme.cpp $$APP/src/widgets.cpp
-HEADERS += $$APP/src/displayarea.h $$APP/src/fingering.h $$APP/src/fretboardview.h $$APP/src/instrument.h $$APP/src/instrumentview.h $$APP/src/pianoview.h $$APP/src/songnotes.h \
+HEADERS += $$APP/src/displayarea.h $$APP/src/fingering.h $$APP/src/fretboardview.h $$APP/src/guitarpro.h $$APP/src/guitarproscore.h $$APP/src/instrument.h $$APP/src/instrumentview.h $$APP/src/pianoview.h $$APP/src/songnotes.h \
     $$APP/src/gamemanager.h $$APP/src/gameoptions.h $$APP/src/symphonium.h \
     $$APP/src/librarypanel.h $$APP/src/preferences.h $$APP/src/language.h $$APP/src/theme.h $$APP/src/widgets.h
 FORMS += $$APP/src/symphonium.ui

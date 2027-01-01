@@ -143,6 +143,53 @@ std::vector<Place> findPlaces(const SongNotes &notes, const std::vector<int> &tu
     return places;
 }
 
+// Pitch of the open strings according to the notes, empty if they do not tell it, or if it is for another instrument.
+// first: the string of the instrument for the lowest one of the file (a 4-string song may be played on a 5-string bass).
+static std::vector<int> tuningOfTheSong(const SongNotes &notes, const std::vector<int> &tuning, int track, int &first)
+{
+    static const int farthest = 7; // semitones between the usual tuning of a string and the one of the song
+    std::map<int, int> strings;
+    int count = 0;
+    for (const SongNote &note : notes)
+    {
+        if ((track != -1 && note.track != track) || note.isPercussion()) continue;
+        if (note.string < 0 || (count != 0 && note.stringCount != count)) return {};
+        count = note.stringCount;
+        const int open = note.pitch - note.fret;
+        if (strings.insert({note.string, open}).first->second != open) return {}; // several tunings
+    }
+    if (count == 0 || count > int(tuning.size())) return {};
+
+    std::vector<int> best;
+    int closest = std::numeric_limits<int>::max();
+    for (int offset = 0; offset + count <= int(tuning.size()); offset++)
+    {
+        std::vector<int> candidate = tuning;
+        int distance = 0;
+        for (const auto &[string, open] : strings)
+        {
+            if (string >= count || std::abs(open - tuning[offset + string]) > farthest) { distance = -1; break; }
+            distance += std::abs(open - tuning[offset + string]);
+            candidate[offset + string] = open;
+        }
+        if (distance >= 0 && distance < closest) { closest = distance; best = candidate; first = offset; }
+    }
+    return best;
+}
+
+Fingering findFingering(const SongNotes &notes, const std::vector<int> &tuning, int maxFret, int transpose, int track)
+{
+    int first = 0;
+    const std::vector<int> songTuning = tuningOfTheSong(notes, tuning, track, first);
+    if (songTuning.empty()) return {tuning, findPlaces(notes, tuning, maxFret, transpose, track)};
+    if (transpose != 0) return {songTuning, findPlaces(notes, songTuning, maxFret, transpose, track)};
+
+    Fingering fingering{songTuning, std::vector<Place>(notes.size())};
+    for (size_t i = 0; i < notes.size(); i++)
+        if ((track == -1 || notes[i].track == track) && !notes[i].isPercussion() && notes[i].fret <= maxFret) fingering.places[i] = {first + notes[i].string, notes[i].fret};
+    return fingering;
+}
+
 Place closestPlace(int pitch, const std::vector<int> &tuning, int maxFret, Place hand)
 {
     Place best;

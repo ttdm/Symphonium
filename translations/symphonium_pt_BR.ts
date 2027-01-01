@@ -47,8 +47,8 @@
         <translation>+ Pasta</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>Nenhum arquivo MIDI na pasta &quot;%1&quot;.</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>Nenhuma música na pasta &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>Meus arquivos</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>Adicionar arquivos MIDI</translation>
+        <source>Add songs</source>
+        <translation>Adicionar músicas</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>Arquivos MIDI (*.mid *.midi *.MID *.MIDI);;Todos os arquivos (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>Músicas (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>Adicionar uma pasta de arquivos MIDI</translation>
+        <source>All files</source>
+        <translation>Todos os arquivos</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>Arquivo MIDI inválido: %1</translation>
+        <source>Add a folder of songs</source>
+        <translation>Adicionar uma pasta de músicas</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>Arquivo inválido: %1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>Não foi possível conectar a este teclado MIDI. Escolha outro dispositivo.</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>Não foi possível ler este arquivo MIDI.</translation>
+        <source>Unable to read this file.</source>
+        <translation>Não foi possível ler este arquivo.</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>Não foi possível salvar suas configurações em %1</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>Adicione arquivos MIDI para começar</translation>
+        <source>Add songs to start</source>
+        <translation>Adicione músicas para começar</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>Você precisa de um dispositivo MIDI para aprender ou tocar uma música.</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>Adicione primeiro arquivos MIDI à biblioteca.</translation>
+        <source>Add songs to the library first.</source>
+        <translation>Adicione primeiro músicas à biblioteca.</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>

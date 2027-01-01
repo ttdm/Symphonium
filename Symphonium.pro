@@ -48,6 +48,10 @@ SOURCES += \
     src/fretboardview.cpp \
     src/gamemanager.cpp \
     src/gameoptions.cpp \
+    src/guitarpro.cpp \
+    src/guitarprobinary.cpp \
+    src/guitarprocontainers.cpp \
+    src/guitarproxml.cpp \
     src/instrument.cpp \
     src/instrumentview.cpp \
     src/language.cpp \
@@ -72,6 +76,8 @@ HEADERS += \
     src/fretboardview.h \
     src/gamemanager.h \
     src/gameoptions.h \
+    src/guitarpro.h \
+    src/guitarproscore.h \
     src/instrument.h \
     src/instrumentview.h \
     src/language.h \

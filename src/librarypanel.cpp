@@ -223,7 +223,7 @@ void LibraryPanel::reload(bool reportProblems)
             }
             if (songs.isEmpty())
             {
-                if (reportProblems) emit message(folder.exists() ? tr("No MIDI file in the folder \"%1\".").arg(folder.dirName())
+                if (reportProblems) emit message(folder.exists() ? tr("No song in the folder \"%1\".").arg(folder.dirName())
                                                                  : tr("Folder not found: %1").arg(QDir::toNativeSeparators(folder.path())));
             }
             QTreeWidgetItem *group = addGroup(folder.dirName(), folder.path()); //even empty, to be able to remove it
@@ -280,13 +280,13 @@ void LibraryPanel::filter(const QString &text)
 
 void LibraryPanel::chooseFiles()
 {
-    addFiles(QFileDialog::getOpenFileNames(this, tr("Add MIDI files"), QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
-                                           tr("MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)")));
+    addFiles(QFileDialog::getOpenFileNames(this, tr("Add songs"), QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
+                                           tr("Songs (%1)").arg("*.mid *.midi *.gp3 *.gp4 *.gp5 *.gpx *.gp *.MID *.MIDI *.GP3 *.GP4 *.GP5 *.GPX *.GP") + ";;" + tr("All files") + " (*)"));
 }
 
 void LibraryPanel::chooseFolder()
 {
-    const QString folder = QFileDialog::getExistingDirectory(this, tr("Add a folder of MIDI files"), QStandardPaths::writableLocation(QStandardPaths::HomeLocation));
+    const QString folder = QFileDialog::getExistingDirectory(this, tr("Add a folder of songs"), QStandardPaths::writableLocation(QStandardPaths::HomeLocation));
     if (!folder.isEmpty()) addFolder(folder);
 }
 
@@ -304,7 +304,7 @@ void LibraryPanel::addFiles(const QStringList &files)
         options.fileLibrary << path;
         changed = true;
     }
-    if (!invalid.isEmpty()) emit message(tr("Not a valid MIDI file: %1").arg(invalid.join(", ")));
+    if (!invalid.isEmpty()) emit message(tr("Not a valid file: %1").arg(invalid.join(", ")));
     if (!changed) return;
     options.isConfigModified = true;
     reload();
@@ -316,7 +316,7 @@ void LibraryPanel::addFolder(const QString &path)
     const QFileInfoList files = folder.entryInfoList(QDir::Files);
     if (std::none_of(files.begin(), files.end(), [this](const QFileInfo &file) { return durationOf(file.filePath()) >= 0; }))
     {
-        emit message(tr("No MIDI file in the folder \"%1\".").arg(folder.dirName()));
+        emit message(tr("No song in the folder \"%1\".").arg(folder.dirName()));
         return;
     }
     for (const QFileInfo &file : files) options.hiddenFiles.removeAll(file.filePath());

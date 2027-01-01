@@ -37,12 +37,13 @@ private:
     QRectF noteRect(const Place &place) const; // on the neck. An open string takes its whole length
 
     const Instrument instrument;
-    std::vector<int> tuning;
+    std::vector<int> usualTuning;
 
     //computed when the song, the track or the transposition changes
     SharedNotes placedNotes;
     int placedTranspose = 0, placedTrack = 0;
     std::vector<Place> places; //of each note of the song
+    std::vector<int> tuning; //the one of the song if the file gives it
     int unreachable = 0; //number of notes that cannot be played
     int songFirstFret = 1, songLastFret = Instrument::maxFret;
 

@@ -47,8 +47,8 @@
         <translation>+ Klasör</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>&quot;%1&quot; klasöründe MIDI dosyası yok.</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>&quot;%1&quot; klasöründe eser yok.</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>Dosyalarım</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>MIDI dosyaları ekle</translation>
+        <source>Add songs</source>
+        <translation>Eser ekle</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>MIDI dosyaları (*.mid *.midi *.MID *.MIDI);;Tüm dosyalar (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>Şarkılar (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>MIDI dosyaları içeren bir klasör ekle</translation>
+        <source>All files</source>
+        <translation>Tüm dosyalar</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>Geçerli bir MIDI dosyası değil: %1</translation>
+        <source>Add a folder of songs</source>
+        <translation>Eser içeren bir klasör ekle</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>Geçerli bir dosya değil: %1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>Bu MIDI klavyeye bağlanılamıyor. Lütfen başka bir aygıt seçin.</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>Bu MIDI dosyası okunamıyor.</translation>
+        <source>Unable to read this file.</source>
+        <translation>Bu dosya okunamıyor.</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>Ayarlarınız %1 konumuna kaydedilemiyor</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>Başlamak için MIDI dosyaları ekleyin</translation>
+        <source>Add songs to start</source>
+        <translation>Başlamak için eser ekleyin</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>Bir eseri öğrenmek veya çalmak için bir MIDI aygıtı gerekir.</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>Önce kitaplığa MIDI dosyaları ekleyin.</translation>
+        <source>Add songs to the library first.</source>
+        <translation>Önce kitaplığa eser ekleyin.</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>

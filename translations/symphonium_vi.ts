@@ -47,8 +47,8 @@
         <translation>+ Thư mục</translation>
     </message>
     <message>
-        <source>No MIDI file in the folder &quot;%1&quot;.</source>
-        <translation>Không có tệp MIDI nào trong thư mục &quot;%1&quot;.</translation>
+        <source>No song in the folder &quot;%1&quot;.</source>
+        <translation>Không có bản nhạc nào trong thư mục &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Folder not found: %1</source>
@@ -63,20 +63,24 @@
         <translation>Tệp của tôi</translation>
     </message>
     <message>
-        <source>Add MIDI files</source>
-        <translation>Thêm tệp MIDI</translation>
+        <source>Add songs</source>
+        <translation>Thêm bản nhạc</translation>
     </message>
     <message>
-        <source>MIDI files (*.mid *.midi *.MID *.MIDI);;All files (*)</source>
-        <translation>Tệp MIDI (*.mid *.midi *.MID *.MIDI);;Tất cả tệp (*)</translation>
+        <source>Songs (%1)</source>
+        <translation>Bài nhạc (%1)</translation>
     </message>
     <message>
-        <source>Add a folder of MIDI files</source>
-        <translation>Thêm thư mục chứa tệp MIDI</translation>
+        <source>All files</source>
+        <translation>Tất cả tệp</translation>
     </message>
     <message>
-        <source>Not a valid MIDI file: %1</source>
-        <translation>Tệp MIDI không hợp lệ: %1</translation>
+        <source>Add a folder of songs</source>
+        <translation>Thêm thư mục bản nhạc</translation>
+    </message>
+    <message>
+        <source>Not a valid file: %1</source>
+        <translation>Tệp không hợp lệ: %1</translation>
     </message>
     <message>
         <source>Remove all these files from the library</source>
@@ -200,8 +204,8 @@
         <translation>Không thể kết nối với bàn phím MIDI này. Vui lòng chọn thiết bị khác.</translation>
     </message>
     <message>
-        <source>Unable to read this MIDI file.</source>
-        <translation>Không thể đọc tệp MIDI này.</translation>
+        <source>Unable to read this file.</source>
+        <translation>Không thể đọc tệp này.</translation>
     </message>
 </context>
 <context>
@@ -429,8 +433,8 @@
         <translation>Không thể lưu cài đặt của bạn vào %1</translation>
     </message>
     <message>
-        <source>Add MIDI files to start</source>
-        <translation>Thêm tệp MIDI để bắt đầu</translation>
+        <source>Add songs to start</source>
+        <translation>Thêm bản nhạc để bắt đầu</translation>
     </message>
     <message>
         <source>Choose a song in the library</source>
@@ -449,8 +453,8 @@
         <translation>Bạn cần một thiết bị MIDI để học hoặc chơi một bản nhạc.</translation>
     </message>
     <message>
-        <source>Add MIDI files to the library first.</source>
-        <translation>Trước tiên, hãy thêm tệp MIDI vào thư viện.</translation>
+        <source>Add songs to the library first.</source>
+        <translation>Trước tiên, hãy thêm bản nhạc vào thư viện.</translation>
     </message>
     <message>
         <source>Choose a song in the library first.</source>
