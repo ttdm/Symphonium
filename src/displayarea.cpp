@@ -329,6 +329,7 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
     measures = manager->options.showMeasures ? &manager->measures : nullptr;
 
     backgroundColor = manager->options.backgroundColor;
+    backgroundColor.setAlpha(255); //there is nothing to see behind
     keyboardNoteColor = manager->options.keyboardNoteColor;
     if (manager->options.MIDINoteColors.size() > 0 ) trackColors = manager->options.MIDINoteColors;
 

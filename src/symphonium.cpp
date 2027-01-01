@@ -672,6 +672,7 @@ void Symphonium::on_actionColors_triggered()
     colorDialog->setOption(QColorDialog::ShowAlphaChannel,true);
     colorDialog->setOption(QColorDialog::NoButtons,true);
     colorDialog->setOption(QColorDialog::DontUseNativeDialog,true);
+    selectColorTochange(0); //start from the current color instead of white
     connect(colorDialog, SIGNAL(currentColorChanged(QColor)), this, SLOT(colorChanged(QColor)));
 
     QPushButton *apply = new QPushButton;
