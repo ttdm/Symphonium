@@ -6,8 +6,9 @@
 #include <map>
 
 // In real seconds
-static const double WINDOW = 0.3;          // between a note and the press that plays it, around the difference of the moment
-static const double WRONG_WINDOW = 0.12;   // same, for another pitch
+static const double WINDOW = 0.3;          // between a note and the press that plays it, around the difference of the moment...
+static const double MAX_WINDOW = 1;        // ...more if the notes are far apart: a beginner who plays slowly hesitates longer
+static const double WRONG_WINDOW = 0.4;    // for another pitch, compared to these windows
 static const double MAX_OFFSET = 6;        // how late or early the player can be followed: some measures, to play them again
 static const double OFFSET_BIN = 0.02;
 static const double BOUND_MARGIN = 0.1;    // around the take
@@ -16,6 +17,7 @@ static const double SAME_NOTE = 0.03;      // closer notes of the same pitch nee
 static const double OFFSET_STEP = 0.5;
 static const double TRILL_GAP = 0.15;      // longest time between two notes of a trill
 
+static const double WINDOW_BY_GAP = 1;     // compared to the time between two notes
 static const size_t TRILL_NOTES = 6;       // at least
 static const double CLEAR = 0.5;           // confidence from which a note counts
 static const int OCTAVE = 12;
@@ -39,6 +41,7 @@ struct Expected
     int track, velocity;
     std::vector<int> notes; // indexes in the song, several if they are in unison
     int trill = -1;         // number of the trill it belongs to
+    double gap = 0;         // usual time between the notes around, in seconds of the song
 };
 
 enum class Label { None, Matched, WrongPitch, Extra, InTrill };
@@ -54,6 +57,7 @@ struct Alignment
 
 static double speedOf(const PlayedNote &note) { return note.speed > 0 ? note.speed : 1; }
 static double realDelay(const PlayedNote &played, const Expected &expected) { return (played.time - expected.time) / speedOf(played); }
+static double windowFor(const Expected &expected, double speed) { return std::clamp(WINDOW_BY_GAP * expected.gap / speed, WINDOW, MAX_WINDOW); }
 static bool isPitch(int pitch) { return pitch >= 0 && pitch <= 127; }
 
 static bool isInTrack(const Take &take, const SongNote &note)
@@ -120,6 +124,20 @@ static void findTrills(std::vector<Expected> &expected)
             run.push_back(i);
         }
         close();
+    }
+}
+
+static void findGaps(std::vector<Expected> &expected)
+{
+    std::vector<double> starts; //of the chords
+    for (const Expected &note : expected) if (starts.empty() || note.time - starts.back() >= SAME_NOTE) starts.push_back(note.time);
+    size_t chord = 0;
+    for (Expected &note : expected)
+    {
+        while (chord + 1 < starts.size() && starts[chord+1] <= note.time) chord++;
+        std::vector<double> gaps;
+        for (size_t i = chord < 4 ? 0 : chord - 4; i + 1 < starts.size() && i < chord + 4; i++) gaps.push_back(starts[i+1] - starts[i]);
+        if (!gaps.empty()) note.gap = median(gaps);
     }
 }
 
@@ -226,7 +244,7 @@ static void alignPitch(const std::vector<int> &song, const std::vector<int> &pla
         Choice choice = SkipExpected;
         const float skipPlayed = costs[at(i, j-1)] + alone * note.confidence;
         if (skipPlayed < cost) { cost = skipPlayed; choice = SkipPlayed; }
-        const double distance = std::abs(realDelay(note, expected[song[i-1]]) - alignment.offsets[player[j-1]]) / WINDOW;
+        const double distance = std::abs(realDelay(note, expected[song[i-1]]) - alignment.offsets[player[j-1]]) / windowFor(expected[song[i-1]], speedOf(note));
         if (distance < 1)
         {
             const float pair = costs[at(i-1, j-1)] + float(distance) * 0.9f * (0.5f + 0.5f * note.confidence);
@@ -279,11 +297,13 @@ static Alignment alignInAnyOctave(const Take &take, const std::vector<Expected> 
     return best;
 }
 
-// Indexes of the notes around a time, "expected" being sorted
-template <class Function> static void forNotesAround(const std::vector<Expected> &expected, double time, double reach, Function function)
+// Indexes of the notes whose window, multiplied by a ratio, contains this time. "expected" must be sorted
+template <class Function> static void forNotesAround(const std::vector<Expected> &expected, double time, double speed, double ratio, Function function)
 {
+    const double reach = MAX_WINDOW * ratio * speed;
     auto it = std::lower_bound(expected.begin(), expected.end(), time - reach, [](const Expected &note, double t) { return note.time < t; });
-    for (; it != expected.end() && it->time <= time + reach; ++it) function(int(it - expected.begin()));
+    for (; it != expected.end() && it->time <= time + reach; ++it)
+        if (std::abs(it->time - time) <= windowFor(*it, speed) * ratio * speed) function(int(it - expected.begin()));
 }
 
 // Is it a note of a trill, among those that are around ? Returns its number, -1 if it is not
@@ -291,7 +311,7 @@ static int trillAround(const std::vector<Expected> &expected, const PlayedNote &
 {
     int trill = -1;
     const double speed = speedOf(note);
-    forNotesAround(expected, note.time - offset * speed, WINDOW * speed, [&](int i) {
+    forNotesAround(expected, note.time - offset * speed, speed, 1, [&](int i) {
         const int number = expected[i].trill;
         if (number == -1) return;
         for (int j = std::max(0, i - 16); j < std::min(int(expected.size()), i + 17); j++) // both pitches are close to each other
@@ -367,7 +387,10 @@ SharedReview reviewTake(const Take &take)
 
     std::vector<Expected> expected = keyPresses(take);
     findTrills(expected);
-    const std::vector<Expected> others = take.track == -1 ? std::vector<Expected>() : keyPresses(take, true);
+    findGaps(expected);
+    std::vector<Expected> others;
+    if (take.track != -1) others = keyPresses(take, true);
+    findGaps(others);
     std::vector<PlayedNote> heard = played; // maybe in another octave
     Alignment alignment = alignInAnyOctave(take, expected, heard);
 
@@ -389,7 +412,7 @@ SharedReview reviewTake(const Take &take)
         if (!isInBounds(take, note.time)) continue;
 
         bool isOfAnotherTrack = false;
-        forNotesAround(others, time, WINDOW * speed, [&](int other) { isOfAnotherTrack |= others[other].pitch == note.pitch; });
+        forNotesAround(others, time, speed, 1, [&](int other) { isOfAnotherTrack |= others[other].pitch == note.pitch; });
         if (isOfAnotherTrack) continue;
 
         const int trill = trillAround(expected, note, offset);
@@ -403,10 +426,10 @@ SharedReview reviewTake(const Take &take)
         //instead of a missed note, just next to it on the instrument, or an octave away: a frequent error when listening to a sound
         int closest = -1;
         double smallest = INFINITY;
-        forNotesAround(expected, time, WRONG_WINDOW * speed, [&](int e) {
+        forNotesAround(expected, time, speed, WRONG_WINDOW, [&](int e) {
             const int interval = std::abs(expected[e].pitch - note.pitch);
             if (alignment.playedOf[e] != -1 || expected[e].trill != -1 || (interval > 3 && interval != OCTAVE)) return;
-            const double distance = std::abs(expected[e].time - time) / speed / WRONG_WINDOW + interval / 6.;
+            const double distance = std::abs(expected[e].time - time) / speed / (windowFor(expected[e], speed) * WRONG_WINDOW) + interval / 6.;
             if (distance < smallest) { smallest = distance; closest = e; }
         });
         const bool isClear = note.confidence >= CLEAR;
@@ -451,7 +474,7 @@ SharedReview reviewTake(const Take &take)
                 result.timing = realDelay(note, expected[e]);
             }
         }
-        if (result.kind == NoteKind::Missed && take.isInterrupted && expected[e].time > take.end - WINDOW * lastSpeed) continue; //there was no time to play it
+        if (result.kind == NoteKind::Missed && take.isInterrupted && expected[e].time > take.end - windowFor(expected[e], lastSpeed) * lastSpeed) continue; //there was no time to play it
         result.expected = expected[e].notes.front();
         results.push_back(result);
     }

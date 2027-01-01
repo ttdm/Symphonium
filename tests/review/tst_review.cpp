@@ -459,6 +459,17 @@ private slots:
         QVERIFY(!resultOf(*reviewTake(stopped), 8));
     }
 
+    void slowSong() // the more time between two notes, the more the player can hesitate
+    {
+        SongNotes notes;
+        for (int i = 0; i < 12; i++) notes.push_back(note(1 + i, 60 + i % 5));
+        std::vector<PlayedNote> played;
+        for (int i = 0; i < 12; i++) played.push_back(press(1 + i + (i == 5 ? 0.6 : 0), 60 + i % 5));
+        const SharedReview review = reviewTake(take(notes, played));
+        QCOMPARE(count(*review, NoteKind::Correct), 12);
+        QVERIFY(std::abs(resultOf(*review, 5)->timing - 0.6) < 0.001);
+    }
+
     void transposition()
     {
         Take transposed = take({note(1, 60), note(2, 126)}, {press(1, 63)});
