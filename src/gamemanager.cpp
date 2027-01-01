@@ -438,7 +438,7 @@ void GameManager::sendEvent(const smf::MidiEvent &event)
         if (event.isNoteOn() && !isInInterval(event.seconds)) return; //note offs are always sent
         if (note < 0 || note > 127) return; //does not exist once transposed
         //by default, everything on the first channel, the only one that some digital pianos play. The percussion would be wrong notes.
-        const int channel = options.separateChannels || event.getChannel() == PERCUSSION ? event.getChannel() : 0;
+        const int channel = options.separateChannels() || event.getChannel() == PERCUSSION ? event.getChannel() : 0;
         message = {(unsigned char)((event.isNoteOn() ? 0x90 : 0x80) + channel), (unsigned char)note, (unsigned char)event.getP2()};
     }
     else if (event[0] == 0xF7) //raw bytes : 0xF7 is only a marker of the MIDI file
@@ -491,7 +491,7 @@ void GameManager::restoreInstruments()
         }
     }
     //Learn and Play, without separate channels : the instrument of the first channel is the one of the player
-    if (gameMode != 0 && !options.separateChannels) return;
+    if (gameMode != 0 && !options.separateChannels()) return;
 
     std::stable_sort(changes.begin(), changes.end(), [](const smf::MidiEvent *a, const smf::MidiEvent *b) { return a->seconds < b->seconds; });
     Instrument instruments[16];
@@ -576,7 +576,7 @@ void GameManager::advance(double elapsed)
            const smf::MidiEvent &event = midifile[i][j];
            if (event.seconds < prevsongTime || event.seconds >= songTime) continue;
            if (isPlayed && (gameMode == 0 || event.isNoteOn() || event.isNoteOff())) sendEvent(event);
-           else if (options.separateChannels && Instrument().read(event) && songChannels.count(event.getChannel())) sendEvent(event); //can be in any track
+           else if (options.separateChannels() && Instrument().read(event) && songChannels.count(event.getChannel())) sendEvent(event); //can be in any track
        }
    }
 

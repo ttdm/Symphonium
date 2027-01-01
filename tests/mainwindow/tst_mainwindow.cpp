@@ -436,6 +436,30 @@ private slots:
         QVERIFY(child<QCheckBox>("separateChannels")->isChecked());
     }
 
+    void bassHasItsOwnSound()
+    {
+        launch({song({}, 1, [](smf::MidiFile &f) {
+            f.addPatchChange(0, 0, 3, 33);
+            f.addNoteOn(0, 0, 3, 40, 80);
+            f.addNoteOff(0, 20000, 3, 40);
+        })});
+        trigger("actionPlay_Pause");
+        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({40}));
+        QComboBox *instrument = child<QComboBox>("instrument");
+        instrument->setCurrentIndex(instrument->findData("bass4"));
+        emit instrument->activated(instrument->currentIndex());
+        QVERIFY(sounding(RtMidiOut::instance->sent).empty()); // the note is not stuck on the previous channel
+        slider()->setValue(0);
+        trigger("actionStop");
+        trigger("actionPlay_Pause");
+        QTRY_COMPARE(sounding(RtMidiOut::instance->sent), std::set<int>({3 * 128 + 40}));
+        trigger("actionPreferences");
+        QVERIFY(child<QCheckBox>("separateChannels")->isChecked());
+        instrument->setCurrentIndex(instrument->findData("piano"));
+        emit instrument->activated(instrument->currentIndex());
+        QVERIFY(!child<QCheckBox>("separateChannels")->isChecked()); // the window is still open
+    }
+
     void backgroundIsNeverTransparent()
     {
         launch();

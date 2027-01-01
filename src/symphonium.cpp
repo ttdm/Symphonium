@@ -377,7 +377,9 @@ QFrame *Symphonium::createSettingsPanel()
     for (const Instrument &each : Instrument::all()) instrument->addItem(each.name(), each.id);
     instrument->setCurrentIndex(instrument->findData(Instrument::find(options.instrument).id));
     connect(instrument, &QComboBox::activated, this, [this, instrument, songFrets]() {
+        manager.silence(); //the channels may change
         manager.options.instrument = instrument->currentData().toString();
+        if (preferences) preferences->updateSeparateChannels();
         manager.options.isConfigModified = true;
         songFrets->setEnabled(Instrument::find(manager.options.instrument).hasStrings());
         chooseTrack();

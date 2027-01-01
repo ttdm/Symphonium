@@ -10,6 +10,7 @@
 class GameManager;
 class QAction;
 class QColorDialog;
+class QCheckBox;
 class QComboBox;
 class QPushButton;
 class QScrollArea;
@@ -23,6 +24,7 @@ public:
 
     enum Section { Midi, Display, Colors };
     void showSection(Section section);
+    void updateSeparateChannels(); //it depends on the instrument until the user chooses
 
 signals:
     void devicesChanged();
@@ -41,6 +43,7 @@ private:
     QVBoxLayout *content;
     QList<QWidget *> sections;
     QComboBox *inputs, *outputs;
+    QCheckBox *separateChannels;
     QColorDialog *colorDialog = nullptr;
     QList<std::pair<QPushButton *, std::function<QColor &()>>> swatches;
 };

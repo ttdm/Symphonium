@@ -61,12 +61,33 @@ private slots:
     {
         GameOptions options;
         options.loadConfig();
-        QVERIFY(!options.separateChannels); // some digital pianos only play the first channel
-        options.separateChannels = true;
+        QVERIFY(!options.separateChannels()); // some digital pianos only play the first channel
+        options.separateChannelsChoice = true;
         QVERIFY(options.saveConfig());
         GameOptions loaded;
         loaded.loadConfig();
-        QVERIFY(loaded.separateChannels);
+        QVERIFY(loaded.separateChannels());
+    }
+
+    void separateChannelsFollowTheInstrumentUntilChosen()
+    {
+        GameOptions options;
+        for (const char *instrument : {"bass4", "guitar"}) { options.instrument = instrument; QVERIFY(options.separateChannels()); }
+        QVERIFY(options.saveConfig()); // saving is not choosing
+        GameOptions loaded;
+        loaded.loadConfig();
+        QVERIFY(loaded.separateChannels());
+        loaded.instrument = "piano";
+        QVERIFY(!loaded.separateChannels());
+
+        for (const bool choice : {false, true})
+        {
+            loaded.separateChannelsChoice = choice;
+            QVERIFY(loaded.saveConfig());
+            GameOptions chosen;
+            chosen.loadConfig();
+            for (const char *instrument : {"piano", "bass4"}) { chosen.instrument = instrument; QCOMPARE(chosen.separateChannels(), choice); }
+        }
     }
 
     void defaultTrackColorsAreDifferent()

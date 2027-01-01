@@ -232,7 +232,7 @@ private slots:
     {
         GameManager m;
         load(m, band());
-        m.options.separateChannels = true;
+        m.options.separateChannelsChoice = true;
         m.songTime = 0;
         play(m, 1.2);
         QCOMPARE(sounding(m.midiout->sent), std::set<int>({60, 3 * 128 + 64, 9 * 128 + 60}));
@@ -244,7 +244,7 @@ private slots:
     {
         GameManager m;
         load(m, instruments());
-        m.options.separateChannels = true;
+        m.options.separateChannelsChoice = true;
         m.silence(); // called by every jump
         m.songTime = 2.5;
         play(m, 0.1);
@@ -291,7 +291,7 @@ private slots:
         QFETCH(bool, separate);
         GameManager m;
         load(m, instruments());
-        m.options.separateChannels = separate;
+        m.options.separateChannelsChoice = separate;
         m.gameMode = mode;
         m.selectedTrack = 3;
         m.songTime = 1;

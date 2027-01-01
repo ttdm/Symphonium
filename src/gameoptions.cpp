@@ -1,4 +1,5 @@
 #include "gameoptions.h"
+#include "instrument.h"
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
@@ -29,6 +30,12 @@ void GameOptions::resetColors()
     MIDINoteColors.clear();
     for (const char *color : {"#4CAF50", "#318CE7", "#F5A623", "#26C6DA", "#E6D72A", "#F06EAA", "#9ACD32", "#C49A6C", "#1DE9B6"})
         MIDINoteColors << QColor(color);
+}
+
+//some digital pianos only play the first channel, but a bass with the sound of a piano makes no sense
+bool GameOptions::separateChannels() const
+{
+    return separateChannelsChoice.value_or(Instrument::find(instrument).hasStrings());
 }
 
 bool GameOptions::saveConfig()
@@ -64,7 +71,8 @@ bool GameOptions::saveConfig()
     settings.setValue("volume", volume);
     settings.setValue("transpose", transpose);
     settings.setValue("visibleTime", visibleTime);
-    settings.setValue("separateChannels", separateChannels);
+    if (separateChannelsChoice) settings.setValue("separateChannelsChoice", *separateChannelsChoice);
+    else settings.remove("separateChannelsChoice");
     settings.setValue("forwardKeyboard", forwardKeyboard);
     settings.setValue("language", language);
     settings.setValue("showLibrary", showLibrary);
@@ -139,7 +147,7 @@ bool GameOptions::loadConfig()
     volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);
     transpose = std::clamp(settings.value("transpose", transpose).toInt(), -50, 50);
     visibleTime = std::clamp(settings.value("visibleTime", visibleTime).toDouble(), 1., 20.);
-    separateChannels = settings.value("separateChannels", separateChannels).toBool();
+    if (settings.contains("separateChannelsChoice")) separateChannelsChoice = settings.value("separateChannelsChoice").toBool();
     forwardKeyboard = settings.value("forwardKeyboard", forwardKeyboard).toBool();
     language = settings.value("language").toString();
     showLibrary = settings.value("showLibrary", showLibrary).toBool();

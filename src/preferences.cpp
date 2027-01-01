@@ -65,12 +65,12 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
     addRow(midi, tr("Keyboard (input)"), inputs);
     addRow(midi, tr("Sound (output)"), outputs);
     midi->layout()->addWidget(softLabel(tr("Symphonium has no sound of its own: the output is your keyboard or a synthesizer.")));
-    QCheckBox *separateChannels = new QCheckBox(tr("Play each instrument with its own sound"));
+    separateChannels = new QCheckBox(tr("Play each instrument with its own sound"));
     separateChannels->setObjectName("separateChannels");
-    separateChannels->setChecked(manager.options.separateChannels);
+    updateSeparateChannels();
     connect(separateChannels, &QCheckBox::toggled, this, [this](bool checked) {
         this->manager.silence(); //on the previous channels
-        this->manager.options.separateChannels = checked;
+        this->manager.options.separateChannelsChoice = checked;
         this->manager.options.isConfigModified = true;
     });
     midi->layout()->addWidget(separateChannels);
@@ -153,6 +153,7 @@ QWidget *Preferences::addSection(const QString &title)
 void Preferences::showSection(Section section)
 {
     fillDevices();
+    updateSeparateChannels();
     show();
     raise();
     activateWindow();
@@ -178,6 +179,12 @@ void Preferences::fillDevices()
 {
     fillPorts(inputs, manager.midiin, tr("None"), manager.midiInName);
     fillPorts(outputs, manager.midiout, tr("None"), manager.midiOutName);
+}
+
+void Preferences::updateSeparateChannels()
+{
+    const QSignalBlocker blocker(separateChannels); //not a choice of the user
+    separateChannels->setChecked(manager.options.separateChannels());
 }
 
 void Preferences::connectDevices()
