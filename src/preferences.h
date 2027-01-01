@@ -19,11 +19,10 @@ class Preferences : public QDialog
 {
     Q_OBJECT
 public:
-    Preferences(GameManager &manager, const QList<QAction *> &displayActions, const QList<QAction *> &effects, QWidget *parent = nullptr);
+    Preferences(GameManager &manager, const QList<QAction *> &displayActions, QWidget *parent = nullptr);
 
     enum Section { Midi, Display, Colors };
     void showSection(Section section);
-    void updateEffect(); // after a choice in the menu
 
 signals:
     void devicesChanged();
@@ -38,11 +37,10 @@ private:
     void chooseColor(const QString &name, std::function<QColor &()> color);
 
     GameManager &manager;
-    QList<QAction *> effects;
     QScrollArea *scroll;
     QVBoxLayout *content;
     QList<QWidget *> sections;
-    QComboBox *inputs, *outputs, *effectCombo;
+    QComboBox *inputs, *outputs;
     QColorDialog *colorDialog = nullptr;
     QList<std::pair<QPushButton *, std::function<QColor &()>>> swatches;
 };

@@ -30,8 +30,8 @@ static void addRow(QWidget *section, const QString &name, QWidget *widget)
     static_cast<QVBoxLayout *>(section->layout())->addLayout(row);
 }
 
-Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayActions, const QList<QAction *> &effects, QWidget *parent)
-    : QDialog(parent), manager(manager), effects(effects)
+Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayActions, QWidget *parent)
+    : QDialog(parent), manager(manager)
 {
     setWindowTitle(tr("Preferences"));
     resize(520, 620);
@@ -73,13 +73,6 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
         connect(action, &QAction::toggled, box, &QCheckBox::setChecked);
         display->layout()->addWidget(box);
     }
-    effectCombo = new ComboBox;
-    effectCombo->setObjectName("noteEffect");
-    effectCombo->setFixedWidth(160);
-    for (QAction *effect : effects) effectCombo->addItem(effect->text());
-    connect(effectCombo, &QComboBox::activated, this, [this](int index) { this->effects[index]->trigger(); });
-    addRow(display, tr("Effect when a note is played"), effectCombo);
-    updateEffect();
 
     // ---- Colors ----
     QWidget *colors = addSection(tr("Colors"));
@@ -135,11 +128,6 @@ void Preferences::showSection(Section section)
     raise();
     activateWindow();
     QTimer::singleShot(0, this, [this, section]() { scroll->verticalScrollBar()->setValue(sections[section]->y() - 20); }); //once the layout is done
-}
-
-void Preferences::updateEffect()
-{
-    for (int i = 0; i < effects.size(); i++) if (effects[i]->isChecked()) effectCombo->setCurrentIndex(i);
 }
 
 template <class Port> static void fillPorts(QComboBox *combo, Port *port, const QString &none, const QString &current)

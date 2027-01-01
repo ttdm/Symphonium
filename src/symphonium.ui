@@ -64,13 +64,7 @@
     <addaction name="separator"/>
     <addaction name="actionShow_Measures"/>
     <addaction name="actionShow_Octaves"/>
-    <addaction name="menuEffects"/>
     <addaction name="actionColors"/>
-    <widget class="QMenu" name="menuEffects">
-     <property name="title">
-      <string>Effect when a note is played</string>
-     </property>
-    </widget>
    </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">

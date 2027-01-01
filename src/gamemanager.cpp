@@ -212,7 +212,6 @@ double GameManager::durationInSeconds(smf::MidiFile &midifile)
 
 void GameManager::applyOptions()
 {
-    RTFactor = options.speed / 100.;
     userVolumeMultiplier = options.volume / 100.;
     transpose = options.transpose;
     restreamMIDIIn = options.forwardKeyboard;

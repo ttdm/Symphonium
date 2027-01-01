@@ -1,6 +1,7 @@
 #ifndef SYMPHONIUM_H
 #define SYMPHONIUM_H
 
+#include <QHash>
 #include <QMainWindow>
 
 #include <functional>
@@ -17,13 +18,13 @@ class LibraryPanel;
 class MessageBar;
 class Preferences;
 class SeekBar;
-class QActionGroup;
 class QButtonGroup;
 class QComboBox;
 class QFrame;
 class QLabel;
 class QPushButton;
 class QSlider;
+class QSpinBox;
 class QSplitter;
 class QTimeEdit;
 class QTimer;
@@ -70,7 +71,6 @@ private:
     QWidget *createBottomBar();
     QFrame *createSettingsPanel();
     void createWelcome();
-    void createEffectMenu();
     QToolButton *toolButton(QAction *action, int icon, const QString &name);
 
     void connectDevices();
@@ -96,13 +96,15 @@ private:
     LibraryPanel *library;
     DisplayArea *displayArea;
     Preferences *preferences = nullptr; // created when it is needed
-    QActionGroup *effects;
 
     ElidedLabel *title, *composer;
     QButtonGroup *modes;
     QComboBox *tracks;
     QToolButton *playButton, *settingsButton;
     SeekBar *slider;
+    QSpinBox *speed;
+    QHash<QString, int> speeds; // of each song, until the application is closed
+    QString song; // the selected one
     QSlider *volumeSlider;
     QLabel *time;
     QPushButton *loopButton, *midiStatus;

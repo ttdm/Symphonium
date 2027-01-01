@@ -59,8 +59,6 @@ bool GameOptions::saveConfig()
     settings.setValue("timeB4Restart", timeB4Restart);
     settings.setValue("showMeasures", showMeasures);
     settings.setValue("showOctaves", showOctaves);
-    settings.setValue("noteEffect", noteEffect);
-    settings.setValue("speed", speed);
     settings.setValue("volume", volume);
     settings.setValue("transpose", transpose);
     settings.setValue("visibleTime", visibleTime);
@@ -132,8 +130,6 @@ bool GameOptions::loadConfig()
     hiddenFiles = settings.value("hiddenFiles").toStringList();
     showMeasures = settings.value("showMeasures", showMeasures).toBool();
     showOctaves = settings.value("showOctaves", showOctaves).toBool();
-    noteEffect = std::clamp(settings.value("noteEffect", noteEffect).toInt(), int(NoEffect), int(Beam));
-    speed = std::clamp(settings.value("speed", speed).toInt(), 1, 500);
     volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);
     transpose = std::clamp(settings.value("transpose", transpose).toInt(), -50, 50);
     visibleTime = std::clamp(settings.value("visibleTime", visibleTime).toDouble(), 1., 20.);

@@ -5,7 +5,6 @@
 #include "theme.h"
 #include "widgets.h"
 
-#include <QActionGroup>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QCloseEvent>
@@ -45,7 +44,6 @@ Symphonium::Symphonium(QWidget *parent)
     setWindowTitle(tr("Symphonium"));
     addActions({ui->actionAdd_File_To_Lib, ui->actionAdd_Folder_To_Lib, ui->actionPreferences, ui->actionPlay_Pause, ui->actionStop,
                 ui->actionSkip_Back, ui->actionSkip_Fwd, ui->actionLibrary_Panel, ui->actionFull_Screen}); //the shortcuts also work without the menu bar
-    createEffectMenu();
 
     messages = new MessageBar;
     library = new LibraryPanel(manager.options);
@@ -252,19 +250,18 @@ QWidget *Symphonium::createPlayBar()
         else { loopEnd->setTime(zero.addSecs(end)); loopBegin->setTime(zero.addSecs(begin)); }
     });
 
-    QSpinBox *speed = new QSpinBox;
+    speed = new QSpinBox;
     speed->setObjectName("speed");
     speed->setRange(1, 500);
     speed->setSingleStep(10);
     speed->setPrefix(tr("Speed "));
     speed->setSuffix("%");
-    speed->setValue(options.speed);
+    speed->setValue(100);
     speed->setFixedWidth(speed->fontMetrics().horizontalAdvance(tr("Speed ") + "500%") + 18);
     speed->setToolTip(tr("Click to type a value, double click for 100%"));
     connect(speed, &QSpinBox::valueChanged, this, [this](int value) {
-        manager.options.speed = value;
-        manager.options.isConfigModified = true;
         manager.RTFactor = value / 100.;
+        if (!song.isEmpty()) speeds[song] = value;
     });
 
     QLabel *volumeIcon = new QLabel;
@@ -439,24 +436,6 @@ void Symphonium::createWelcome()
     layout->addStretch(5); //the piano is below
 }
 
-void Symphonium::createEffectMenu()
-{
-    effects = new QActionGroup(this);
-    const QStringList names = {tr("None"), tr("Glow"), tr("Sparks"), tr("Ripple"), tr("Beam")}; //in the order of GameOptions::NoteEffect
-    for (int i = 0; i < names.size(); i++)
-    {
-        QAction *action = ui->menuEffects->addAction(names[i]);
-        action->setCheckable(true);
-        action->setChecked(i == manager.options.noteEffect);
-        effects->addAction(action);
-        connect(action, &QAction::triggered, this, [this, i]() {
-            manager.options.noteEffect = i;
-            manager.options.isConfigModified = true;
-            if (preferences) preferences->updateEffect();
-        });
-    }
-}
-
 //when the window is narrow, the times of the loop take its place. The volume can still be typed.
 void Symphonium::updateVolumeSlider()
 {
@@ -535,6 +514,8 @@ void Symphonium::selectSong(const QString &path)
     updateWelcome();
 
     const bool isValid = manager.isMidiSelectedFileValid;
+    song = isValid ? path : QString();
+    speed->setValue(speeds.value(song, 100));
     title->setText(isValid ? LibraryPanel::songTitle(path) : QString());
     composer->setText(isValid ? LibraryPanel::songComposer(path) : QString());
     composer->setVisible(!composer->text().isEmpty());
@@ -703,7 +684,7 @@ void Symphonium::showPreferences(int section)
 {
     if (!preferences)
     {
-        preferences = new Preferences(manager, {ui->actionShow_Measures, ui->actionShow_Octaves}, effects->actions(), this);
+        preferences = new Preferences(manager, {ui->actionShow_Measures, ui->actionShow_Octaves}, this);
         connect(preferences, &Preferences::devicesChanged, this, [this]() {
             if (!manager.isMIDIDeviceReady && manager.gameMode != 0)
             {

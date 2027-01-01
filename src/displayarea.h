@@ -6,7 +6,6 @@
 
 #include <QWidget>
 #include <QColor>
-#include <QElapsedTimer>
 #include <QImage>
 #include <QPoint>
 #include <QPen>
@@ -39,7 +38,6 @@ private:
     void paintNotes(QPainter *painter);
     void paintMeasures(QPainter *painter);
     void paintOctaves(QPainter *painter);
-    void paintEffects(QPainter *painter);
     void paintPiano(QPainter *painter);
     void paintKey(QPainter *painter, int note, const QColor &pressed, int alpha);
     int getPianoHeight();
@@ -67,10 +65,6 @@ private:
     int whiteKeySize, blackKeySize, whiteKeyNumber = 52;
     const std::vector<Measure> *measures = nullptr; //null if they are hidden
     std::map<int, QColor> midiCurrentNotes; //notes being played, with the color of their track
-    struct NoteEffect { QColor color; double start, elapsed; }; //in seconds
-    std::map<int, NoteEffect> noteEffects; //for each note that has one
-    std::map<int, double> keyPressTimes; //of the keys being pressed, on the clock below
-    QElapsedTimer clock;
     int gameMode = 0;
     std::set<int> currPressedNotes, wrongNotes;
 
@@ -84,7 +78,6 @@ private:
     int transpose = 0;
     bool useTrackColorForKeys = false;
     bool showOctaves = true;
-    int noteEffect = 0;
 
 };
 

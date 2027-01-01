@@ -17,7 +17,6 @@ static const int keyLine = 2; //height of the line above the piano
 DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent)
 {
     setAttribute(Qt::WA_StaticContents);
-    clock.start();
     QLinearGradient gradient(QPointF(50, -20), QPointF(80, 20));
     gradient.setColorAt(0.0, Qt::white);
     gradient.setColorAt(1.0, QColor(0xa6, 0xce, 0x39));
@@ -193,65 +192,6 @@ void DisplayArea::paintOctaves(QPainter *painter)
         if (i % 12 == 0) painter->fillRect(getNoteX0(i), 0, 1, getNoteAreaHeight(), color);
 }
 
-//what happens above the keys being played : by the song (the effect stops with it), or by the player in Play mode
-void DisplayArea::paintEffects(QPainter *painter)
-{
-    if (noteEffect == GameOptions::NoEffect) return;
-    const double bottom = getNoteAreaHeight();
-    painter->save();
-    painter->setClipRect(QRectF(0, 0, width(), bottom));
-    painter->setPen(Qt::NoPen);
-    for (const auto &[note, effect] : noteEffects)
-    {
-        const QColor color = effect.color;
-        const double start = effect.start, elapsed = effect.elapsed;
-        const double size = whiteKeySize, x = getNoteX0(note) + getNoteWidth(note) / 2.;
-        auto withAlpha = [&](double alpha) { QColor c = color.lighter(120); c.setAlphaF(std::clamp(alpha, 0., 1.)); return c; };
-        if (noteEffect == GameOptions::Glow)
-        {
-            QRadialGradient light(QPointF(x, bottom), size * 2.4);
-            light.setColorAt(0, withAlpha(0.8));
-            light.setColorAt(1, withAlpha(0));
-            painter->fillRect(QRectF(x - size * 2.4, bottom - size * 2.4, size * 4.8, size * 2.4), light);
-        }
-        if (noteEffect == GameOptions::Beam)
-        {
-            QLinearGradient light(0, bottom, 0, bottom * 0.45);
-            light.setColorAt(0, withAlpha(0.55));
-            light.setColorAt(1, withAlpha(0));
-            painter->fillRect(QRectF(getNoteX0(note), bottom * 0.45, getNoteWidth(note), bottom * 0.55), light);
-        }
-        if (noteEffect == GameOptions::Ripple)
-        {
-            for (double age : {elapsed, elapsed - 0.15})
-            {
-                if (age < 0 || age > 0.6) continue;
-                painter->setPen(QPen(withAlpha(0.9 * (1 - age / 0.6)), 2));
-                painter->setBrush(Qt::NoBrush);
-                painter->drawEllipse(QPointF(x, bottom), size * (0.5 + 5 * age), size * (0.3 + 3 * age));
-            }
-            painter->setPen(Qt::NoPen);
-        }
-        if (noteEffect == GameOptions::Sparks)
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                //pseudo random, but always the same for a given note
-                const double r1 = std::abs(std::fmod(std::sin(note * 12.9898 + start * 7.13 + i * 78.233) * 43758.5453, 1.));
-                const double r2 = std::abs(std::fmod(std::sin(note * 39.3467 + start * 3.71 + i * 11.135) * 24634.6345, 1.));
-                const double life = 0.35 + 0.35 * r2, age = elapsed / life;
-                if (age < 0 || age > 1) continue;
-                const double sx = x + (r1 - 0.5) * size * 5 * age;
-                const double sy = bottom - size * (1.5 + 3.5 * r2) * (1.6 * age - age * age);
-                painter->setBrush(withAlpha(1 - age));
-                const double radius = std::max(1.5, size * 0.11) * (1 - age / 2);
-                painter->drawEllipse(QPointF(sx, sy), radius, radius);
-            }
-        }
-    }
-    painter->restore();
-}
-
 //a line and a number at the beginning of each measure
 void DisplayArea::paintMeasures(QPainter *painter)
 {
@@ -272,11 +212,7 @@ void DisplayArea::paintNotes(QPainter *painter)
 {
     // update the curent keypressed
     midiCurrentNotes.clear();
-    noteEffects.clear();
     const bool isPlayMode = gameMode == 2; //there, the keys of the active tracks are lit by the player, not by the song
-    if (isPlayMode)
-        for (const auto &[note, time] : keyPressTimes)
-            if (note >= minNote && note <= maxNote) noteEffects[note] = {getPressedKeyColor(note), time, clock.elapsed() / 1000. - time};
 
     // paint the keys.
     float maxTime = songTime + songTimeShowed;
@@ -311,11 +247,7 @@ void DisplayArea::paintNotes(QPainter *painter)
 
                 if (startNoteTime < songTime && endNoteTime > songTime )
                 {
-                    if (!isInactive && !isPlayMode)
-                    {
-                        midiCurrentNotes[currNote] = trackColor;
-                        noteEffects[currNote] = {trackColor, startNoteTime, songTime - startNoteTime};
-                    }
+                    if (!isInactive && !isPlayMode) midiCurrentNotes[currNote] = trackColor;
                     if (isInactive) midiCurrentNotes.insert({currNote, inactiveKeyColor}); //does not replace an active note
                 }
             }
@@ -406,7 +338,6 @@ void DisplayArea::paintEvent(QPaintEvent *event)
     if (isMidiSelectedFileValid && showOctaves) this->paintOctaves(&painter);
     if (isMidiSelectedFileValid && measures) this->paintMeasures(&painter); //behind the notes
     if (isMidiSelectedFileValid) this->paintNotes(&painter); //add all the notes if there are some
-    if (isMidiSelectedFileValid) this->paintEffects(&painter);
     this->paintPiano(&painter); //add the keyboard above the notes (to have proper boarders, the notes goes "under" the keyboard)
 
     painter.end();
@@ -423,13 +354,10 @@ void DisplayArea::getParamsFromManager(GameManager *manager){
     currPressedNotes.clear();
     for (int note : manager->currPressedNotes) //a wrong key that is not displayed is shown by paintPiano
         if (!wrongNotes.count(note) || (note >= minNote && note <= maxNote)) currPressedNotes.insert(note);
-    for (int note : currPressedNotes) keyPressTimes.insert({note, clock.elapsed() / 1000.}); //keeps the time of those already pressed
-    std::erase_if(keyPressTimes, [this](const auto &key) { return !currPressedNotes.count(key.first); });
     gameMode = manager->gameMode;
     transpose = manager->transpose;
     useTrackColorForKeys = manager->options.useTrackColorForKeys;
     showOctaves = manager->options.showOctaves;
-    noteEffect = manager->options.noteEffect;
     songTimeShowed = manager->options.visibleTime;
     measures = manager->options.showMeasures ? &manager->measures : nullptr;
 

@@ -38,10 +38,8 @@ public:
 
     bool showMeasures = true;
     bool showOctaves = true;
-    enum NoteEffect { NoEffect, Glow, Sparks, Ripple, Beam };
-    int noteEffect = NoEffect; //when a note reaches the keyboard
 
-    int speed = 100, volume = 100; //in %
+    int volume = 100; //in %
     int transpose = 0; //in semitones
     double visibleTime = 5; //seconds of music displayed above the keyboard
     bool forwardKeyboard = false; //send the keys pressed to the MIDI output

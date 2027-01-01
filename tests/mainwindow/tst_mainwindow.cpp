@@ -338,29 +338,6 @@ private slots:
         QVERIFY(!isAKeyColored(player));
     }
 
-    void effectsFollowThePlayerInPlayMode()
-    {
-        launch({song({{0, 0, 9, 60}, {0, 0, 9, 72}})});
-        slider()->setValue(100);
-        chooseMode("Play");
-        DisplayArea *area = child<DisplayArea>("displayArea");
-        refresh();
-        auto notes = [&]() { const QImage all = area->grab().toImage(); return all.copy(0, 0, all.width(), all.height() / 2 + all.height() / 5); }; // without the piano
-        const QImage without = notes();
-        for (QAction *effect : window->findChild<QMenu *>("menuEffects")->actions().mid(1))
-        {
-            effect->trigger();
-            refresh();
-            QVERIFY2(notes() == without, qPrintable(effect->text())); // the song alone
-            pressKey(64); // even if the song is paused
-            QTest::qWait(60);
-            refresh();
-            QVERIFY2(notes() != without, qPrintable(effect->text()));
-            releaseKey(64);
-            QVERIFY2(notes() == without, qPrintable(effect->text()));
-        }
-    }
-
     // ---- Tracks ----
 
     void tracksAreListedByName()
@@ -783,43 +760,43 @@ private slots:
         }
     }
 
-    void effectsAreOffByDefaultAndVisibleWhenChosen()
-    {
-        QCOMPARE(GameOptions().noteEffect, int(GameOptions::NoEffect));
-        launch({song({{0, 0, 5, 60}, {0, 9, 10, 72}})});
-        slider()->setValue(10); // 0.1 s
-        refresh();
-        DisplayArea *area = child<DisplayArea>("displayArea");
-        QList<QImage> images = {area->grab().toImage()};
-        for (QAction *effect : window->findChild<QMenu *>("menuEffects")->actions().mid(1))
-        {
-            effect->trigger();
-            refresh();
-            images << area->grab().toImage();
-            for (int i = 0; i < images.size() - 1; i++) QVERIFY2(images[i] != images.last(), qPrintable(effect->text()));
-        }
-        QCOMPARE(images.size(), 5);
-    }
-
     // ---- Settings and full screen ----
 
     void settingsAreKeptWithoutAsking()
     {
         launch();
-        child<QSpinBox>("speed")->setValue(80);
         child<QSpinBox>("volume")->setValue(150);
         transpose(-3);
         child<QDoubleSpinBox>("visibleTime")->setValue(8);
         trigger("actionShow_Octaves");
         relaunch();
         QCOMPARE(dialogs, QStringList());
-        QCOMPARE(child<QSpinBox>("speed")->value(), 80);
         QCOMPARE(child<QSpinBox>("volume")->value(), 150);
         QCOMPARE(child<QSpinBox>("transpose")->value(), -3);
         QCOMPARE(child<QDoubleSpinBox>("visibleTime")->value(), 8.0);
         QVERIFY(!child<QAction>("actionShow_Octaves")->isChecked());
         const MidiMsg volume = {176, 7, 96}; // 64 * 150 %
         QVERIFY(std::count(sent().begin(), sent().end(), volume) > 0); // applied, not only displayed
+    }
+
+    void eachSongHasItsOwnSpeed()
+    {
+        const QStringList files = {song({{0, 1, 2, 60}}, 1, {}, "slow.mid"), song({{0, 1, 2, 60}}, 1, {}, "other.mid")};
+        launch(files);
+        QSpinBox *speed = child<QSpinBox>("speed");
+        speed->setValue(50);
+        selectSong("other");
+        QCOMPARE(speed->value(), 100);
+        trigger("actionPlay_Pause");
+        QElapsedTimer timer;
+        timer.start();
+        QTRY_VERIFY(notesOn(sent()).count(60));
+        QVERIFY2(timer.elapsed() < 1500, "still played at the speed of the other song"); // 1 s, instead of 2
+        selectSong("slow");
+        QCOMPARE(speed->value(), 50);
+        relaunch();
+        selectSong("slow");
+        QCOMPARE(child<QSpinBox>("speed")->value(), 100); // not an option that stays
     }
 
     void fullScreenOnlyKeepsThePlaybackBar()
@@ -846,7 +823,7 @@ private slots:
         launch({song({{0, 0, 1, 60}, {1, 0, 1, 72}}, 2)});
         window->show();
         trigger("actionselect_MIDI_device");
-        for (const char *name : {"tracks", "midiInput", "midiOutput", "noteEffect"})
+        for (const char *name : {"tracks", "midiInput", "midiOutput"})
         {
             QComboBox *combo = child<QComboBox>(name);
             combo->showPopup();

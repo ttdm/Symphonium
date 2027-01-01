@@ -33,7 +33,7 @@ public:
     bool createRTMIDIobjects();
     bool connectRTMIDIobjects2ports(int inId, int outId, bool remember = true); //-1 : none
     std::function<void(const QString &)> notify = [](const QString &) {}; //how to tell something to the user
-    void applyOptions(); //speed, volume and transposition of the last session
+    void applyOptions(); //volume, transposition... of the last session
     static double durationInSeconds(smf::MidiFile &midifile); //until the last note
     static QString portNameWithoutNumber(QString name);
     void setVolume();
