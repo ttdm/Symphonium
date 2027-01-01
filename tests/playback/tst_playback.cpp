@@ -77,11 +77,11 @@ private slots:
         m.options.timeB4Restart = 0;
         load(m, song({{0, 0, 0.5, 60}, {0, 0.5, 1, 62}}));
         play(m, 1.3);
-        auto count = notesOn(m.midiout->sent);
+        auto count = notesOn(RtMidiOut::sent());
         QVERIFY(count[60] >= 1);
         QCOMPARE(count[62], 1);
         play(m, 1); // the song loops
-        QCOMPARE(notesOn(m.midiout->sent)[60], 3); // at 0 s, about 1 s and about 2 s
+        QCOMPARE(notesOn(RtMidiOut::sent())[60], 3); // at 0 s, about 1 s and about 2 s
     }
 
     void everyNoteOfTheLibraryIsPlayedOnce()
@@ -98,8 +98,8 @@ private slots:
             for (int t = 0; t < m.midifile.getTrackCount(); t++)
                 for (int e = 0; e < m.midifile[t].getEventCount(); e++) if (m.midifile[t][e].isNoteOn()) expected++;
             while (m.songTime < m.songDuration + 0.1) m.advance(0.05);
-            for (const MidiMsg &msg : m.midiout->sent) if (isNoteOn(msg)) sent++;
-            QVERIFY2(sent == expected && sounding(m.midiout->sent).empty(), qPrintable(QString("%1: %2 notes, %3 sent").arg(path).arg(expected).arg(sent)));
+            for (const MidiMsg &msg : RtMidiOut::sent()) if (isNoteOn(msg)) sent++;
+            QVERIFY2(sent == expected && sounding(RtMidiOut::sent()).empty(), qPrintable(QString("%1: %2 notes, %3 sent").arg(path).arg(expected).arg(sent)));
             files++;
         }
         QVERIFY(files > 0);
@@ -127,7 +127,7 @@ private slots:
         m.intFinalTime = 10;
         m.songTime = 2.5;
         play(m, 9); // 2.5 s before, 5 s, and not yet the next loop
-        const auto count = notesOn(m.midiout->sent);
+        const auto count = notesOn(RtMidiOut::sent());
         for (int i = 0; i < 40; i++)
         {
             const double t = i * 0.5 + 0.1;
@@ -148,7 +148,7 @@ private slots:
         while (m.songTime < 3.4) play(m, 0.004);
         play(m, 0.3);
         QVERIFY(m.songTime < 1.5); // looped
-        QVERIFY(sounding(m.midiout->sent).empty());
+        QVERIFY(sounding(RtMidiOut::sent()).empty());
     }
 
     void stopSilencesEveryChannel()
@@ -157,7 +157,7 @@ private slots:
         m.createRTMIDIobjects();
         m.sendStopMessage();
         std::set<int> channels;
-        for (const MidiMsg &msg : m.midiout->sent) if ((msg[0] & 0xf0) == 0xb0 && msg[1] == 123) channels.insert(msg[0] & 0x0f);
+        for (const MidiMsg &msg : RtMidiOut::sent()) if ((msg[0] & 0xf0) == 0xb0 && msg[1] == 123) channels.insert(msg[0] & 0x0f);
         QCOMPARE(channels.size(), size_t(16));
     }
 
@@ -188,8 +188,8 @@ private slots:
             m.songTime = 0;
             play(m, 0.6);
         }
-        for (const MidiMsg &msg : m.midiout->sent) for (size_t i = 1; i < msg.size(); i++) QVERIFY(msg[i] < 128);
-        const auto count = notesOn(m.midiout->sent);
+        for (const MidiMsg &msg : RtMidiOut::sent()) for (size_t i = 1; i < msg.size(); i++) QVERIFY(msg[i] < 128);
+        const auto count = notesOn(RtMidiOut::sent());
         QVERIFY(count.count(110) && count.count(10) && count.count(70) && count.count(55));
         QCOMPARE(count.size(), size_t(4));
     }
@@ -200,11 +200,11 @@ private slots:
         load(m, band());
         m.songTime = 0;
         play(m, 1.2);
-        QCOMPARE(channelsOfNotes(m.midiout->sent), std::set<int>({0, 9}));
+        QCOMPARE(channelsOfNotes(RtMidiOut::sent()), std::set<int>({0, 9}));
         play(m, 1); // the end of the percussion does not stop the note of the melody
-        QCOMPARE(sounding(m.midiout->sent), std::set<int>({60, 64}));
+        QCOMPARE(sounding(RtMidiOut::sent()), std::set<int>({60, 64}));
         play(m, 1);
-        QVERIFY(sounding(m.midiout->sent).empty());
+        QVERIFY(sounding(RtMidiOut::sent()).empty());
     }
 
     void percussionIsSilencedOnItsChannel()
@@ -213,9 +213,9 @@ private slots:
         load(m, band());
         m.songTime = 0;
         play(m, 1.2);
-        QCOMPARE(sounding(m.midiout->sent).size(), size_t(3));
+        QCOMPARE(sounding(RtMidiOut::sent()).size(), size_t(3));
         m.silence();
-        QVERIFY(sounding(m.midiout->sent).empty());
+        QVERIFY(sounding(RtMidiOut::sent()).empty());
     }
 
     void percussionIsNotTransposed()
@@ -225,7 +225,7 @@ private slots:
         m.transpose = 5;
         m.songTime = 0;
         play(m, 1.2);
-        QCOMPARE(sounding(m.midiout->sent), std::set<int>({65, 69, 9 * 128 + 60}));
+        QCOMPARE(sounding(RtMidiOut::sent()), std::set<int>({65, 69, 9 * 128 + 60}));
     }
 
     void instrumentsAreSeparatedOnDemand()
@@ -235,9 +235,9 @@ private slots:
         m.options.separateChannelsChoice = true;
         m.songTime = 0;
         play(m, 1.2);
-        QCOMPARE(sounding(m.midiout->sent), std::set<int>({60, 3 * 128 + 64, 9 * 128 + 60}));
+        QCOMPARE(sounding(RtMidiOut::sent()), std::set<int>({60, 3 * 128 + 64, 9 * 128 + 60}));
         m.silence();
-        QVERIFY(sounding(m.midiout->sent).empty());
+        QVERIFY(sounding(RtMidiOut::sent()).empty());
     }
 
     void instrumentsAreRestoredAfterAJump()
@@ -249,19 +249,19 @@ private slots:
         m.songTime = 2.5;
         play(m, 0.1);
         const std::vector<MidiMsg> second = {{0xb3, 0, 8}, {0xc3, 41}};
-        QCOMPARE(instrumentChanges(m.midiout->sent, 3), second);
+        QCOMPARE(instrumentChanges(RtMidiOut::sent(), 3), second);
         QCOMPARE(int(m.lastMIDIVolume[3]), 100);
 
-        m.midiout->sent.clear();
+        RtMidiOut::clearSent();
         m.silence(); // a pause: the device already knows the instruments
         play(m, 0.1);
-        QVERIFY(instrumentChanges(m.midiout->sent, 3).empty());
+        QVERIFY(instrumentChanges(RtMidiOut::sent(), 3).empty());
 
         m.silence();
         m.songTime = 1;
         play(m, 0.1);
         const std::vector<MidiMsg> first = {{0xb3, 0, 0}, {0xc3, 40}};
-        QCOMPARE(instrumentChanges(m.midiout->sent, 3), first);
+        QCOMPARE(instrumentChanges(RtMidiOut::sent(), 3), first);
     }
 
     void instrumentsOfThePreviousSongAreForgotten()
@@ -270,10 +270,10 @@ private slots:
         load(m, instruments());
         m.songTime = 0;
         play(m, 1);
-        m.midiout->sent.clear();
+        RtMidiOut::clearSent();
         m.selectMIDIFile(song({{0, 1, 2, 60}}));
         const std::vector<MidiMsg> piano = {{0xc3, 0}};
-        QCOMPARE(instrumentChanges(m.midiout->sent, 3), piano);
+        QCOMPARE(instrumentChanges(RtMidiOut::sent(), 3), piano);
     }
 
     void accompanimentHasItsInstruments_data()
@@ -297,9 +297,9 @@ private slots:
         m.songTime = 1;
         play(m, 2.2);
         const std::vector<MidiMsg> expected = {{0xc3, 40}, {0xb3, 0, 8}, {0xc3, 41}};
-        QCOMPARE(instrumentChanges(m.midiout->sent, 3), separate ? expected : std::vector<MidiMsg>());
-        QVERIFY(instrumentChanges(m.midiout->sent, 0).empty()); // the one of the player does not change
-        QCOMPARE(channelsOfNotes(m.midiout->sent), std::set<int>({separate ? 3 : 0}));
+        QCOMPARE(instrumentChanges(RtMidiOut::sent(), 3), separate ? expected : std::vector<MidiMsg>());
+        QVERIFY(instrumentChanges(RtMidiOut::sent(), 0).empty()); // the one of the player does not change
+        QCOMPARE(channelsOfNotes(RtMidiOut::sent()), std::set<int>({separate ? 3 : 0}));
     }
 
     void sysexIsSentEntirely()
@@ -312,7 +312,7 @@ private slots:
         }));
         play(m, 4);
         int complete = 0;
-        for (const MidiMsg &msg : m.midiout->sent) if (msg[0] == 0xF0) { QVERIFY(msg == gmReset); complete++; }
+        for (const MidiMsg &msg : RtMidiOut::sent()) if (msg[0] == 0xF0) { QVERIFY(msg == gmReset); complete++; }
         QCOMPARE(complete, 1);
     }
 };

@@ -24,7 +24,7 @@ RC_ICONS = resources/symphonium.ico
 #TODO choose your MIDI intput/output library
 #TODO LIBS and INCLUDEPATH must be edited to link your chosen MIDI intput/output library
 win32: DEFINES += RTMIDI_API_WINMM
-win32: LIBS += -L$$PWD/'libs/winMM' -lWinMM-x64
+win32: LIBS += -L$$PWD/'libs/winMM' -lWinMM-x64 -lole32
 win32: PRE_TARGETDEPS += $$PWD/'libs/winMM/WinMM-x64.lib'
 unix:!macx: DEFINES += RTMIDI_API_ALSA
 unix:!macx: LIBS += -lm -lasound -pthread
@@ -54,6 +54,7 @@ SOURCES += \
     src/language.cpp \
     src/librarypanel.cpp \
     src/main.cpp \
+    src/midiengine.cpp \
     src/pianoview.cpp \
     src/preferences.cpp \
     src/songnotes.cpp \
@@ -79,10 +80,13 @@ HEADERS += \
     src/instrumentview.h \
     src/language.h \
     src/librarypanel.h \
+    src/midiengine.h \
+    src/midiportoutput.h \
     src/pianoview.h \
     src/preferences.h \
     src/reviewresult.h \
     src/songnotes.h \
+    src/soundoutput.h \
     src/symphonium.h \
     src/theme.h \
     src/widgets.h

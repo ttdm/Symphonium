@@ -33,10 +33,10 @@ private slots:
         m.songTime = 0;
         play(m, 3);
         QVERIFY(m.songTime < 1.001); // waiting for the player
-        for (const auto &c : notesOn(m.midiout->sent)) QCOMPARE(c.second, 1);
+        for (const auto &c : notesOn(RtMidiOut::sent())) QCOMPARE(c.second, 1);
         press(m, 60);
         play(m, 0.8);
-        const auto count = notesOn(m.midiout->sent);
+        const auto count = notesOn(RtMidiOut::sent());
         QCOMPARE(count.size(), size_t(11));
         for (const auto &c : count) QCOMPARE(c.second, 1);
     }
@@ -93,7 +93,7 @@ private slots:
         GameManager m;
         learn(m, {{0, 1, 1.5, 60}, {0, 1.2, 1.4, 60}});
         play(m, 0.9);
-        m.midiin->queue = {{0x90, 60, 80}, {0x91, 60, 80}}; // a keyboard that plays two sounds at once
+        for (const MidiMsg &message : {MidiMsg{0x90, 60, 80}, MidiMsg{0x91, 60, 80}}) m.midiin->receive(message); // a keyboard that plays two sounds at once
         m.readMIDIin();
         play(m, 1);
         QVERIFY(m.songTime > 1.1 && m.songTime < 1.21); // the second note waits for another press

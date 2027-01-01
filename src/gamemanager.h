@@ -9,13 +9,15 @@
 #include "RTMIDI/RtMidi.h"
 
 #include "gameoptions.h"
+#include "midiengine.h"
+#include "midiportoutput.h"
 #include "reviewresult.h"
 #include "songnotes.h"
 
 #include <QElapsedTimer>
-#include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <set>
 #include <vector>
 
@@ -28,6 +30,8 @@ public:
     GameManager();
     ~GameManager();
 
+    void startEngine(); //without it, only advance() makes the MIDI engine go forward
+    void sendSettings(); //to the MIDI engine, only what changed. Called by update()
     void update();
     void advance(double elapsed);
     bool connectRTMIDIatStart(); //false if the saved devices are not available
@@ -39,6 +43,7 @@ public:
     static double durationInSeconds(smf::MidiFile &midifile); //until the last note
     static int transposed(const smf::MidiEvent &event, int transpose); //pitch of a note
     static QString portNameWithoutNumber(QString name);
+    QStringList inputPorts() const, outputPorts(); //an empty name if it cannot be read
     void setVolume();
     void readMIDIin();
     void sendStopMessage();
@@ -47,7 +52,8 @@ public:
     smf::MidiFile midifile;// the midifile that's currently being displayed (and proably played!)
     //RT MIDI
     RtMidiIn  *midiin = nullptr;
-    RtMidiOut *midiout = nullptr;
+    std::unique_ptr<MidiPortOutput> midiOutput; //only used by the engine
+    MidiEngine engine; //after the output, to be destroyed before it
     bool isMIDIDeviceReady;
     int midiInPort, midiOutPort;
     QString midiInName, midiOutName; //of the connected devices, empty if there is none
@@ -98,8 +104,8 @@ public:
 private:
     //keys held by the user
     std::set<std::pair<int,int>> heldKeys; //note, channel
-    std::map<int, std::pair<int,qint64>> lastKeyPresses; //for each note, channel and time in ms
-    void keyPressed(int channel, int note);
+    std::map<int, std::pair<int,Time>> lastKeyPresses; //for each note, channel and time
+    void keyPressed(int channel, int note, Time time);
     void keyReleased(int channel, int note);
 
     void findMeasures();
@@ -107,10 +113,8 @@ private:
     void updateVolume();
     int sentVolume[16]; //what the device knows, -1 if nothing
     void send(const std::vector<unsigned char> &message);
-    void sendRaw(const std::vector<unsigned char> &message);
-    bool isEcho(const std::vector<unsigned char> &message);
-    std::deque<std::pair<std::vector<unsigned char>, qint64>> sentMessages; //the last ones, with their time in ms
-    QElapsedTimer midiClock;
+    bool isForwarding = false; //what the engine knows
+    Time engineTime = 0; //without its thread
     void sendEvent(const smf::MidiEvent &event);
 
     struct Instrument //of a channel, -1 if it was not chosen

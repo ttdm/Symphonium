@@ -684,6 +684,7 @@ void Symphonium::setLoop()
 
 void Symphonium::connectDevices()
 {
+    manager.startEngine();
     if (!manager.createRTMIDIobjects())
     { //cannot create RTmidi objects, software issue that a user cannot solve
         QMessageBox Msgbox;

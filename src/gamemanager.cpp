@@ -1,7 +1,6 @@
 #include "gamemanager.h"
 #include "guitarpro.h"
 
-#include <QDebug>
 #include <QRegularExpression>
 #include <QFile>
 #include <QStringDecoder>
@@ -22,7 +21,6 @@ GameManager::GameManager()
     isIntervalOn = false;
     isMidiSelectedFileValid = false;
     qtime.start();
-    midiClock.start();
     selectedTrack = 0;
     isMIDIDeviceReady = false;
     midiInPort = -1;
@@ -38,11 +36,23 @@ GameManager::GameManager()
 
 GameManager::~GameManager()
 {
-    if (midiout) silence();
+    silence();
+    delete midiin; //first : it gives messages to the engine
+    engine.setOutput(nullptr);
+    engine.sync([this]() { midiOutput.reset(); });
+    engine.stop();
+}
 
-    //Clean up RTMIDI
-    delete midiin;
-    delete midiout;
+void GameManager::startEngine()
+{
+    engine.start();
+}
+
+void GameManager::sendSettings()
+{
+    if (isForwarding == restreamMIDIIn) return;
+    isForwarding = restreamMIDIIn;
+    engine.setForwarding(isForwarding);
 }
 
 //ALSA adds the "client:port" numbers at the end of the names, and they change from one launch to another.
@@ -52,42 +62,52 @@ QString GameManager::portNameWithoutNumber(QString name)
     return name.remove(number);
 }
 
-//returns -1 if the port is not found
-template <class Port> static int findPort(Port *port, const QString &wantedName)
+template <class Port> static QStringList portNames(Port &port)
 {
-    std::vector<QString> names;
-    for (unsigned int i = 0; i < port->getPortCount(); i++)
+    QStringList names;
+    for (unsigned int i = 0; i < port.getPortCount(); i++)
     {
         try {
-            names.push_back(QString::fromStdString(port->getPortName(i)));
+            names << QString::fromStdString(port.getPortName(i));
         }
-        catch ( RtMidiError &error ) {
-            names.push_back(QString());
+        catch ( RtMidiError & ) {
+            names << QString();
         }
     }
+    return names;
+}
+
+QStringList GameManager::inputPorts() const { return portNames(*midiin); }
+
+QStringList GameManager::outputPorts()
+{
+    QStringList names;
+    engine.sync([&]() { names = portNames(*midiOutput->port); });
+    return names;
+}
+
+//returns -1 if the port is not found
+static int findPort(const QStringList &names, const QString &wantedName)
+{
     if (wantedName.isEmpty()) return -1;
     //the exact name first : two identical devices only differ by their number
-    for (size_t i = 0; i < names.size(); i++) if (!names[i].compare(wantedName, Qt::CaseInsensitive)) return i;
-    for (size_t i = 0; i < names.size(); i++) if (!GameManager::portNameWithoutNumber(names[i]).compare(GameManager::portNameWithoutNumber(wantedName), Qt::CaseInsensitive)) return i;
+    for (int i = 0; i < names.size(); i++) if (!names[i].compare(wantedName, Qt::CaseInsensitive)) return i;
+    for (int i = 0; i < names.size(); i++) if (!GameManager::portNameWithoutNumber(names[i]).compare(GameManager::portNameWithoutNumber(wantedName), Qt::CaseInsensitive)) return i;
     return -1;
 }
 
-//first port of a real device, or 0.
+//first port of a real device, or 0. -1 if there is none
 //"Midi Through" (Linux) only sends back what it receives, and the "RtMidi" ports are ours
-template <class Port> static int defaultPort(Port *port)
+static int defaultPort(const QStringList &names)
 {
-    for (unsigned int i = 0; i < port->getPortCount(); i++)
-    {
-        const QString name = QString::fromStdString(port->getPortName(i));
-        if (!name.contains("Midi Through") && !name.contains("RtMidi")) return i;
-    }
-    return 0;
+    for (int i = 0; i < names.size(); i++) if (!names[i].contains("Midi Through") && !names[i].contains("RtMidi")) return i;
+    return names.isEmpty() ? -1 : 0;
 }
 
 bool GameManager::connectRTMIDIatStart()
 {
-    const int inId = findPort(midiin, options.MIDIinPortName);
-    const int outId = findPort(midiout, options.MIDIoutPortName);
+    const int inId = findPort(inputPorts(), options.MIDIinPortName);
+    const int outId = findPort(outputPorts(), options.MIDIoutPortName);
 
     //exit if no correspoding port has been found :
     if (options.MIDIinPortName.isEmpty() && options.MIDIoutPortName.isEmpty()) return false;
@@ -100,11 +120,12 @@ bool GameManager::connectRTMIDIatStart()
 void GameManager::connectRTMIDIToDefault(){
     // if we have at least an output MIDI port, connect to it.
     // else display a message box
-    if (midiout->getPortCount() == 0) {
+    const QStringList outputs = outputPorts();
+    if (outputs.isEmpty()) {
         notify(QObject::tr("No MIDI device found: you can watch the songs, but not hear or play them."));
         return;
     }
-    connectRTMIDIobjects2ports(midiin->getPortCount() == 0 ? -1 : defaultPort(midiin), defaultPort(midiout),
+    connectRTMIDIobjects2ports(defaultPort(inputPorts()), defaultPort(outputs),
                                options.MIDIinPortName.isEmpty() && options.MIDIoutPortName.isEmpty());
 }
 
@@ -113,13 +134,14 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
 {
     bool inFail = false;
     bool outFail = false;
+    silence(); //on the previous device
+    engine.releaseForwarded();
     //the "note off" of the keys held on the previous keyboard will not be received
     heldKeys.clear();
     currPressedNotes.clear();
     wrongNotes.clear();
     //RtMidi ignores openPort if a port is already open
     if (midiin->isPortOpen()) midiin->closePort();
-    if (midiout->isPortOpen()) midiout->closePort();
     try {
         if (inId >= 0) midiin->openPort(inId);
     }
@@ -127,16 +149,22 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
       error.printMessage();
       inFail = true;
     }
-    try {
-        if (outId >= 0) midiout->openPort(outId);
-    }
-    catch ( RtMidiError &error ) {
-      error.printMessage();
-      outFail = true;
-    }
+    QString outName;
+    engine.sync([&]() {
+        RtMidiOut &port = *midiOutput->port;
+        if (port.isPortOpen()) port.closePort();
+        try {
+            if (outId >= 0) port.openPort(outId);
+        }
+        catch ( RtMidiError &error ) {
+          error.printMessage();
+          outFail = true;
+        }
+        if (port.isPortOpen()) outName = QString::fromStdString(port.getPortName(outId));
+    });
 
     //one port is enough : an output to listen to the songs, or an input to play them
-    isMIDIDeviceReady = midiin->isPortOpen() || midiout->isPortOpen();
+    isMIDIDeviceReady = midiin->isPortOpen() || !outName.isEmpty();
 
     if (outFail){
         notify(QObject::tr("Unable to connect to this MIDI output. Please choose another device."));
@@ -145,7 +173,7 @@ bool GameManager::connectRTMIDIobjects2ports(int inId, int outId, bool remember)
         notify(QObject::tr("Unable to connect to this MIDI keyboard. Please choose another device."));
     }
     midiInName = midiin->isPortOpen() ? QString::fromStdString(midiin->getPortName(inId)) : QString();
-    midiOutName = midiout->isPortOpen() ? QString::fromStdString(midiout->getPortName(outId)) : QString();
+    midiOutName = outName;
     for (Instrument &instrument : sentInstruments) instrument = Instrument(); //of the previous device
     hasJumped = true;
     setVolume();
@@ -173,7 +201,7 @@ static RtMidi::Api systemMIDIApi()
 }
 
 //returns false if the system MIDI is unavailable. In that case the objects are dummies (no port, messages ignored),
-//so that midiin and midiout can always be used.
+//so that they can always be used.
 bool GameManager::createRTMIDIobjects()
 {
     bool success = true;
@@ -186,15 +214,22 @@ bool GameManager::createRTMIDIobjects()
       midiin = new RtMidiIn(RtMidi::RTMIDI_DUMMY);
       success = false;
     }
+    midiin->setCallback([](double, std::vector<unsigned char> *message, void *engine) {
+        static_cast<MidiEngine *>(engine)->receive(message->data(), message->size());
+    }, &engine);
+
     // RtMidiOut constructor
-    try {
-      midiout = new RtMidiOut(systemMIDIApi());
-    }
-    catch ( RtMidiError &error ) {
-      error.printMessage();
-      midiout = new RtMidiOut(RtMidi::RTMIDI_DUMMY);
-      success = false;
-    }
+    engine.sync([&]() {
+        try {
+          midiOutput = std::make_unique<MidiPortOutput>(systemMIDIApi());
+        }
+        catch ( RtMidiError &error ) {
+          error.printMessage();
+          midiOutput = std::make_unique<MidiPortOutput>(RtMidi::RTMIDI_DUMMY);
+          success = false;
+        }
+    });
+    engine.setOutput(midiOutput.get());
 
     return success;
 }
@@ -331,13 +366,7 @@ void GameManager::selectMIDIFile(QString path)
     if (isMIDIDeviceReady)
     {
         //reset MIDIdevice controller
-        std::vector<unsigned char> RSTmessage(1);
-        RSTmessage[0] = 255;
-        try {
-            midiout->sendMessage( &RSTmessage );
-        } catch (...) {
-            qDebug() << "error while sending reset message";
-        }
+        engine.send({255});
 
         //many devices ignore the reset : put back the default instruments changed by the previous song
         for (int channel = 0; channel < 16; channel++) sendInstrument(channel, Instrument());
@@ -365,14 +394,12 @@ void GameManager::update()
 {
     // qDebug() << "in manager update";
 
-    // Whatever the state, if possible, read MIDI IN.
+    sendSettings();
+
+    // Whatever the state, read MIDI IN.
     // it update currPressedNotes which allow to display the pressed keys
-    // and it allow to listen to MIDI in if forwarded to MIDI out
-    if (isMIDIDeviceReady)
-    {
-        readMIDIin();
-        updateVolume();
-    }
+    readMIDIin();
+    updateVolume();
 
     if (!isMIDIPlaying)//Don't to anything else if no MIDIfile is currently played
     {
@@ -400,18 +427,7 @@ void GameManager::send(const std::vector<unsigned char> &message)
             else pedalChannels.erase(channel);
         }
     }
-    sendRaw(message);
-}
-
-void GameManager::sendRaw(const std::vector<unsigned char> &message)
-{
-    sentMessages.push_back({message, midiClock.elapsed()});
-    if (sentMessages.size() > 1000) sentMessages.pop_front(); //when there is no input to compare them with
-    try {
-        midiout->sendMessage( &message );
-    } catch (...) {
-        qDebug() << "error while sending 1 MIDI msg";
-    }
+    engine.send(message);
 }
 
 //true if the notes at this time have to be played
@@ -520,6 +536,10 @@ void GameManager::sendInstrument(int channel, const Instrument &instrument)
 //play the next "elapsed" seconds (real time, before applying the speed factor)
 void GameManager::advance(double elapsed)
 {
+    sendSettings();
+    engineTime += std::llround(elapsed*1e9);
+    engine.step(engineTime);
+
     if (hasJumped) restoreInstruments();
     if (gameMode==0) // listen
     {
@@ -628,12 +648,7 @@ void GameManager::updateVolume()
         const int volume = channelVolume(i);
         if (sentVolume[i] == volume) continue;
         sentVolume[i] = volume;
-        const std::vector<unsigned char> message = {(unsigned char)(176 + i), 7, (unsigned char)volume}; //7 = volume
-        try {
-            midiout->sendMessage( &message );
-        } catch (...) {
-            qDebug() << "error while sending volume message to channel "  << i;
-        }
+        engine.send({(unsigned char)(176 + i), 7, (unsigned char)volume}); //7 = volume
         return;
     }
 }
@@ -700,32 +715,17 @@ bool GameManager::hasPress(int note)
     return !presses.empty();
 }
 
-//Some devices, and "Midi Through" on Linux, send back what they receive : these messages do not come from the player
-bool GameManager::isEcho(const std::vector<unsigned char> &message)
-{
-    const qint64 maxDelay = 30; //ms. A device answers in a few ms, nobody repeats a key that fast
-    while (!sentMessages.empty() && midiClock.elapsed() - sentMessages.front().second > maxDelay) sentMessages.pop_front();
-    for (auto sent = sentMessages.begin(); sent != sentMessages.end(); ++sent)
-    {
-        if (sent->first != message) continue;
-        sentMessages.erase(sent);
-        return true;
-    }
-    return false;
-}
-
 //The channel depends on the settings of the keyboard. A keyboard that plays two sounds at once
 //can send each key on two channels : this is only one key press.
-void GameManager::keyPressed(int channel, int note)
+void GameManager::keyPressed(int channel, int note, Time time)
 {
-    const qint64 maxDelay = 20; //ms
-    const qint64 now = midiClock.elapsed();
+    const Time maxDelay = 20'000'000;
     const auto last = lastKeyPresses.find(note);
-    const bool isSameKey = last != lastKeyPresses.end() && last->second.first != channel && now - last->second.second <= maxDelay;
+    const bool isSameKey = last != lastKeyPresses.end() && last->second.first != channel && time - last->second.second <= maxDelay;
     heldKeys.insert({note, channel});
     currPressedNotes.insert(note);
     if (isSameKey) return;
-    lastKeyPresses[note] = {channel, now};
+    lastKeyPresses[note] = {channel, time};
     if (gameMode == 1 && isMIDIPlaying && isMidiSelectedFileValid) learnKeyPressed(note);
 }
 
@@ -738,21 +738,17 @@ void GameManager::keyReleased(int channel, int note)
     wrongNotes.erase(note);
 }
 
-void GameManager::readMIDIin(){
-    std::vector<unsigned char> oneInput;
-    midiin->getMessage(&oneInput);
-    while (oneInput.size() != 0)  //which means that we have a MIDI message to decrypt
+//what the engine received since the last call
+void GameManager::readMIDIin()
+{
+    for (const NoteEvent &event : engine.takeEvents())
     {
-        const bool echo = isEcho(oneInput);
-        if (restreamMIDIIn && !echo) sendRaw(oneInput); //XXX to watch, maybe better to only stream 144 and 128 event types (note in note off).
-        const int status = oneInput[0] & 0xf0, channel = oneInput[0] & 0x0f;
-        if (oneInput.size() >= 3 && channel != PERCUSSION) //the automatic rhythms of some keyboards are not played by the user
-        {
-            //some keyboards send a "note on" with a null velocity instead of a "note off"
-            if (status == 0x80 || (status == 0x90 && oneInput[2] == 0)) keyReleased(channel, oneInput[1]);
-            else if (status == 0x90 && !echo) keyPressed(channel, oneInput[1]);
-        }
-        midiin->getMessage(&oneInput);
+        const std::uint8_t *message = event.message.data;
+        const int status = message[0] & 0xf0, channel = message[0] & 0x0f;
+        if (event.message.size < 3 || channel == PERCUSSION) continue; //the automatic rhythms of some keyboards are not played by the user
+        //some keyboards send a "note on" with a null velocity instead of a "note off"
+        if (status == 0x80 || (status == 0x90 && message[2] == 0)) keyReleased(channel, message[1]);
+        else if (status == 0x90 && !event.isEcho) keyPressed(channel, message[1], event.time);
     }
 }
 
@@ -775,5 +771,5 @@ void GameManager::silence()
 void GameManager::sendStopMessage()
 {
     silence();
-    for (int channel = 0; channel < 16; channel++) send({(unsigned char)(176 + channel), 123, 0}); //all notes off
+    engine.silenceOutput();
 }
