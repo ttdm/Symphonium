@@ -65,6 +65,22 @@ private slots:
         QCOMPARE(colors.size(), size_t(9));
     }
 
+    void oldDefaultTrackColorsAreReplaced()
+    {
+        const QColor oldBlue(0x31, 0x8C, 0xE7);
+        GameOptions saved;
+        saved.MIDINoteColors.fill(oldBlue); // saved by version 1.0, even if the user never chose a color
+        QVERIFY(saved.saveConfig());
+        GameOptions loaded;
+        loaded.loadConfig();
+        QCOMPARE(loaded.MIDINoteColors, GameOptions().MIDINoteColors);
+
+        saved.MIDINoteColors[1] = Qt::white; // one color was chosen: keep them all
+        QVERIFY(saved.saveConfig());
+        loaded.loadConfig();
+        QCOMPARE(loaded.MIDINoteColors, saved.MIDINoteColors);
+    }
+
     void tooManyColorsAreIgnored()
     {
         GameOptions saved;

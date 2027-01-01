@@ -121,12 +121,15 @@ bool GameOptions::loadConfig()
     if (settings.contains("backgroundColor")) backgroundColor = QColor::fromRgba(settings.value("backgroundColor").toUInt());
     if (settings.contains("keyboardNoteColor")) keyboardNoteColor = QColor::fromRgba(settings.value("keyboardNoteColor").toUInt());
 
+    QVector<QColor> colors = MIDINoteColors;
     size = settings.beginReadArray("MIDINoteColors");
-    for (int i = 0; i < size && i < MIDINoteColors.size(); ++i) {
+    for (int i = 0; i < size && i < colors.size(); ++i) {
         settings.setArrayIndex(i);
-        MIDINoteColors[i] = QColor::fromRgba(settings.value("MIDINoteColor").toUInt());
+        colors[i] = QColor::fromRgba(settings.value("MIDINoteColor").toUInt());
     }
     settings.endArray();
+    //version 1.0 saved the same blue for every track, unless the user had chosen other colors
+    if (colors.count(QColor(0x31, 0x8C, 0xE7)) != colors.size()) MIDINoteColors = colors;
 
     return true;
 }
