@@ -90,16 +90,16 @@
         <translation>声音（输出）</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
-        <translation>Symphonium 本身不发声：输出设备是您的钢琴或合成器。</translation>
+        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
+        <translation>Symphonium 本身不发声：输出设备是您的键盘或合成器。</translation>
     </message>
     <message>
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <source>Same as the system</source>
-        <translation>与系统相同</translation>
+        <source>Same as your computer</source>
+        <translation>与您的电脑相同</translation>
     </message>
     <message>
         <source>Language</source>
@@ -334,8 +334,8 @@
         <translation> 秒</translation>
     </message>
     <message>
-        <source>Play my keyboard through the output</source>
-        <translation>将我的键盘演奏发送到输出</translation>
+        <source>Replay my keyboard through the output</source>
+        <translation>将我的键盘演奏转发到输出</translation>
     </message>
     <message>
         <source>Visible time</source>

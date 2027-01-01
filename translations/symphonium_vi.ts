@@ -90,16 +90,16 @@
         <translation>Âm thanh (đầu ra)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
-        <translation>Symphonium không tự phát ra âm thanh: đầu ra là đàn piano của bạn hoặc một bộ tổng hợp âm thanh.</translation>
+        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
+        <translation>Symphonium không tự phát ra âm thanh: đầu ra là bàn phím của bạn hoặc một bộ tổng hợp âm thanh.</translation>
     </message>
     <message>
         <source>Display</source>
         <translation>Hiển thị</translation>
     </message>
     <message>
-        <source>Same as the system</source>
-        <translation>Giống hệ thống</translation>
+        <source>Same as your computer</source>
+        <translation>Giống máy tính của bạn</translation>
     </message>
     <message>
         <source>Language</source>
@@ -334,8 +334,8 @@
         <translation> giây</translation>
     </message>
     <message>
-        <source>Play my keyboard through the output</source>
-        <translation>Phát bàn phím của tôi qua đầu ra</translation>
+        <source>Replay my keyboard through the output</source>
+        <translation>Chuyển tiếp bàn phím của tôi đến đầu ra</translation>
     </message>
     <message>
         <source>Visible time</source>

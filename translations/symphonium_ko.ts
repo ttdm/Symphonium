@@ -90,16 +90,16 @@
         <translation>소리(출력)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
-        <translation>Symphonium은 자체적으로 소리를 내지 않습니다. 출력은 사용자의 피아노나 신시사이저입니다.</translation>
+        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
+        <translation>Symphonium은 자체적으로 소리를 내지 않습니다. 출력은 사용자의 키보드나 신시사이저입니다.</translation>
     </message>
     <message>
         <source>Display</source>
         <translation>표시</translation>
     </message>
     <message>
-        <source>Same as the system</source>
-        <translation>시스템과 동일</translation>
+        <source>Same as your computer</source>
+        <translation>사용자 컴퓨터와 동일</translation>
     </message>
     <message>
         <source>Language</source>
@@ -334,8 +334,8 @@
         <translation> 초</translation>
     </message>
     <message>
-        <source>Play my keyboard through the output</source>
-        <translation>내 키보드 연주를 출력으로 보내기</translation>
+        <source>Replay my keyboard through the output</source>
+        <translation>내 키보드 연주를 출력으로 다시 보내기</translation>
     </message>
     <message>
         <source>Visible time</source>

@@ -50,7 +50,8 @@ The CI also runs them on Linux, Windows and macOS for each pull request.
 ### Translations
 
 Symphonium uses the language of the system. Another one can be chosen in the preferences.
-The translations are in `translations/symphonium_<language>.ts`. Corrections by native speakers are welcome: edit these files with Qt Linguist or a text editor.
+The translations are in `translations/symphonium_<language>.ts`. The languages marked "(AI)" in the preferences were translated by an AI and not checked yet.
+Corrections by native speakers are welcome: edit these files with Qt Linguist or a text editor. Once a language is checked, remove its "(AI)" in `src/language.cpp`.
 
 After adding or changing a text in the code, update these files, then translate the new texts (the tests fail if one is missing):
 

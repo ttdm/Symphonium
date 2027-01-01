@@ -90,16 +90,16 @@
         <translation>Suara (keluaran)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
-        <translation>Symphonium tidak menghasilkan suara sendiri: keluarannya adalah piano Anda atau synthesizer.</translation>
+        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
+        <translation>Symphonium tidak menghasilkan suara sendiri: keluarannya adalah keyboard Anda atau synthesizer.</translation>
     </message>
     <message>
         <source>Display</source>
         <translation>Tampilan</translation>
     </message>
     <message>
-        <source>Same as the system</source>
-        <translation>Sama dengan sistem</translation>
+        <source>Same as your computer</source>
+        <translation>Sama dengan komputer Anda</translation>
     </message>
     <message>
         <source>Language</source>
@@ -334,8 +334,8 @@
         <translation> dtk</translation>
     </message>
     <message>
-        <source>Play my keyboard through the output</source>
-        <translation>Mainkan keyboard saya melalui keluaran</translation>
+        <source>Replay my keyboard through the output</source>
+        <translation>Teruskan keyboard saya ke keluaran</translation>
     </message>
     <message>
         <source>Visible time</source>

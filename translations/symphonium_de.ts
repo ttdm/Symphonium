@@ -90,16 +90,16 @@
         <translation>Klang (Ausgang)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
-        <translation>Symphonium erzeugt selbst keinen Klang: Der Ausgang ist Ihr Klavier oder ein Synthesizer.</translation>
+        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
+        <translation>Symphonium erzeugt selbst keinen Klang: Der Ausgang ist Ihr Keyboard oder ein Synthesizer.</translation>
     </message>
     <message>
         <source>Display</source>
         <translation>Anzeige</translation>
     </message>
     <message>
-        <source>Same as the system</source>
-        <translation>Wie das System</translation>
+        <source>Same as your computer</source>
+        <translation>Wie Ihr Computer</translation>
     </message>
     <message>
         <source>Language</source>
@@ -334,8 +334,8 @@
         <translation> s</translation>
     </message>
     <message>
-        <source>Play my keyboard through the output</source>
-        <translation>Meine Tastatur über den Ausgang spielen</translation>
+        <source>Replay my keyboard through the output</source>
+        <translation>Meine Tastatur über den Ausgang wiedergeben</translation>
     </message>
     <message>
         <source>Visible time</source>

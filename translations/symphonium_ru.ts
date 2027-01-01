@@ -90,16 +90,16 @@
         <translation>Звук (выход)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
-        <translation>Symphonium сам не воспроизводит звук: выход — это ваше пианино или синтезатор.</translation>
+        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
+        <translation>Symphonium сам не воспроизводит звук: выход — это ваша клавиатура или синтезатор.</translation>
     </message>
     <message>
         <source>Display</source>
         <translation>Отображение</translation>
     </message>
     <message>
-        <source>Same as the system</source>
-        <translation>Как в системе</translation>
+        <source>Same as your computer</source>
+        <translation>Как на вашем компьютере</translation>
     </message>
     <message>
         <source>Language</source>
@@ -334,8 +334,8 @@
         <translation> с</translation>
     </message>
     <message>
-        <source>Play my keyboard through the output</source>
-        <translation>Передавать мою игру на выход</translation>
+        <source>Replay my keyboard through the output</source>
+        <translation>Пересылать мою игру на выход</translation>
     </message>
     <message>
         <source>Visible time</source>

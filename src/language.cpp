@@ -8,21 +8,22 @@
 
 const QList<Language::Info> &Language::all()
 {
+    //(AI): translated by an AI and not checked by a person yet
     static const QList<Info> languages = {
         {"en", "English"},
-        {"de", "Deutsch"},
-        {"es", "Español"},
+        {"de", "Deutsch (AI)"},
+        {"es", "Español (AI)"},
         {"fr", "Français"},
-        {"id", "Bahasa Indonesia"},
-        {"it", "Italiano"},
-        {"pl", "Polski"},
-        {"pt_BR", "Português (Brasil)"},
-        {"tr", "Türkçe"},
-        {"vi", "Tiếng Việt"},
-        {"ru", "Русский"},
-        {"ja", "日本語"},
-        {"ko", "한국어"},
-        {"zh_CN", "简体中文"},
+        {"id", "Bahasa Indonesia (AI)"},
+        {"it", "Italiano (AI)"},
+        {"pl", "Polski (AI)"},
+        {"pt_BR", "Português (Brasil) (AI)"},
+        {"tr", "Türkçe (AI)"},
+        {"vi", "Tiếng Việt (AI)"},
+        {"ru", "Русский (AI)"},
+        {"ja", "日本語 (AI)"},
+        {"ko", "한국어 (AI)"},
+        {"zh_CN", "简体中文 (AI)"},
     };
     return languages;
 }

@@ -64,7 +64,7 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
     }
     addRow(midi, tr("Keyboard (input)"), inputs);
     addRow(midi, tr("Sound (output)"), outputs);
-    midi->layout()->addWidget(softLabel(tr("Symphonium has no sound of its own: the output is your piano or a synthesizer.")));
+    midi->layout()->addWidget(softLabel(tr("Symphonium has no sound of its own: the output is your keyboard or a synthesizer.")));
 
     // ---- Display ----
     QWidget *display = addSection(tr("Display"));
@@ -81,7 +81,7 @@ Preferences::Preferences(GameManager &manager, const QList<QAction *> &displayAc
     QComboBox *language = new ComboBox;
     language->setObjectName("language");
     language->setFixedWidth(270);
-    language->addItem(tr("Same as the system"), QString());
+    language->addItem(tr("Same as your computer"), QString());
     for (const Language::Info &info : Language::all()) language->addItem(info.name, info.code);
     language->setCurrentIndex(std::max(0, language->findData(options.language)));
     addRow(display, tr("Language"), language);

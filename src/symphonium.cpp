@@ -399,7 +399,7 @@ QFrame *Symphonium::createSettingsPanel()
 
     QCheckBox *forward = new QCheckBox;
     forward->setObjectName("forwardKeyboard");
-    forward->setAccessibleName(tr("Play my keyboard through the output"));
+    forward->setAccessibleName(tr("Replay my keyboard through the output"));
     forward->setChecked(options.forwardKeyboard);
     connect(forward, &QCheckBox::toggled, this, [this](bool checked) {
         manager.restreamMIDIIn = checked;
@@ -412,7 +412,7 @@ QFrame *Symphonium::createSettingsPanel()
     addRow(tr("Visible time"), tr("How far ahead the notes are shown"), new Stepper(visibleTime, 5.));
     addRow(tr("Pause between repeats"), tr("Half before the song, half after"), new Stepper(restartPause, 5.));
     addRow(tr("Transpose"), tr("In semitones"), new Stepper(transpose, 0));
-    addRow(tr("Play my keyboard through the output"), tr("Leave it off if your piano makes its own sound"), forward);
+    addRow(tr("Replay my keyboard through the output"), tr("Leave it off if your piano makes its own sound"), forward);
     return panel;
 }
 

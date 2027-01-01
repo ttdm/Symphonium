@@ -90,16 +90,16 @@
         <translation>Ses (çıkış)</translation>
     </message>
     <message>
-        <source>Symphonium has no sound of its own: the output is your piano or a synthesizer.</source>
-        <translation>Symphonium kendisi ses üretmez: çıkış, piyanonuz veya bir synthesizer&apos;dır.</translation>
+        <source>Symphonium has no sound of its own: the output is your keyboard or a synthesizer.</source>
+        <translation>Symphonium kendisi ses üretmez: çıkış, klavyeniz veya bir synthesizer&apos;dır.</translation>
     </message>
     <message>
         <source>Display</source>
         <translation>Görünüm</translation>
     </message>
     <message>
-        <source>Same as the system</source>
-        <translation>Sistemle aynı</translation>
+        <source>Same as your computer</source>
+        <translation>Bilgisayarınızla aynı</translation>
     </message>
     <message>
         <source>Language</source>
@@ -334,8 +334,8 @@
         <translation> sn</translation>
     </message>
     <message>
-        <source>Play my keyboard through the output</source>
-        <translation>Klavyemi çıkış üzerinden çal</translation>
+        <source>Replay my keyboard through the output</source>
+        <translation>Klavyemi çıkışa yönlendir</translation>
     </message>
     <message>
         <source>Visible time</source>
