@@ -849,7 +849,7 @@ private slots:
         QTest::mouseClick(bar, Qt::LeftButton, {}, QPoint(bar->width() / 2, bar->height() / 2));
         QVERIFY2(std::abs(bar->value() - 500) < 5, qPrintable(QString::number(bar->value())));
         refresh();
-        QCOMPARE(child<QLabel>("time")->text(), QString("0:50 / 1:40"));
+        QCOMPARE(child<QLabel>("time")->text(), QString("0:%1 / 1:40").arg(bar->value() / 10)); // 49 or 50: depends on the width, in pixels
     }
 
     void loopIsMovedWithTheMouse()
