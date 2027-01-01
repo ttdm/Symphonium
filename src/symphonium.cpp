@@ -267,6 +267,18 @@ QWidget *Symphonium::createPlayBar()
         if (!song.isEmpty()) speeds[song] = value;
     });
 
+    metronome = new QPushButton;
+    metronome->setObjectName("metronome");
+    metronome->setCheckable(true);
+    metronome->setFocusPolicy(Qt::NoFocus);
+    metronome->setIconSize(QSize(20, 20));
+    metronome->setAccessibleName(tr("Metronome"));
+    connect(metronome, &QPushButton::toggled, this, [this](bool on) {
+        manager.isMetronomeOn = on;
+        updateMetronome();
+    });
+    updateMetronome();
+
     QLabel *volumeIcon = new QLabel;
     volumeIcon->setPixmap(Theme::icon(Theme::Volume).pixmap(QSize(20, 20), devicePixelRatio()));
     volumeSlider = new QSlider(Qt::Horizontal);
@@ -313,6 +325,7 @@ QWidget *Symphonium::createPlayBar()
     layout->addWidget(loopButton);
     layout->addWidget(loopTimes);
     layout->addWidget(new Stepper(speed, 100));
+    layout->addWidget(metronome);
     QHBoxLayout *volumeLayout = new QHBoxLayout;
     volumeLayout->setSpacing(6);
     volumeLayout->addWidget(volumeIcon);
@@ -563,6 +576,7 @@ void Symphonium::selectSong(const QString &path)
     composer->setText(isValid ? LibraryPanel::songComposer(path) : QString());
     composer->setVisible(!composer->text().isEmpty());
     slider->setSong(isValid ? manager.songDuration : 0, &manager.measures);
+    updateMetronome();
     chooseTrack();
     if (!isValid) return;
     manager.isMIDIPlaying = wasPlaying;
@@ -577,6 +591,15 @@ void Symphonium::selectSong(const QString &path)
     loopEnd->setTime(songEnd);
     loopBegin->setMaximumTime(songEnd.addSecs(-1));
     setLoop();
+}
+
+//it stays on for the next song that has measures
+void Symphonium::updateMetronome()
+{
+    const bool isKnown = manager.isMidiSelectedFileValid && !manager.beats.empty();
+    metronome->setEnabled(isKnown);
+    metronome->setIcon(Theme::icon(Theme::Metronome, metronome->isChecked() ? Theme::window : QColor(0xD9, 0xD6, 0xCD)));
+    metronome->setToolTip(isKnown || !manager.isMidiSelectedFileValid ? tr("Metronome") : tr("Metronome: this song does not tell where its measures are"));
 }
 
 void Symphonium::updateWelcome()

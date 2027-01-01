@@ -83,6 +83,7 @@ private:
     void chooseTrack(); // the one of the instrument
     void updateWelcome();
     void updateMidiStatus();
+    void updateMetronome(); // its button: only for the songs with measures
     void checkSound();
     SynthOutput::State soundState = SynthOutput::Off; // the last one that was told to the user
     void updateVolumeSlider();
@@ -110,7 +111,7 @@ private:
     QString song; // the selected one
     QSlider *volumeSlider;
     QLabel *time;
-    QPushButton *loopButton, *midiStatus;
+    QPushButton *loopButton, *metronome, *midiStatus;
     QTimeEdit *loopBegin, *loopEnd;
 
     QWidget *welcome;

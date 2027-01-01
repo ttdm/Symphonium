@@ -839,6 +839,25 @@ private slots:
         QVERIFY(std::abs(bar->value() - 400) < 10);
     }
 
+    void metronomeNeedsMeasures()
+    {
+        QList<Note> quarters;
+        for (int i = 0; i < 8; i++) quarters << Note{0, double(i), i + 0.5, 60};
+        const QString with = song(quarters, 1, [](smf::MidiFile &f) { f.addTimeSignature(0, 0, 4, 4); }, "with.mid"), without = song(quarters, 1, {}, "without.mid");
+        launch({with, without});
+        QPushButton *button = child<QPushButton>("metronome");
+        const QString tip = button->toolTip();
+        QVERIFY(button->isEnabled());
+        button->click();
+        trigger("actionPlay_Pause");
+        QTRY_VERIFY(notesOn(RtMidiOut::sent())[76] == 1); // the output is a device: with its percussion
+        selectSong(LibraryPanel::songTitle(without));
+        QVERIFY(!button->isEnabled());
+        QVERIFY(button->toolTip() != tip);
+        selectSong(LibraryPanel::songTitle(with)); // it is still on
+        QVERIFY(button->isEnabled() && button->isChecked());
+    }
+
     // ---- Display ----
 
     void pianoFillsTheWidth()

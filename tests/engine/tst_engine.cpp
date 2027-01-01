@@ -68,6 +68,22 @@ static SongPointer busySong(int first = 40)
     return makeSong(events, 4.05);
 }
 
+// 4 measures of 4 beats, one every 0.5 s, without any note
+static SongPointer beatsOnly()
+{
+    auto song = std::make_shared<PlayableSong>();
+    for (int i = 0; i < 16; i++) song->beats.push_back({i * 0.5, i % 4 == 0});
+    song->duration = 8;
+    return song;
+}
+
+class ClickOutput : public FakeOutput
+{
+public:
+    bool click(bool first, Time when) noexcept override { clicks << (first ? "FIRST " : "") + QString::number(double(when) / ms, 'f', 0); return true; }
+    QStringList clicks; // times in ms
+};
+
 static PlaybackSettings playing()
 {
     PlaybackSettings settings;
@@ -312,6 +328,65 @@ private slots:
         engine.jumpTo(2, 2);
         QCOMPARE(engine.position().jump, 2);
         QCOMPARE(engine.position().at(300 * ms), 2.);
+    }
+
+    void metronome()
+    {
+        ClickOutput output;
+        MidiEngine engine;
+        engine.setOutput(&output);
+        engine.setSong(beatsOnly(), 0, 1);
+        PlaybackSettings settings = playing();
+        Time time = 0;
+        const auto clicksUntil = [&](Time end) {
+            output.clicks.clear();
+            engine.setPlayback(settings);
+            run(engine, time, end * ms);
+            return output.clicks;
+        };
+        QCOMPARE(clicksUntil(1200), QStringList()); // off
+        settings.isMetronomeOn = true;
+        QCOMPARE(clicksUntil(2600), QStringList({"1500", "FIRST 2000", "2500"}));
+        settings.speed = 0.5; // from 2.6 s in the song
+        QCOMPARE(clicksUntil(5500), QStringList({"3400", "4400", "FIRST 5400"}));
+        settings.speed = 1;
+        engine.jumpTo(5.9, 2);
+        QCOMPARE(clicksUntil(6200), QStringList({"FIRST 5600", "6100"}));
+
+        // a loop on the second measure: its end is not counted twice
+        settings.isLoopOn = true;
+        settings.loopBegin = 2;
+        settings.loopEnd = 4;
+        engine.jumpTo(2, 3);
+        QCOMPARE(clicksUntil(8750), QStringList({"FIRST 6200", "6700", "7200", "7700", "FIRST 8200", "8700"}));
+        settings.isPlaying = false;
+        QCOMPARE(clicksUntil(10000), QStringList());
+
+        // Learn: it waits for the player
+        settings = playing();
+        settings.isMetronomeOn = true;
+        settings.mode = PlaybackSettings::Learn;
+        engine.jumpTo(0.1, 4);
+        QCOMPARE(clicksUntil(11000), QStringList());
+        engine.advanceTo(0.6);
+        QCOMPARE(output.clicks.size(), 1);
+    }
+
+    // an output that has no sound of its own for it plays it with the percussion
+    void metronomeOfADevice()
+    {
+        FakeOutput output;
+        MidiEngine engine;
+        engine.setOutput(&output);
+        engine.setSong(beatsOnly(), 0, 1);
+        PlaybackSettings settings = playing();
+        settings.isMetronomeOn = true;
+        engine.setPlayback(settings);
+        Time time = 0;
+        run(engine, time, 1800 * ms);
+        QCOMPARE(notesOn(output.messages()), (std::map<int, int>({{76, 1}, {77, 3}})));
+        QVERIFY(sounding(output.messages()).empty());
+        for (const MidiMsg &message : output.messages()) QCOMPARE(message[0] & 0x0f, 9);
     }
 
     void learnModeOnlyGoesWhereItIsTold()

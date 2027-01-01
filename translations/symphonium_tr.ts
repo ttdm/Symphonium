@@ -455,6 +455,10 @@
         <translation>Değer yazmak için tıklayın, %100 için çift tıklayın</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Metronom</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Ses düzeyi</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>Ayarlarınız %1 konumuna kaydedilemiyor</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>Metronom: bu şarkı ölçülerinin nerede olduğunu belirtmiyor</translation>
     </message>
     <message>
         <source>Add songs to start</source>

@@ -455,6 +455,10 @@
         <translation>클릭하여 값 입력, 두 번 클릭하면 100%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>메트로놈</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>음량</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>%1에 설정을 저장할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>메트로놈: 이 곡에는 마디 정보가 없습니다</translation>
     </message>
     <message>
         <source>Add songs to start</source>

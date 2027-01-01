@@ -455,6 +455,10 @@
         <translation>Haga clic para escribir un valor, doble clic para 100&#xa0;%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Metrónomo</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Volumen</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>No se pueden guardar los ajustes en %1</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>Metrónomo: esta canción no indica dónde están sus compases</translation>
     </message>
     <message>
         <source>Add songs to start</source>

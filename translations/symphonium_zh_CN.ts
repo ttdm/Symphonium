@@ -455,6 +455,10 @@
         <translation>单击输入数值，双击恢复 100%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>节拍器</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>音量</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>无法将设置保存到 %1</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>节拍器:此乐曲未标明小节位置</translation>
     </message>
     <message>
         <source>Add songs to start</source>

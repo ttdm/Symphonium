@@ -455,6 +455,10 @@
         <translation>Nhấp để nhập giá trị, nhấp đúp để đặt 100%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Máy đếm nhịp</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Âm lượng</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>Không thể lưu cài đặt của bạn vào %1</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>Máy đếm nhịp: bài hát này không cho biết vị trí các ô nhịp</translation>
     </message>
     <message>
         <source>Add songs to start</source>

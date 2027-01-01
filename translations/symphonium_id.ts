@@ -455,6 +455,10 @@
         <translation>Klik untuk mengetik nilai, klik dua kali untuk 100%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Metronom</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Volume</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>Tidak dapat menyimpan pengaturan Anda di %1</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>Metronom: lagu ini tidak menunjukkan letak biramanya</translation>
     </message>
     <message>
         <source>Add songs to start</source>

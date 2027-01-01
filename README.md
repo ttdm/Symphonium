@@ -96,8 +96,6 @@ To type a value (speed, volume, times of the loop...), click on it, type, then p
 ### Future devlopments
 
 Important / Fixes :
-- adding a metronom which isn't that straightforward since there are plenty of rythm
-change in complex classical MIDI pieces.
 
 Minor / For later :
 - resetSettings and resetLibrary options

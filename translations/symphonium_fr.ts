@@ -230,7 +230,7 @@
     </message>
     <message>
         <source>Cancel (%1%)</source>
-        <translation>Annuler (%1 %)</translation>
+        <translation>Annuler (%1&#xa0;%)</translation>
     </message>
     <message>
         <source>Choose a file...</source>
@@ -303,7 +303,7 @@
     <name>SoundBankDownload</name>
     <message>
         <source>Unable to write in this folder: %1</source>
-        <translation>Impossible d&apos;écrire dans ce dossier : %1</translation>
+        <translation>Impossible d&apos;écrire dans ce dossier&#xa0;: %1</translation>
     </message>
     <message>
         <source>There is not enough space on the disk.</source>
@@ -455,6 +455,10 @@
         <translation>Cliquez pour saisir une valeur, double-cliquez pour 100&#xa0;%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Métronome</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Volume</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>Impossible d&apos;enregistrer vos réglages dans %1</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>Métronome : ce morceau n&apos;indique pas où sont ses mesures</translation>
     </message>
     <message>
         <source>Add songs to start</source>

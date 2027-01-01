@@ -74,6 +74,7 @@ PlaybackSettings GameManager::playback() const
     settings.separateChannels = isSynthUsed() || options.separateChannels();
     settings.volume = userVolumeMultiplier;
     settings.hasDevice = isMIDIDeviceReady;
+    settings.isMetronomeOn = isMetronomeOn;
     return settings;
 }
 
@@ -310,8 +311,9 @@ void GameManager::applyOptions()
 void GameManager::findMeasures()
 {
     measures.clear();
+    beats.clear();
 
-    struct Signature { double length; int beats; }; //length of a measure in ticks
+    struct Signature { double length; int beats, clicks; }; //length of a measure in ticks
     std::map<int, Signature> signatures; //by tick
     std::set<int> noteTicks;
     for (int i = 0; i < midifile.getTrackCount(); i++)
@@ -320,8 +322,9 @@ void GameManager::findMeasures()
         {
             const smf::MidiEvent &event = midifile[i][j];
             if (event.isNoteOn()) noteTicks.insert(event.tick);
-            if (event.isTimeSignature() && event.size() >= 5 && event[3] > 0 && event[4] < 8)
-                signatures[event.tick] = {4. * midifile.getTicksPerQuarterNote() * event[3] / (1 << event[4]), event[3]};
+            if (!event.isTimeSignature() || event.size() < 5 || event[3] == 0 || event[4] >= 8) continue;
+            const bool isCompound = event[4] >= 3 && event[3] > 3 && event[3] % 3 == 0; //6/8 is counted as 2 beats, but 3/8 as 3
+            signatures[event.tick] = {4. * midifile.getTicksPerQuarterNote() * event[3] / (1 << event[4]), event[3], isCompound ? event[3] / 3 : event[3]};
         }
     }
     if (signatures.empty() || noteTicks.empty()) return; //guessing 4/4 would often be wrong
@@ -334,7 +337,7 @@ void GameManager::findMeasures()
         const auto next = std::next(signature);
         const double length = signature->second.length;
         const double end = next != signatures.end() ? next->first : *noteTicks.rbegin() + 1;
-        if (length < 1) { measures.clear(); return; }
+        if (length < 1) { measures.clear(); beats.clear(); return; }
 
         //a single measure shorter than the following ones is a pickup, numbered 0 in the scores
         if (signature == signatures.begin() && next != signatures.end() && end - signature->first <= length && length < next->second.length) number = 0;
@@ -342,14 +345,27 @@ void GameManager::findMeasures()
         for (int i = 0; signature->first + i * length < end; i++)
         {
             const double tick = signature->first + i * length;
+            const bool isPickup = number == 0;
             measures.push_back({midifile.getTimeInSeconds((int)std::lround(tick)), number++, signature->second.beats});
+            for (int beat = 0; beat < signature->second.clicks; beat++)
+            {
+                const double beatTick = tick + beat * length / signature->second.clicks;
+                if (next != signatures.end() && beatTick > end - 1) break; //the signature changes before the end of the measure
+                const double time = midifile.getTimeInSeconds((int)std::lround(beatTick));
+                if (time < 0) break; //after the end of the file
+                beats.push_back({time, beat == 0 && !isPickup});
+            }
             const auto note = noteTicks.lower_bound((int)std::ceil(tick - tolerance));
             if (note != noteTicks.end() && *note <= tick + tolerance) measuresOnANote++;
         }
     }
 
     //when a song is recorded without a metronome, the signature is only the default one of the software
-    if (measuresOnANote < 0.7 * measures.size()) measures.clear();
+    if (measuresOnANote < 0.7 * measures.size())
+    {
+        measures.clear();
+        beats.clear();
+    }
 }
 
 QString GameManager::trackName(int track)
@@ -414,6 +430,7 @@ std::shared_ptr<const PlayableSong> GameManager::playableSong()
 {
     auto song = std::make_shared<PlayableSong>();
     song->duration = songDuration;
+    song->beats = beats;
     for (int i = 0; i < midifile.getTrackCount(); i++)
     {
         for (int j = 0; j < midifile[i].getEventCount(); j++)

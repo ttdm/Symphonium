@@ -8,6 +8,7 @@
 
 static const int PERCUSSION = 9;      // channel 10 for the musicians: each note is an instrument, without pitch
 static const int DEFAULT_VOLUME = 64; // according to the MIDI documentation
+static const int FIRST_BEAT = 76, OTHER_BEAT = 77; // wood blocks, in the percussion
 static const Time VOLUME_PERIOD = 4'000'000;
 
 #ifdef _WIN32
@@ -183,6 +184,7 @@ Time MidiEngine::step(Time now)
         }
         next = std::min(next, std::max(timeOf(settings.end(song->duration)), now + 1'000'000)); // not too often if the song is empty
         if (nextEvent < song->events.size()) next = std::min(next, timeOf(song->events[nextEvent].seconds));
+        if (settings.isMetronomeOn && nextBeat < song->beats.size()) next = std::min(next, timeOf(song->beats[nextBeat].seconds));
     }
     {
         const std::lock_guard lock(mutex);
@@ -420,6 +422,8 @@ void MidiEngine::jump(double time)
     current.since = currentTime;
     nextEvent = std::lower_bound(song->events.begin(), song->events.end(), time,
                                  [](const PlayableSong::Event &event, double time) { return event.seconds < time; }) - song->events.begin();
+    nextBeat = std::lower_bound(song->beats.begin(), song->beats.end(), time,
+                                [](const PlayableSong::Beat &beat, double time) { return beat.seconds < time; }) - song->beats.begin();
 }
 
 // stop the notes started by the song: their "note off" may not be read
@@ -446,9 +450,27 @@ void MidiEngine::play(double until)
     for (; nextEvent < song->events.size() && song->events[nextEvent].seconds < until; nextEvent++)
     {
         const PlayableSong::Event &event = song->events[nextEvent];
+        click(event.seconds);
         const Time when = current.speed > 0 ? timeOf(event.seconds) : currentTime.load();
         if (isPlayedByTheSong(event.track) && (settings.mode == PlaybackSettings::Listen || isNote(event.message))) sendEvent(event, when);
         else if (settings.separateChannels && Instrument().read(event.message) && songChannels.count(event.message[0] & 0x0f)) sendEvent(event, when); // can be in any track
+    }
+    click(until);
+}
+
+void MidiEngine::click(double until)
+{
+    for (; nextBeat < song->beats.size() && song->beats[nextBeat].seconds < until; nextBeat++)
+    {
+        const PlayableSong::Beat &beat = song->beats[nextBeat];
+        // not the end of the loop: it is often the first beat of the next measure
+        if (!output || !settings.isMetronomeOn || !settings.isInLoop(beat.seconds) || (settings.isLoopOn && beat.seconds == settings.loopEnd)) continue;
+        const Time when = current.speed > 0 ? timeOf(beat.seconds) : currentTime.load();
+        if (output->click(beat.isFirst, when)) continue;
+        const std::uint8_t note = beat.isFirst ? FIRST_BEAT : OTHER_BEAT, strength = beat.isFirst ? 110 : 75;
+        const std::uint8_t on[3] = {0x90 + PERCUSSION, note, strength}, off[3] = {0x80 + PERCUSSION, note, 0};
+        deliver(on, 3, when);
+        deliver(off, 3, when); // ignored by the percussion, that always play until the end
     }
 }
 

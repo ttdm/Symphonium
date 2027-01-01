@@ -455,6 +455,10 @@
         <translation>クリックで値を入力、ダブルクリックで 100%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>メトロノーム</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>音量</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>設定を %1 に保存できません</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>メトロノーム:この曲には小節の情報がありません</translation>
     </message>
     <message>
         <source>Add songs to start</source>

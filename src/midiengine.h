@@ -44,7 +44,9 @@ struct PlayableSong
         int track;
         std::vector<std::uint8_t> message;
     };
+    struct Beat { double seconds; bool isFirst; }; // of its measure
     std::vector<Event> events; // sorted by time, without the meta events
+    std::vector<Beat> beats;   // sorted by time, empty if they are unknown
     double duration = 0;       // in seconds
 };
 
@@ -63,6 +65,7 @@ struct PlaybackSettings
     bool separateChannels = false;
     double volume = 1;
     bool hasDevice = false; // otherwise, the volumes are not sent
+    bool isMetronomeOn = false;
 
     bool operator==(const PlaybackSettings &) const = default;
     bool isInLoop(double time) const { return !isLoopOn || (time >= loopBegin && time <= loopEnd); }
@@ -153,13 +156,14 @@ private:
     std::shared_ptr<const PlayableSong> song = std::make_shared<PlayableSong>();
     PlaybackSettings settings;
     SongPosition current;
-    std::size_t nextEvent = 0; // of the song
+    std::size_t nextEvent = 0, nextBeat = 0; // of the song
     bool isMoving() const { return settings.isPlaying && settings.mode != PlaybackSettings::Learn; }
     Time timeOf(double seconds) const; // when the song will be there
     void stopClock();                  // before changing something that moves it
     void jump(double time);
     void play(double until);
     bool isPlayedByTheSong(int track) const;
+    void click(double until); // the beats before this time
     void sendEvent(const PlayableSong::Event &event, Time when);
     void send(const Bytes &message, Time when);
     void silenceSong();

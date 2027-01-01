@@ -455,6 +455,10 @@
         <translation>Щёлкните, чтобы ввести значение; двойной щелчок — 100&#xa0;%</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Метроном</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Громкость</translation>
     </message>
@@ -538,6 +542,10 @@
     <message>
         <source>Unable to save your settings in %1</source>
         <translation>Не удалось сохранить настройки в %1</translation>
+    </message>
+    <message>
+        <source>Metronome: this song does not tell where its measures are</source>
+        <translation>Метроном: в этой песне не указано, где её такты</translation>
     </message>
     <message>
         <source>Add songs to start</source>

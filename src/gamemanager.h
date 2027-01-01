@@ -71,6 +71,9 @@ public:
     SharedReview review; //what the Review mode displays, about songNotes. Null outside of this mode
     std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
 
+    std::vector<PlayableSong::Beat> beats; //for the metronome, empty at the same time as the measures
+    bool isMetronomeOn = false;
+
     //Game live and moving variables
     double songTime = 0, songDuration = 0; //songTime is only what has to be displayed, see seek()
 
