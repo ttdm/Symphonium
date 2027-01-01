@@ -50,6 +50,7 @@ public:
     bool showOctaves = true;
 
     int volume = 100; //in %
+    int metronomeVolume = 100; //in %, on its own
     int transpose = 0; //in semitones
     double visibleTime = 5; //seconds of music displayed above the keyboard
     std::optional<bool> separateChannelsChoice; //empty until the user chooses : it depends on the instrument

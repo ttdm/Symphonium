@@ -72,7 +72,7 @@ public:
     // By the thread of MidiEngine
     void send(const MidiMessage &message, Time when) noexcept override;
     void silence() noexcept override;
-    bool click(bool first, Time when) noexcept override;
+    bool click(bool first, float volume, Time when) noexcept override;
     bool alive() const noexcept override { return currentState != NoDevice; }
     Time latency() const noexcept override { return totalLatency; }
     // sendSysEx() does nothing: they are resets, that MidiEngine already does, and settings of other devices
@@ -85,6 +85,7 @@ private:
         Time when = 0;
         MidiMessage message;
         Kind kind = Midi;
+        float volume = 1; // of the clicks
     };
     SpscQueue<Event, 8192> queue;
     std::atomic<bool> isOverflowing{false}; // some messages were lost: stop everything, not to leave a note on

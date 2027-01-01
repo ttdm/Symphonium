@@ -80,7 +80,7 @@ static SongPointer beatsOnly()
 class ClickOutput : public FakeOutput
 {
 public:
-    bool click(bool first, Time when) noexcept override { clicks << (first ? "FIRST " : "") + QString::number(double(when) / ms, 'f', 0); return true; }
+    bool click(bool first, float, Time when) noexcept override { clicks << (first ? "FIRST " : "") + QString::number(double(when) / ms, 'f', 0); return true; }
     QStringList clicks; // times in ms
 };
 
@@ -387,6 +387,31 @@ private slots:
         QCOMPARE(notesOn(output.messages()), (std::map<int, int>({{76, 1}, {77, 3}})));
         QVERIFY(sounding(output.messages()).empty());
         for (const MidiMsg &message : output.messages()) QCOMPARE(message[0] & 0x0f, 9);
+    }
+
+    // it has its own volume, and its first beat always stands out
+    void volumeOfTheMetronome()
+    {
+        int previousFirst = 0, previousOther = 0;
+        for (const double volume : {0.4, 1., 1.7})
+        {
+            FakeOutput output;
+            MidiEngine engine;
+            engine.setOutput(&output);
+            engine.setSong(beatsOnly(), 0, 1);
+            PlaybackSettings settings = playing();
+            settings.isMetronomeOn = true;
+            settings.metronomeVolume = volume;
+            settings.volume = 0.1; // of the song
+            engine.setPlayback(settings);
+            Time time = 0;
+            run(engine, time, 1800 * ms);
+            int first = 0, other = 0;
+            for (const MidiMsg &message : output.messages()) if ((message[0] & 0xf0) == 0x90) (message[1] == 76 ? first : other) = message[2];
+            QVERIFY(first > previousFirst && other > previousOther && first > other && first <= 127);
+            previousFirst = first;
+            previousOther = other;
+        }
     }
 
     void learnModeOnlyGoesWhereItIsTold()

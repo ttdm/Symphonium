@@ -8,6 +8,7 @@
 #include "widgets.h"
 
 #include <QButtonGroup>
+#include <QActionGroup>
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QComboBox>
@@ -16,6 +17,7 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QShortcut>
@@ -284,6 +286,28 @@ QWidget *Symphonium::createPlayBar()
         manager.isMetronomeOn = on;
         updateMetronome();
     });
+    metronomeVolume = new QToolButton;
+    metronomeVolume->setObjectName("metronomeVolume");
+    metronomeVolume->setIcon(Theme::icon(Theme::Down));
+    metronomeVolume->setIconSize(QSize(12, 12));
+    metronomeVolume->setFocusPolicy(Qt::NoFocus);
+    metronomeVolume->setToolTip(tr("Volume of the metronome"));
+    metronomeVolume->setAccessibleName(metronomeVolume->toolTip());
+    metronomeVolume->setPopupMode(QToolButton::InstantPopup);
+    QMenu *levels = new QMenu(metronomeVolume);
+    QActionGroup *onlyOne = new QActionGroup(levels);
+    for (const auto &[text, percent] : {std::pair(tr("Soft", "volume"), 40), std::pair(tr("Normal", "volume"), 100), std::pair(tr("Loud", "volume"), 170)})
+    {
+        QAction *level = levels->addAction(text);
+        level->setCheckable(true);
+        level->setChecked(options.metronomeVolume == percent);
+        onlyOne->addAction(level);
+        connect(level, &QAction::triggered, this, [this, percent]() {
+            manager.options.metronomeVolume = percent;
+            manager.options.isConfigModified = true;
+        });
+    }
+    metronomeVolume->setMenu(levels);
     updateMetronome();
 
     QLabel *volumeIcon = new QLabel;
@@ -332,7 +356,11 @@ QWidget *Symphonium::createPlayBar()
     layout->addWidget(loopButton);
     layout->addWidget(loopTimes);
     layout->addWidget(new Stepper(speed, 100));
-    layout->addWidget(metronome);
+    QHBoxLayout *metronomeLayout = new QHBoxLayout;
+    metronomeLayout->setSpacing(2);
+    metronomeLayout->addWidget(metronome);
+    metronomeLayout->addWidget(metronomeVolume);
+    layout->addLayout(metronomeLayout);
     QHBoxLayout *volumeLayout = new QHBoxLayout;
     volumeLayout->setSpacing(6);
     volumeLayout->addWidget(volumeIcon);
@@ -617,6 +645,7 @@ void Symphonium::updateMetronome()
 {
     const bool isKnown = manager.isMidiSelectedFileValid && !manager.beats.empty();
     metronome->setEnabled(isKnown);
+    metronomeVolume->setEnabled(isKnown);
     metronome->setIcon(Theme::icon(Theme::Metronome, metronome->isChecked() ? Theme::window : QColor(0xD9, 0xD6, 0xCD)));
     metronome->setToolTip(isKnown || !manager.isMidiSelectedFileValid ? tr("Metronome") : tr("Metronome: this song does not tell where its measures are"));
 }

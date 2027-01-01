@@ -18,7 +18,7 @@ namespace Theme
 
     void apply(QApplication &app);
 
-    enum Icon { Library, Back, Play, Pause, Stop, Forward, Volume, Settings, Close, Metronome };
+    enum Icon { Library, Back, Play, Pause, Stop, Forward, Volume, Settings, Close, Metronome, Down };
     QIcon icon(Icon icon, const QColor &color = QColor(0xD9, 0xD6, 0xCD));
     QIcon colorIcon(const QColor &color); // small rounded square
 }

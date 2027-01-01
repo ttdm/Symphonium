@@ -744,6 +744,25 @@
         <translation>Metronom</translation>
     </message>
     <message>
+        <source>Volume of the metronome</source>
+        <translation>Głośność metronomu</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <comment>volume</comment>
+        <translation>Cicho</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <comment>volume</comment>
+        <translation>Normalnie</translation>
+    </message>
+    <message>
+        <source>Loud</source>
+        <comment>volume</comment>
+        <translation>Głośno</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Głośność</translation>
     </message>

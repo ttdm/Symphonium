@@ -744,6 +744,25 @@
         <translation>Máy đếm nhịp</translation>
     </message>
     <message>
+        <source>Volume of the metronome</source>
+        <translation>Âm lượng máy đếm nhịp</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <comment>volume</comment>
+        <translation>Nhỏ</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <comment>volume</comment>
+        <translation>Vừa</translation>
+    </message>
+    <message>
+        <source>Loud</source>
+        <comment>volume</comment>
+        <translation>Lớn</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Âm lượng</translation>
     </message>

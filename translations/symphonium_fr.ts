@@ -744,6 +744,25 @@
         <translation>Métronome</translation>
     </message>
     <message>
+        <source>Volume of the metronome</source>
+        <translation>Volume du métronome</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <comment>volume</comment>
+        <translation>Doux</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <comment>volume</comment>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Loud</source>
+        <comment>volume</comment>
+        <translation>Fort</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Volume</translation>
     </message>
@@ -830,7 +849,7 @@
     </message>
     <message>
         <source>Metronome: this song does not tell where its measures are</source>
-        <translation>Métronome : ce morceau n&apos;indique pas où sont ses mesures</translation>
+        <translation>Métronome&#xa0;: ce morceau n&apos;indique pas où sont ses mesures</translation>
     </message>
     <message>
         <source>Add songs to start</source>

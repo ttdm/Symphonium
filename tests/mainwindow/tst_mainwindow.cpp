@@ -897,6 +897,14 @@ private slots:
         QVERIFY(button->toolTip() != tip);
         selectSong(LibraryPanel::songTitle(with)); // it is still on
         QVERIFY(button->isEnabled() && button->isChecked());
+
+        const auto levels = [this]() { return child<QToolButton>("metronomeVolume")->menu()->actions(); };
+        QCOMPARE(levels().size(), 3);
+        QVERIFY(levels()[1]->isChecked());
+        levels()[2]->trigger();
+        relaunch(); // it is kept, but the metronome is off
+        QVERIFY(levels()[2]->isChecked() && !levels()[1]->isChecked());
+        QVERIFY(!child<QPushButton>("metronome")->isChecked());
     }
 
     // ---- Display ----

@@ -744,6 +744,25 @@
         <translation>Metronom</translation>
     </message>
     <message>
+        <source>Volume of the metronome</source>
+        <translation>Metronom ses düzeyi</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <comment>volume</comment>
+        <translation>Kısık</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <comment>volume</comment>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Loud</source>
+        <comment>volume</comment>
+        <translation>Yüksek</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Ses düzeyi</translation>
     </message>

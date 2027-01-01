@@ -97,6 +97,7 @@ PlaybackSettings GameManager::playback() const
     settings.volume = userVolumeMultiplier;
     settings.hasDevice = isMIDIDeviceReady;
     settings.isMetronomeOn = isMetronomeOn;
+    settings.metronomeVolume = options.metronomeVolume / 100.;
     return settings;
 }
 

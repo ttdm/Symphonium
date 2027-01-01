@@ -28,7 +28,7 @@ public:
     virtual void send(const MidiMessage &message, Time when) noexcept = 0;
     virtual void sendSysEx(const std::uint8_t *, std::size_t) noexcept {} // longer messages
     virtual void silence() noexcept = 0; // stop everything, even what was not sent by the application
-    virtual bool click(bool /*first*/, Time /*when*/) noexcept { return false; } // of a metronome. False: send a note instead
+    virtual bool click(bool /*first*/, float /*volume*/, Time /*when*/) noexcept { return false; } // of a metronome, 1 is the usual volume. False: send a note instead
     virtual bool alive() const noexcept { return true; } // false if the device was lost
     virtual Time latency() const noexcept = 0; // from send() to the sound, -1 if it is unknown
 };

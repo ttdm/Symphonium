@@ -89,6 +89,9 @@ void Theme::apply(QApplication &app)
         QPushButton:checked { background: #F4F0E6; color: #1B1B1E; }
         #metronome { padding: 0 8px; }
         #metronome:disabled { background: transparent; }
+        #metronomeVolume { background: transparent; min-width: 20px; }
+        #metronomeVolume:hover { background: #37373D; }
+        #metronomeVolume::menu-indicator { image: none; }
         QToolButton[flat="true"] { background: transparent; }
         QToolButton[flat="true"]:hover { background: #2A2A2F; }
         #playButton { background: #F4F0E6; border-radius: 22px; min-width: 44px; min-height: 44px; }
@@ -210,6 +213,10 @@ static void paintIcon(QPainter &p, Theme::Icon icon, const QColor &color)
         p.drawPolygon(QPolygonF(QList<QPointF>{{9.5, 4}, {14.5, 4}, {18, 20}, {6, 20}}));
         p.drawLine(QPointF(12, 16), QPointF(18.5, 6.5));
         p.drawLine(QPointF(7, 16), QPointF(17, 16));
+        break;
+    case Theme::Down:
+        stroke();
+        p.drawPolyline(QPolygonF(QList<QPointF>{{6, 9}, {12, 15}, {18, 9}}));
         break;
     }
 }

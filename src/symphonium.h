@@ -118,6 +118,7 @@ private:
     QString song; // the selected one
     QSlider *volumeSlider;
     QLabel *time;
+    QToolButton *metronomeVolume;
     QPushButton *loopButton, *metronome, *midiStatus;
     QTimeEdit *loopBegin, *loopEnd;
 

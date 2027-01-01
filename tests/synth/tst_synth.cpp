@@ -138,7 +138,7 @@ private slots:
             {
                 const Time due = time - Time(i) * buffer * 1'000'000'000 / RATE / 50; // since the previous call
                 const Time begin = time;
-                if (isClick) synth.click(true, due);
+                if (isClick) synth.click(true, 1, due);
                 else synth.send(message(0x90, 60, 100), due);
                 const std::vector<float> samples = listen(4096, buffer);
                 std::size_t start = 0;
@@ -199,8 +199,14 @@ private slots:
         QTRY_COMPARE(synth.state(), SynthOutput::NoBank);
         synth.send(message(0x90, 60, 100), time);
         QCOMPARE(peak(listen(4800)), 0.f);
-        synth.click(false, time); // the metronome does not need it
-        QVERIFY(peak(listen(4800)) > 0.1f);
+        synth.click(false, 1, time); // the metronome does not need it
+        const float normal = peak(listen(4800));
+        QVERIFY(normal > 0.1f);
+        synth.click(false, 0.4f, time);
+        const float soft = peak(listen(4800));
+        synth.click(false, 1.7f, time);
+        const float loud = peak(listen(4800));
+        QVERIFY2(std::abs(soft / normal - 0.4f) < 0.05f && std::abs(loud / normal - 1.7f) < 0.05f, qPrintable(QString("%1 %2 %3").arg(soft).arg(normal).arg(loud)));
         synth.open(settings(all));
         QTRY_COMPARE(synth.state(), SynthOutput::Playing);
     }

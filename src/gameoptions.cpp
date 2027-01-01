@@ -64,6 +64,7 @@ bool GameOptions::saveConfig()
     settings.setValue("soundBank", soundBank);
     settings.setValue("soundBuffer", soundBuffer);
     settings.setValue("reverb", reverb);
+    settings.setValue("metronomeVolume", metronomeVolume);
 
     //save time B4 restart
     settings.setValue("timeB4Restart", timeB4Restart);
@@ -149,6 +150,7 @@ bool GameOptions::loadConfig()
     showOctaves = settings.value("showOctaves", showOctaves).toBool();
     soundBank = settings.value("soundBank").toString();
     soundBuffer = std::clamp(settings.value("soundBuffer", soundBuffer).toInt(), 32, 4096);
+    metronomeVolume = std::clamp(settings.value("metronomeVolume", metronomeVolume).toInt(), 10, 200);
     reverb = std::clamp(settings.value("reverb", reverb).toInt(), 0, 100);
     volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);
     transpose = std::clamp(settings.value("transpose", transpose).toInt(), -50, 50);

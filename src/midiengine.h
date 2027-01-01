@@ -67,6 +67,7 @@ struct PlaybackSettings
     double volume = 1;
     bool hasDevice = false; // otherwise, the volumes are not sent
     bool isMetronomeOn = false;
+    double metronomeVolume = 1; // does not depend on the one of the song
 
     bool operator==(const PlaybackSettings &) const = default;
     bool isInLoop(double time) const { return !isLoopOn || (time >= loopBegin && time <= loopEnd); }

@@ -744,6 +744,25 @@
         <translation>메트로놈</translation>
     </message>
     <message>
+        <source>Volume of the metronome</source>
+        <translation>메트로놈 음량</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <comment>volume</comment>
+        <translation>작게</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <comment>volume</comment>
+        <translation>보통</translation>
+    </message>
+    <message>
+        <source>Loud</source>
+        <comment>volume</comment>
+        <translation>크게</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>음량</translation>
     </message>

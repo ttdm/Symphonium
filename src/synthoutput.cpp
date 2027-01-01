@@ -103,9 +103,9 @@ void SynthOutput::push(const Event &event) noexcept
 
 void SynthOutput::send(const MidiMessage &message, Time when) noexcept { push({when, message, Event::Midi}); }
 void SynthOutput::silence() noexcept { push({0, {}, Event::Silence}); }
-bool SynthOutput::click(bool first, Time when) noexcept
+bool SynthOutput::click(bool first, float volume, Time when) noexcept
 {
-    push({when, {}, first ? Event::FirstClick : Event::Click});
+    push({when, {}, first ? Event::FirstClick : Event::Click, volume});
     return true;
 }
 
@@ -189,7 +189,7 @@ void SynthOutput::apply(const Event &event, Time now) noexcept
         if (now - event.when > MAX_DELAY) return;
         clickPhase = 0;
         clickStep = 2 * 3.14159265358979 * (event.kind == Event::FirstClick ? 1760 : 1175) / rate;
-        clickLevel = event.kind == Event::FirstClick ? 0.5f : 0.3f;
+        clickLevel = event.volume * (event.kind == Event::FirstClick ? 0.5f : 0.3f);
         clickDecay = std::exp(-1.f / (0.012f * float(rate)));
         return;
     case Event::Silence:

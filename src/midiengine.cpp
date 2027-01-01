@@ -468,8 +468,9 @@ void MidiEngine::click(double until)
         // not the end of the loop: it is often the first beat of the next measure
         if (!output || !settings.isMetronomeOn || !settings.isInLoop(beat.seconds) || (settings.isLoopOn && beat.seconds == settings.loopEnd)) continue;
         const Time when = current.speed > 0 ? timeOf(beat.seconds) : currentTime.load();
-        if (output->click(beat.isFirst, when)) continue;
-        const std::uint8_t note = beat.isFirst ? FIRST_BEAT : OTHER_BEAT, strength = beat.isFirst ? 110 : 75;
+        if (output->click(beat.isFirst, float(settings.metronomeVolume), when)) continue;
+        const std::uint8_t note = beat.isFirst ? FIRST_BEAT : OTHER_BEAT;
+        const std::uint8_t strength = std::uint8_t(std::clamp((beat.isFirst ? 110 : 75) * settings.metronomeVolume, 1., beat.isFirst ? 127. : 105.)); // the first one is always louder
         const std::uint8_t on[3] = {0x90 + PERCUSSION, note, strength}, off[3] = {0x80 + PERCUSSION, note, 0};
         deliver(on, 3, when);
         deliver(off, 3, when); // ignored by the percussion, that always play until the end
