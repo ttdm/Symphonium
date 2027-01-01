@@ -19,6 +19,7 @@ GameManager::GameManager()
     isIntervalOn = false;
     isMidiSelectedFileValid = false;
     qtime.start();
+    midiClock.start();
     selectedTrack = 0;
     isMIDIDeviceReady = false;
     midiInPort = -1;
@@ -67,6 +68,18 @@ template <class Port> static int findPort(Port *port, const QString &wantedName)
     return -1;
 }
 
+//first port of a real device, or 0.
+//"Midi Through" (Linux) only sends back what it receives, and the "RtMidi" ports are ours
+template <class Port> static int defaultPort(Port *port)
+{
+    for (unsigned int i = 0; i < port->getPortCount(); i++)
+    {
+        const QString name = QString::fromStdString(port->getPortName(i));
+        if (!name.contains("Midi Through") && !name.contains("RtMidi")) return i;
+    }
+    return 0;
+}
+
 void GameManager::connectRTMIDIatStart()
 {
     const int inId = findPort(midiin, options.MIDIinPortName);
@@ -90,7 +103,7 @@ void GameManager::connectRTMIDIToDefault(){
         Msgbox.exec();
         return;
     }
-    connectRTMIDIobjects2ports(0,0);
+    connectRTMIDIobjects2ports(defaultPort(midiin), defaultPort(midiout));
 }
 
 bool GameManager::connectRTMIDIobjects2ports(uint inId, uint outId)
@@ -370,6 +383,13 @@ void GameManager::send(const std::vector<unsigned char> &message)
             else pedalChannels.erase(message[0] & 0x0f);
         }
     }
+    sendRaw(message);
+}
+
+void GameManager::sendRaw(const std::vector<unsigned char> &message)
+{
+    sentMessages.push_back({message, midiClock.elapsed()});
+    if (sentMessages.size() > 1000) sentMessages.pop_front(); //when there is no input to compare them with
     try {
         midiout->sendMessage( &message );
     } catch (...) {
@@ -595,15 +615,31 @@ bool GameManager::hasPress(int note)
     return !presses.empty();
 }
 
+//Some devices, and "Midi Through" on Linux, send back what they receive : these messages do not come from the player
+bool GameManager::isEcho(const std::vector<unsigned char> &message)
+{
+    const qint64 maxDelay = 100; //ms
+    while (!sentMessages.empty() && midiClock.elapsed() - sentMessages.front().second > maxDelay) sentMessages.pop_front();
+    for (auto sent = sentMessages.begin(); sent != sentMessages.end(); ++sent)
+    {
+        if (sent->first != message) continue;
+        sentMessages.erase(sent);
+        return true;
+    }
+    return false;
+}
+
 void GameManager::readMIDIin(){
     std::vector<unsigned char> oneInput;
     midiin->getMessage(&oneInput);
     while (oneInput.size() != 0)  //which means that we have a MIDI message to decrypt
     {
-        if (restreamMIDIIn) try { midiout->sendMessage(&oneInput); } catch (...) { qDebug() << "error while forwarding 1 MIDI msg"; } //XXX to watch, maybe better to only stream 144 and 128 event types (note in note off).
+        const bool echo = isEcho(oneInput);
+        if (restreamMIDIIn && !echo) sendRaw(oneInput); //XXX to watch, maybe better to only stream 144 and 128 event types (note in note off).
         if ( (int)oneInput.at(0) == 144 )
         {
-            if ( (int)oneInput.at(2)>0)
+            if ( (int)oneInput.at(2)>0 && echo) {} //not played by the user
+            else if ( (int)oneInput.at(2)>0)
             {
                 currPressedNotes.insert((int)oneInput.at(1));
                 if (gameMode == 1 && isMIDIPlaying && isMidiSelectedFileValid) learnKeyPressed((int)oneInput.at(1));

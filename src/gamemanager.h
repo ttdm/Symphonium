@@ -11,6 +11,7 @@
 #include "gameoptions.h"
 
 #include <QElapsedTimer>
+#include <deque>
 #include <map>
 #include <set>
 #include <vector>
@@ -85,6 +86,10 @@ public:
 private:
     void findMeasures();
     void send(const std::vector<unsigned char> &message);
+    void sendRaw(const std::vector<unsigned char> &message);
+    bool isEcho(const std::vector<unsigned char> &message);
+    std::deque<std::pair<std::vector<unsigned char>, qint64>> sentMessages; //the last ones, with their time in ms
+    QElapsedTimer midiClock;
     void sendEvent(const smf::MidiEvent &event);
     bool isInInterval(double time) const;
 
