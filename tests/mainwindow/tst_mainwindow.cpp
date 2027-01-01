@@ -1,6 +1,7 @@
 // The main window, used like a user does: library, buttons, slider and dialogs
 #include "testsupport.h"
 
+#include <QAbstractItemView>
 #include <QAction>
 #include <QDoubleSpinBox>
 #include <QLabel>
@@ -20,6 +21,7 @@
 
 #include "librarypanel.h"
 #include "symphonium.h"
+#include "theme.h"
 #include "widgets.h"
 
 class TestMainWindow : public QObject
@@ -763,6 +765,33 @@ private slots:
         QTRY_VERIFY(!window->isFullScreen());
         QVERIFY(child<QFrame>("topBar")->isVisible());
         QVERIFY(library()->isVisible());
+    }
+
+    // ---- Theme (last: it stays applied) ----
+
+    void itemUnderTheMouseIsReadableInTheLists()
+    {
+        Theme::apply(*qApp);
+        launch({song({{0, 0, 1, 60}, {1, 0, 1, 72}}, 2)});
+        window->show();
+        trigger("actionselect_MIDI_device");
+        for (const char *name : {"tracks", "midiInput", "midiOutput", "noteEffect"})
+        {
+            QComboBox *combo = child<QComboBox>(name);
+            combo->showPopup();
+            QAbstractItemView *view = combo->view();
+            view->setCurrentIndex(combo->model()->index(1, 0)); // what the mouse does
+            const QImage image = view->viewport()->grab(view->visualRect(view->currentIndex())).toImage();
+            int darkest = 255, lightest = 0;
+            for (int y = 0; y < image.height(); y++)
+                for (int x = image.width() / 8; x < image.width(); x++)
+                {
+                    darkest = std::min(darkest, qGray(image.pixel(x, y)));
+                    lightest = std::max(lightest, qGray(image.pixel(x, y)));
+                }
+            QVERIFY2(lightest - darkest > 120, name);
+            combo->hidePopup();
+        }
     }
 };
 

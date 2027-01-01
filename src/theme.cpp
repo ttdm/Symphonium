@@ -107,7 +107,10 @@ void Theme::apply(QApplication &app)
         QComboBox { background: #2A2A2F; border: 0; border-radius: 8px; padding: 0 10px; min-height: 36px; }
         QComboBox:hover { background: #37373D; }
         QComboBox::drop-down { border: 0; width: 22px; }
-        QComboBox QAbstractItemView { background: #242428; border: 1px solid #3A3A40; padding: 4px; outline: 0; }
+        QComboBox QAbstractItemView { background: #242428; border: 1px solid #3A3A40; padding: 4px; outline: 0;
+                                      selection-background-color: #F4F0E6; selection-color: #1B1B1E; }
+        QComboBox QAbstractItemView::item { min-height: 28px; padding: 0 6px; border-radius: 5px; }
+        QComboBox QAbstractItemView::item:selected { background: #F4F0E6; color: #1B1B1E; }
 
         #libraryPanel { background: #202024; }
         #libraryPanel QLineEdit { background: #141416; border: 1px solid transparent; border-radius: 8px; padding: 0 8px; min-height: 34px; }

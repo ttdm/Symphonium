@@ -50,12 +50,12 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 };
 
-// The style sheet removes the arrow
+// Draws what the style sheet removes: the arrow, and the item under the mouse
 class ComboBox : public QComboBox
 {
     Q_OBJECT
 public:
-    using QComboBox::QComboBox;
+    explicit ComboBox(QWidget *parent = nullptr);
 protected:
     void paintEvent(QPaintEvent *event) override;
 };

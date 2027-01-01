@@ -9,6 +9,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPushButton>
+#include <QStyledItemDelegate>
 #include <QTimeEdit>
 #include <QTimer>
 #include <QToolButton>
@@ -100,6 +101,12 @@ void ElidedLabel::paintEvent(QPaintEvent *)
 }
 
 // ---- ComboBox ----
+
+ComboBox::ComboBox(QWidget *parent) : QComboBox(parent)
+{
+    //by default the items are drawn like those of a menu, without the selection colors of the list
+    setItemDelegate(new QStyledItemDelegate(this));
+}
 
 void ComboBox::paintEvent(QPaintEvent *event)
 {
