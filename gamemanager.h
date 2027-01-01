@@ -31,15 +31,15 @@ public:
 
     smf::MidiFile midifile;// the midifile that's currently being displayed (and proably played!)
     //RT MIDI
-    RtMidiIn  *midiin;
-    RtMidiOut *midiout;
+    RtMidiIn  *midiin = nullptr;
+    RtMidiOut *midiout = nullptr;
     bool isMIDIDeviceReady;
     int midiInPort, midiOutPort;
 
     GameOptions options; //all game options that can be set up from config file.
 
     //Game live and moving variables
-    double songTime, prevsongTime, songDuration;
+    double songTime = 0, prevsongTime = 0, songDuration = 0;
 
     //Game Live Parameters (reset when closing the app)
     bool isMidiSelectedFileValid;
@@ -56,14 +56,14 @@ public:
 
     //interval handling :
     bool isIntervalOn; //true if we play only a specific interval
-    double intInitTime, intFinalTime; //interval initial and final time
+    double intInitTime = 0, intFinalTime = 0; //interval initial and final time
 
     void selectMIDIFile(std::string path);
     QElapsedTimer qtime;
 
     //Asses Playing
-    double delayTime;
-    int successNoteCount, errorNoteCount, missedNoteCount;
+    double delayTime = 0;
+    int successNoteCount = 0, errorNoteCount = 0, missedNoteCount = 0;
     std::set<int> currPressedNotes, midifileCurrNotes;
 };
 

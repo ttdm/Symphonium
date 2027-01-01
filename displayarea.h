@@ -44,16 +44,16 @@ private:
     bool isBlackKey(int keyId);
     void setOneLoopDisplayParameters();
 
-    bool isMidiSelectedFileValid;
+    bool isMidiSelectedFileValid = false;
 
     QBrush background;
-    int elapsed;
+    int elapsed = 0;
 
     //display parameters :
     int minNote;
     int maxNote;
 
-    smf::MidiFile *midifile;
+    smf::MidiFile *midifile = nullptr;
     int whiteKeySize, blackKeySize;
     QVector<int> midiCurrentNotes;
     std::set<int> currPressedNotes;
@@ -65,7 +65,7 @@ private:
     bool isIntervalOn;
     double intInitTime, intFinalTime;
 
-    int transpose;
+    int transpose = 0;
 
 };
 
