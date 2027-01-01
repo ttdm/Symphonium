@@ -344,8 +344,7 @@ private slots:
         launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
         const auto active = like(options.MIDINoteColors[0]), other = like(options.MIDINoteColors[1]), player = like(options.keyboardNoteColor);
         trigger("actionPlay_Pause");
-        QTest::qWait(50);
-        QVERIFY(isAKeyColored(active)); // listen
+        QTRY_VERIFY(isAKeyColored(active)); // listen
         chooseMode("Play");
         refresh();
         QVERIFY(!isAKeyColored(active));
@@ -353,8 +352,8 @@ private slots:
 
         chooseTrack(1); // the other one is the accompaniment
         refresh();
+        QTRY_VERIFY(isAKeyColored(isGray));
         QVERIFY(!isAKeyColored(active));
-        QVERIFY(isAKeyColored(isGray));
         pressKey(60, 70); // not the velocity of the song: it would be taken for an echo of the device
         QVERIFY(isAKeyColored(player));
         releaseKey(60);
@@ -384,9 +383,8 @@ private slots:
     {
         launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
         trigger("actionPlay_Pause");
-        QTest::qWait(50);
         const GameOptions options;
-        QVERIFY(isAKeyColored(like(options.MIDINoteColors[0])));
+        QTRY_VERIFY(isAKeyColored(like(options.MIDINoteColors[0])));
         QVERIFY(isAKeyColored(like(options.MIDINoteColors[1])));
     }
 
@@ -394,11 +392,11 @@ private slots:
     {
         launch({song({{0, 0, 5, 60}, {1, 0, 5, 72}}, 2)});
         trigger("actionPlay_Pause");
-        QTest::qWait(50);
+        QTRY_VERIFY(isAKeyColored(like(GameOptions().MIDINoteColors[1])));
         QVERIFY(!isAKeyColored(isGray));
         chooseTrack(1);
         refresh();
-        QVERIFY(isAKeyColored(isGray));
+        QTRY_VERIFY(isAKeyColored(isGray));
     }
 
     void activeTrackWinsWhenBothPlayTheSameKey()

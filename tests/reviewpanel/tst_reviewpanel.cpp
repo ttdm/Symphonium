@@ -277,11 +277,12 @@ private slots:
         QWidget *timeline = child<QWidget>("reviewTimeline");
         timeline->grab();
         const int y = timeline->height() / 2;
-        QTest::mouseClick(timeline, Qt::LeftButton, {}, QPoint(timeline->width() - 200, y));
+        QTest::mouseClick(timeline, Qt::LeftButton, {}, QPoint(timeline->width() * 3 / 4, y));
         const double clicked = now();
         QVERIFY(clicked > 24 && clicked < 36);
-        QTest::mousePress(timeline, Qt::LeftButton, {}, QPoint(timeline->width() - 200, y));
-        QMouseEvent drag(QEvent::MouseMove, QPointF(300, y), timeline->mapToGlobal(QPointF(300, y)), Qt::NoButton, Qt::LeftButton, {});
+        QTest::mousePress(timeline, Qt::LeftButton, {}, QPoint(timeline->width() * 3 / 4, y));
+        const QPointF target(timeline->width() / 3, y);
+        QMouseEvent drag(QEvent::MouseMove, target, timeline->mapToGlobal(target), Qt::NoButton, Qt::LeftButton, {});
         QApplication::sendEvent(timeline, &drag);
         QVERIFY(now() < clicked - 5);
         QTest::mouseMove(timeline, QPoint(0, y));
