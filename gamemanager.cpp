@@ -533,16 +533,12 @@ void GameManager::readMIDIin(){
             else //weirdly, on my keyboard; when releasing a key, instead of a msg : 128 X X; i get a 144 key 0;
                 //implementing both behavior, in case this varies between keyboards and/or OSs
             {
-                std::set<int>::iterator it;
-                it = currPressedNotes.find((int)oneInput.at(1));
-                currPressedNotes.erase(it);
+                currPressedNotes.erase((int)oneInput.at(1)); //may be absent : the set is cleared when the song restarts
             }
         }
         if ( (int)oneInput.at(0) == 128 )
         {
-            std::set<int>::iterator it;
-            it = currPressedNotes.find((int)oneInput.at(1));
-            currPressedNotes.erase(it);
+            currPressedNotes.erase((int)oneInput.at(1));
         }
         midiin->getMessage(&oneInput);
     }
