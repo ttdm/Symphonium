@@ -28,4 +28,7 @@ using SharedNotes = std::shared_ptr<const SongNotes>;
 // doTimeAnalysis() and linkNotePairs() must have been called
 SharedNotes readNotes(smf::MidiFile &midifile);
 
+// The first track with one of these General MIDI sounds (from 0), -1 if there is none
+int findTrack(smf::MidiFile &midifile, int firstProgram, int lastProgram);
+
 #endif // SONGNOTES_H

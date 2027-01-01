@@ -2,6 +2,37 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
+    <name>FretboardView</name>
+    <message>
+        <source>Notes that this instrument cannot play: %1</source>
+        <extracomment>%1 is a number</extracomment>
+        <translation>此乐器无法演奏的音符：%1</translation>
+    </message>
+</context>
+<context>
+    <name>Instrument</name>
+    <message>
+        <source>Piano</source>
+        <translation>钢琴</translation>
+    </message>
+    <message>
+        <source>4-string bass</source>
+        <translation>4弦贝斯</translation>
+    </message>
+    <message>
+        <source>5-string bass</source>
+        <translation>5弦贝斯</translation>
+    </message>
+    <message>
+        <source>6-string bass</source>
+        <translation>6弦贝斯</translation>
+    </message>
+    <message>
+        <source>Guitar</source>
+        <translation>吉他</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPanel</name>
     <message>
         <source>Search</source>
@@ -337,6 +368,10 @@
         <translation>选择 MIDI 设备</translation>
     </message>
     <message>
+        <source>Only the frets of the song</source>
+        <translation>仅显示乐曲用到的品</translation>
+    </message>
+    <message>
         <source> s</source>
         <extracomment>seconds, after a number</extracomment>
         <translation> 秒</translation>
@@ -344,6 +379,18 @@
     <message>
         <source>Replay my keyboard through the output</source>
         <translation>将我的键盘演奏转发到输出</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>乐器</translation>
+    </message>
+    <message>
+        <source>How the notes are shown</source>
+        <translation>音符的显示方式</translation>
+    </message>
+    <message>
+        <source>Otherwise, %1 frets</source>
+        <translation>否则显示 %1 品</translation>
     </message>
     <message>
         <source>Visible time</source>

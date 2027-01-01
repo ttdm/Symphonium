@@ -1,9 +1,17 @@
 #include "displayarea.h"
+#include "fretboardview.h"
 #include "gamemanager.h"
+#include "instrument.h"
 #include "pianoview.h"
 
 #include <QPainter>
 #include <QPaintEvent>
+
+static std::unique_ptr<InstrumentView> createView(const Instrument &instrument)
+{
+    if (instrument.hasStrings()) return std::make_unique<FretboardView>(instrument);
+    return std::make_unique<PianoView>();
+}
 
 DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent), view(std::make_unique<PianoView>())
 {
@@ -17,6 +25,12 @@ DisplayArea::DisplayArea(QWidget *parent) : QWidget(parent), view(std::make_uniq
 void DisplayArea::getParamsFromManager(GameManager *manager)
 {
     const GameOptions &options = manager->options;
+
+    if (instrument != options.instrument)
+    {
+        instrument = options.instrument;
+        view = createView(Instrument::find(instrument));
+    }
 
     scene.hasSong = manager->isMidiSelectedFileValid;
     scene.notes = manager->songNotes;
@@ -35,6 +49,7 @@ void DisplayArea::getParamsFromManager(GameManager *manager)
 
     scene.measures = options.showMeasures ? &manager->measures : nullptr;
     scene.showOctaves = options.showOctaves;
+    scene.onlySongFrets = options.onlySongFrets;
     scene.backgroundColor = options.backgroundColor;
     scene.backgroundColor.setAlpha(255); //there is nothing to see behind
     scene.pressedColor = options.keyboardNoteColor;

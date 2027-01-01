@@ -465,6 +465,21 @@ private slots:
 
     // ---- Measures ----
 
+    void trackOfTheInstrumentIsSelected()
+    {
+        launch({song({{1, 0, 1, 60}, {2, 0, 1, 30}}, 3, [](smf::MidiFile &f) { f.addPatchChange(1, 0, 0, 0); f.addPatchChange(2, 0, 0, 33); })});
+        QComboBox *tracks = child<QComboBox>("tracks"), *instrument = child<QComboBox>("instrument");
+        QCOMPARE(tracks->currentData().toInt(), 0);
+        const auto choose = [&](const QString &id) { instrument->setCurrentIndex(instrument->findData(id)); emit instrument->activated(instrument->currentIndex()); };
+        choose("bass4");
+        QCOMPARE(tracks->currentData().toInt(), 3); // all of them, then the tracks from 1
+        choose("guitar"); // no such track
+        QCOMPARE(tracks->currentData().toInt(), 0);
+        choose("bass4");
+        choose("piano");
+        QCOMPARE(tracks->currentData().toInt(), 0);
+    }
+
     void measuresCanBeHidden()
     {
         QList<Note> notes;

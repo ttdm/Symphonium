@@ -80,6 +80,7 @@ private:
     void moveTo(int position);   // of the seek bar
     void setLoop();              // from the button and the two times
     void fillTracks();
+    void chooseTrack(); // the one of the instrument
     void updateWelcome();
     void updateMidiStatus();
     void updateVolumeSlider();

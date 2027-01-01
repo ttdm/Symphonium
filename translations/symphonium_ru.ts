@@ -2,6 +2,37 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru_RU">
 <context>
+    <name>FretboardView</name>
+    <message>
+        <source>Notes that this instrument cannot play: %1</source>
+        <extracomment>%1 is a number</extracomment>
+        <translation>Ноты, которые нельзя сыграть на этом инструменте: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Instrument</name>
+    <message>
+        <source>Piano</source>
+        <translation>Пианино</translation>
+    </message>
+    <message>
+        <source>4-string bass</source>
+        <translation>4-струнный бас</translation>
+    </message>
+    <message>
+        <source>5-string bass</source>
+        <translation>5-струнный бас</translation>
+    </message>
+    <message>
+        <source>6-string bass</source>
+        <translation>6-струнный бас</translation>
+    </message>
+    <message>
+        <source>Guitar</source>
+        <translation>Гитара</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPanel</name>
     <message>
         <source>Search</source>
@@ -337,6 +368,10 @@
         <translation>Выбрать MIDI-устройства</translation>
     </message>
     <message>
+        <source>Only the frets of the song</source>
+        <translation>Только лады из произведения</translation>
+    </message>
+    <message>
         <source> s</source>
         <extracomment>seconds, after a number</extracomment>
         <translation> с</translation>
@@ -344,6 +379,18 @@
     <message>
         <source>Replay my keyboard through the output</source>
         <translation>Пересылать мою игру на выход</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>Инструмент</translation>
+    </message>
+    <message>
+        <source>How the notes are shown</source>
+        <translation>Как показываются ноты</translation>
+    </message>
+    <message>
+        <source>Otherwise, %1 frets</source>
+        <translation>Иначе ладов: %1</translation>
     </message>
     <message>
         <source>Visible time</source>

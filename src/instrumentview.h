@@ -31,7 +31,8 @@ struct Scene
     std::set<int> pressedNotes, wrongNotes; // pitches
 
     const std::vector<Measure> *measures = nullptr; // null if they are hidden
-    bool showOctaves = true;
+    bool showOctaves = true;   // on a piano
+    bool onlySongFrets = true; // on a neck
     QColor backgroundColor, pressedColor;
     QVector<QColor> trackColors;
     bool useTrackColorForKeys = false;

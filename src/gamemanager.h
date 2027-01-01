@@ -19,7 +19,7 @@
 #include <vector>
 
 
-struct Measure { double time; int number; }; //start of the measure, in seconds
+struct Measure { double time; int number; int beats; }; //start of the measure, in seconds
 
 class GameManager
 {

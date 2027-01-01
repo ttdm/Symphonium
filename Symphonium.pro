@@ -44,8 +44,11 @@ SOURCES += \
     libs/MIDIFile/src/MidiMessage.cpp \
     libs/RTMIDI/RtMidi.cpp \
     src/displayarea.cpp \
+    src/fingering.cpp \
+    src/fretboardview.cpp \
     src/gamemanager.cpp \
     src/gameoptions.cpp \
+    src/instrument.cpp \
     src/instrumentview.cpp \
     src/language.cpp \
     src/librarypanel.cpp \
@@ -65,8 +68,11 @@ HEADERS += \
     libs/MIDIFile/include/MidiMessage.h \
     libs/RTMIDI/RtMidi.h \
     src/displayarea.h \
+    src/fingering.h \
+    src/fretboardview.h \
     src/gamemanager.h \
     src/gameoptions.h \
+    src/instrument.h \
     src/instrumentview.h \
     src/language.h \
     src/librarypanel.h \

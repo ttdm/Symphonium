@@ -2,6 +2,37 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ko_KR">
 <context>
+    <name>FretboardView</name>
+    <message>
+        <source>Notes that this instrument cannot play: %1</source>
+        <extracomment>%1 is a number</extracomment>
+        <translation>이 악기로 연주할 수 없는 음: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Instrument</name>
+    <message>
+        <source>Piano</source>
+        <translation>피아노</translation>
+    </message>
+    <message>
+        <source>4-string bass</source>
+        <translation>4현 베이스</translation>
+    </message>
+    <message>
+        <source>5-string bass</source>
+        <translation>5현 베이스</translation>
+    </message>
+    <message>
+        <source>6-string bass</source>
+        <translation>6현 베이스</translation>
+    </message>
+    <message>
+        <source>Guitar</source>
+        <translation>기타</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPanel</name>
     <message>
         <source>Search</source>
@@ -337,6 +368,10 @@
         <translation>MIDI 장치 선택</translation>
     </message>
     <message>
+        <source>Only the frets of the song</source>
+        <translation>곡에 쓰이는 프렛만</translation>
+    </message>
+    <message>
         <source> s</source>
         <extracomment>seconds, after a number</extracomment>
         <translation> 초</translation>
@@ -344,6 +379,18 @@
     <message>
         <source>Replay my keyboard through the output</source>
         <translation>내 키보드 연주를 출력으로 다시 보내기</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>악기</translation>
+    </message>
+    <message>
+        <source>How the notes are shown</source>
+        <translation>음표 표시 방식</translation>
+    </message>
+    <message>
+        <source>Otherwise, %1 frets</source>
+        <translation>끄면 %1프렛</translation>
     </message>
     <message>
         <source>Visible time</source>

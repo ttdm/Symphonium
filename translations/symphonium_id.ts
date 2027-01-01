@@ -2,6 +2,37 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="id_ID">
 <context>
+    <name>FretboardView</name>
+    <message>
+        <source>Notes that this instrument cannot play: %1</source>
+        <extracomment>%1 is a number</extracomment>
+        <translation>Not yang tidak bisa dimainkan instrumen ini: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Instrument</name>
+    <message>
+        <source>Piano</source>
+        <translation>Piano</translation>
+    </message>
+    <message>
+        <source>4-string bass</source>
+        <translation>Bas 4 senar</translation>
+    </message>
+    <message>
+        <source>5-string bass</source>
+        <translation>Bas 5 senar</translation>
+    </message>
+    <message>
+        <source>6-string bass</source>
+        <translation>Bas 6 senar</translation>
+    </message>
+    <message>
+        <source>Guitar</source>
+        <translation>Gitar</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPanel</name>
     <message>
         <source>Search</source>
@@ -337,6 +368,10 @@
         <translation>Pilih perangkat MIDI</translation>
     </message>
     <message>
+        <source>Only the frets of the song</source>
+        <translation>Hanya fret yang dipakai lagu</translation>
+    </message>
+    <message>
         <source> s</source>
         <extracomment>seconds, after a number</extracomment>
         <translation> dtk</translation>
@@ -344,6 +379,18 @@
     <message>
         <source>Replay my keyboard through the output</source>
         <translation>Teruskan keyboard saya ke keluaran</translation>
+    </message>
+    <message>
+        <source>Instrument</source>
+        <translation>Instrumen</translation>
+    </message>
+    <message>
+        <source>How the notes are shown</source>
+        <translation>Cara not ditampilkan</translation>
+    </message>
+    <message>
+        <source>Otherwise, %1 frets</source>
+        <translation>Jika tidak, %1 fret</translation>
     </message>
     <message>
         <source>Visible time</source>

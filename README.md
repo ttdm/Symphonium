@@ -70,6 +70,8 @@ If Qt is not translated in this language, also add a `qtbase_<language>.ts`, lik
 
 3. Choose a song, then Listen, Learn (the song waits for you) or Play.
 
+4. To play the bass or the guitar, choose your instrument in the settings, at the top right: the piano is replaced by the neck, and the bass or guitar track of the song is selected.
+
 To type a value (speed, volume, times of the loop...), click on it, type, then press Enter. A double click sets the speed or the volume back to 100%.
 
 | Shortcut | |

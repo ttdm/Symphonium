@@ -1,0 +1,294 @@
+#include "fretboardview.h"
+#include "gamemanager.h"
+#include "theme.h"
+
+#include <QCoreApplication>
+#include <QPainter>
+
+#include <algorithm>
+#include <cmath>
+
+static const qreal namesWidth = 40, openWidth = 56, rightMargin = 14, numbersHeight = 28;
+static const double depth = 3.9; //how small the notes are at the horizon
+static const int minFrets = 5;
+static const QColor wood(58, 42, 30), openStrings(31, 31, 33), fretColor(185, 180, 168, 170), markColor(143, 132, 104, 136), textColor(17, 17, 17);
+
+FretboardView::FretboardView(const Instrument &instrument) : instrument(instrument)
+{
+    for (const Instrument::String &string : instrument.strings) tuning.push_back(string.pitch);
+}
+
+void FretboardView::paint(QPainter *painter, const QSize &size, const Scene &scene)
+{
+    this->painter = painter;
+    this->scene = &scene;
+
+    findNotePlaces();
+    setSizes(size);
+    if (scene.hasSong) paintFloor();
+    paintNeck();
+    if (scene.hasSong) paintNotes();
+    paintPressedNotes();
+    if (scene.hasSong) paintUnreachableNotes();
+}
+
+void FretboardView::findNotePlaces()
+{
+    if (placedNotes == scene->notes && placedTranspose == scene->transpose && placedTrack == scene->selectedTrack) return;
+    placedNotes = scene->notes;
+    placedTranspose = scene->transpose;
+    placedTrack = scene->selectedTrack;
+    places = findPlaces(*placedNotes, tuning, Instrument::maxFret, placedTranspose, placedTrack - 1);
+
+    unreachable = 0;
+    int lowest = Instrument::maxFret, highest = 0;
+    for (size_t i = 0; i < places.size(); i++)
+    {
+        if (!scene->isSelected((*placedNotes)[i])) continue;
+        if ((*placedNotes)[i].isPercussion()) continue;
+        if (!places[i].isValid()) unreachable++;
+        else if (places[i].fret > 0)
+        {
+            lowest = std::min(lowest, places[i].fret);
+            highest = std::max(highest, places[i].fret);
+        }
+    }
+    if (highest == 0) { songFirstFret = 1; songLastFret = Instrument::maxFret; return; }
+
+    songFirstFret = std::max(1, lowest - 1);
+    songLastFret = std::min(Instrument::maxFret, std::max(highest + 1, songFirstFret + minFrets - 1));
+    songFirstFret = std::min(songFirstFret, songLastFret - minFrets + 1);
+}
+
+void FretboardView::setSizes(const QSize &size)
+{
+    width = size.width();
+    height = size.height();
+    firstFret = scene->onlySongFrets ? songFirstFret : 1;
+    lastFret = scene->onlySongFrets ? songLastFret : Instrument::maxFret;
+
+    left = namesWidth + openWidth;
+    right = std::max(left + 1, width - rightMargin);
+    fretWidth = (right - left) / (lastFret - firstFret + 1);
+    neckHeight = std::clamp(height * 0.46, 120., 360.);
+    top = height - neckHeight - numbersHeight;
+    stringGap = neckHeight / tuning.size();
+}
+
+// ---- Perspective ----
+
+qreal FretboardView::scaleAt(double delay) const
+{
+    return 1 / (1 + depth * std::max(0., delay) / scene->visibleTime);
+}
+
+QPointF FretboardView::project(const QPointF &onNeck, double delay) const
+{
+    const QPointF vanishing(width / 2, std::min(30., top * 0.1));
+    return vanishing + (onNeck - vanishing) * scaleAt(delay);
+}
+
+QRectF FretboardView::noteRect(const Place &place) const
+{
+    const qreal y = stringY(place.string);
+    if (place.fret == 0) return QRectF(namesWidth, y - stringGap * 0.18, right - namesWidth, stringGap * 0.36);
+    const qreal noteWidth = std::min(fretWidth * 0.86, 150.), noteHeight = stringGap * 0.72;
+    return QRectF(fretLeft(place.fret) + (fretWidth - noteWidth) / 2, y - noteHeight / 2, noteWidth, noteHeight);
+}
+
+// ---- Drawing ----
+
+void FretboardView::paintText(const QPointF &center, const QString &text, qreal size, const QColor &color)
+{
+    QFont font = painter->font();
+    font.setPixelSize(std::max(1, qRound(size)));
+    font.setWeight(QFont::DemiBold);
+    painter->setFont(font);
+    painter->setPen(color);
+    painter->drawText(QRectF(center.x() - 400, center.y() - 50, 800, 100), Qt::AlignCenter, text);
+}
+
+//one strip for each fret, one line for each beat
+void FretboardView::paintFloor()
+{
+    const qreal bottom = top + neckHeight;
+    painter->setPen(QPen(scene->lineColor(34), 1));
+    for (int fret = firstFret; fret <= lastFret + 1; fret++)
+        painter->drawLine(project({fretLeft(fret), bottom}, 0), project({fretLeft(fret), bottom}, scene->visibleTime));
+
+    if (!scene->measures) return;
+    const std::vector<Measure> &measures = *scene->measures;
+    const auto paintLine = [&](double time, int alpha, qreal line) {
+        const double delay = time - scene->time;
+        if (delay < 0 || delay > scene->visibleTime) return false;
+        painter->setPen(QPen(scene->lineColor(alpha), line));
+        painter->drawLine(project({left, bottom}, delay), project({right, bottom}, delay));
+        return true;
+    };
+    for (size_t i = 0; i < measures.size(); i++)
+    {
+        if (i + 1 < measures.size())
+            for (int beat = 1; beat < measures[i].beats; beat++)
+                paintLine(measures[i].time + (measures[i + 1].time - measures[i].time) * beat / measures[i].beats, 34, 1);
+        if (paintLine(measures[i].time, 100, 2))
+            paintText(project({left, bottom}, measures[i].time - scene->time) - QPointF(16, 0), QString::number(measures[i].number), 13, scene->lineColor(170));
+    }
+}
+
+void FretboardView::paintNeck()
+{
+    static const char *const names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    const qreal numbersY = top + neckHeight + numbersHeight / 2;
+
+    painter->setOpacity(0.6); //the floor is visible behind
+    painter->fillRect(QRectF(left, top, right - left, neckHeight), wood);
+    painter->fillRect(QRectF(namesWidth, top, openWidth, neckHeight), openStrings);
+    painter->setOpacity(1);
+
+    for (int fret = firstFret; fret <= lastFret; fret++)
+    {
+        const qreal x = fretLeft(fret) + fretWidth / 2;
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(markColor);
+        if (fret == 12) for (qreal y : {0.25, 0.75}) painter->drawEllipse(QPointF(x, top + neckHeight * y), 5, 5);
+        else if (fret < 12 ? fret >= 3 && fret % 2 == 1 && fret != 11 : fret >= 15 && fret % 2 == 1)
+            painter->drawEllipse(QPointF(x, top + neckHeight / 2), 5, 5);
+        paintText({x, numbersY}, QString::number(fret), std::clamp(fretWidth * 0.4, 9., 15.), scene->lineColor(190));
+    }
+    paintText({namesWidth + openWidth / 2, numbersY}, "0", 15, scene->lineColor(190));
+    for (int fret = firstFret; fret <= lastFret + 1; fret++)
+    {
+        const bool isNut = fret == 1;
+        painter->fillRect(QRectF(fretLeft(fret) - (isNut ? 4 : 1), top, isNut ? 6 : 2, neckHeight), isNut ? Theme::ivory : fretColor);
+    }
+    for (int i = 0; i < instrument.strings.size(); i++)
+    {
+        const Instrument::String &string = instrument.strings[i];
+        const qreal thickness = 5 - i * 3. / instrument.strings.size();
+        painter->fillRect(QRectF(namesWidth, stringY(i) - thickness / 2, right - namesWidth, thickness), string.color);
+        paintText({namesWidth / 2, stringY(i)}, names[string.pitch % 12], 17, string.color);
+    }
+}
+
+void FretboardView::paintNotes()
+{
+    //the notes of the other tracks are not for this instrument
+    std::vector<size_t> visible;
+    double next = scene->time + scene->visibleTime;
+    for (size_t i = 0; i < places.size(); i++)
+    {
+        const SongNote &note = (*scene->notes)[i];
+        if (!places[i].isValid() || !scene->isSelected(note)) continue;
+        if (note.end <= scene->time || note.start >= scene->time + scene->visibleTime) continue;
+        visible.push_back(i);
+        if (note.start > scene->time && scene->isInLoop(note)) next = std::min(next, note.start);
+    }
+    std::stable_sort(visible.begin(), visible.end(), [this](size_t a, size_t b) { return (*scene->notes)[a].start > (*scene->notes)[b].start; }); //the closest above
+
+    for (size_t i : visible)
+    {
+        const SongNote &note = (*scene->notes)[i];
+        if (!scene->isInLoop(note)) continue;
+        const double closeness = 1 - (note.start - scene->time) / (scene->visibleTime * 0.4);
+        const bool isNext = note.start <= next + 0.001;
+        if (closeness > 0 || isNext) paintFrame(places[i], instrument.strings[places[i].string].color, isNext ? 1 : 0.6 * std::min(1., closeness), isNext ? 4 : 2);
+    }
+    for (size_t i : visible) paintNote((*scene->notes)[i], places[i]);
+}
+
+//where a note will arrive
+void FretboardView::paintFrame(const Place &place, const QColor &color, qreal opacity, qreal line)
+{
+    painter->setOpacity(opacity);
+    painter->setPen(QPen(color, line));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawRoundedRect(noteRect(place), 9, 9);
+    painter->setOpacity(1);
+}
+
+void FretboardView::paintNote(const SongNote &note, const Place &place)
+{
+    const bool isOpen = place.fret == 0, isInactive = !scene->isInLoop(note);
+    const QColor color = isInactive ? QColor(Qt::gray) : instrument.strings[place.string].color;
+    const double delay = std::max(0., note.start - scene->time);
+    const double endDelay = std::min(scene->visibleTime, note.end - scene->time);
+    const qreal scale = scaleAt(delay);
+    const qreal opacity = std::min(1., (scene->visibleTime - delay) / (scene->visibleTime * 0.25)) * (isInactive ? 0.5 : 1); //appears at the horizon
+
+    const QRectF target = noteRect(place);
+    const QPointF center = project(target.center(), delay);
+    QRectF rect(0, 0, target.width() * scale, target.height() * scale);
+    rect.moveCenter(center);
+
+    //the way to the string
+    if (!isOpen)
+    {
+        painter->setOpacity(opacity * 0.55);
+        painter->setPen(QPen(color, 2));
+        painter->drawLine(center, target.center());
+    }
+    //the duration
+    const qreal inside = target.width() * 0.07;
+    const QPointF begin(target.left() + inside, target.center().y()), end(target.right() - inside, target.center().y());
+    painter->setOpacity(opacity * (isOpen ? 0.15 : 0.35));
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(color);
+    painter->drawPolygon(QPolygonF({project(begin, delay), project(end, delay), project(end, endDelay), project(begin, endDelay)}));
+
+    const bool isPlayed = delay == 0 && !isInactive && !scene->isPlayMode;
+    QColor fill = color;
+    if (isOpen) fill.setAlpha(130);
+    painter->setOpacity(opacity);
+    painter->setPen(isPlayed ? QPen(Theme::ivory, 4) : QPen(isOpen ? color : textColor, 1.5));
+    painter->setBrush(fill);
+    painter->drawRoundedRect(rect, 9 * scale, 9 * scale);
+
+    const qreal textSize = std::min({30., target.height() * (isOpen ? 0.9 : 0.62), fretWidth * 0.5}) * scale;
+    if (textSize >= 7) paintText(center, QString::number(place.fret), textSize, isOpen ? Theme::ivory : textColor);
+    painter->setOpacity(1);
+}
+
+//the sound does not tell on which string a note was played: the expected place, or else the closest one
+void FretboardView::paintPressedNotes()
+{
+    if (scene->pressedNotes.empty()) return;
+
+    std::map<int, Place> expected; //by pitch
+    Place hand;
+    double closest = -1;
+    for (size_t i = 0; scene->hasSong && i < places.size(); i++)
+    {
+        const SongNote &note = (*scene->notes)[i];
+        if (!places[i].isValid() || !scene->isSelected(note)) continue;
+        if (note.end > scene->time - 0.1 && note.start < scene->time + 0.5) expected.insert({note.transposed(scene->transpose), places[i]});
+        const double distance = std::abs(note.start - scene->time);
+        if (closest < 0 || distance < closest) { closest = distance; hand = places[i]; }
+    }
+
+    for (int pitch : scene->pressedNotes)
+    {
+        const auto found = expected.find(pitch);
+        const Place place = found != expected.end() ? found->second : closestPlace(pitch, tuning, Instrument::maxFret, hand);
+        if (!place.isValid()) continue;
+        QRectF rect = noteRect(place);
+        if (place.fret > 0) rect &= QRectF(left, top, right - left, neckHeight); //it may be on a fret that is not displayed
+        if (rect.isEmpty()) //then it is on the side
+        {
+            const qreal side = std::max(8., fretWidth / 6);
+            rect = QRectF(place.fret < firstFret ? left : right - side, stringY(place.string) - stringGap * 0.36, side, stringGap * 0.72);
+        }
+        const bool isWrong = scene->wrongNotes.count(pitch);
+        painter->setPen(QPen(Theme::ivory, 4));
+        painter->setBrush(isWrong ? wrongNoteColor : scene->pressedColor);
+        painter->drawRoundedRect(rect, 9, 9);
+        if (rect.width() > 20) paintText(rect.center(), QString::number(place.fret), std::min({30., rect.height() * 0.62, fretWidth * 0.5}), Theme::ivory);
+    }
+}
+
+void FretboardView::paintUnreachableNotes()
+{
+    if (unreachable == 0) return;
+    //: %1 is a number
+    const QString text = QCoreApplication::translate("FretboardView", "Notes that this instrument cannot play: %1").arg(unreachable);
+    paintText({width / 2, 20}, text, 14, scene->lineColor(190));
+}

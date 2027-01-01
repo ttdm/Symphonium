@@ -3,6 +3,7 @@
 #ifndef DISPLAYAREA_H
 #define DISPLAYAREA_H
 
+#include <QString>
 #include <QWidget>
 
 #include <memory>
@@ -24,6 +25,7 @@ protected:
 
 private:
     Scene scene;
+    QString instrument; // id of the one of the view
     std::unique_ptr<InstrumentView> view;
 };
 

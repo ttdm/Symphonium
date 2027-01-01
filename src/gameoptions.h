@@ -36,6 +36,9 @@ public:
     double positiveTimeErrorAllowed; //delta delay allowed between midiin and midifile before considering a note missed;
     double negativeTimeErrorAllowed; //delta delay allowed between midiin and midifile before considering a note missed;
 
+    QString instrument = "piano"; //id of an Instrument
+    bool onlySongFrets = true; //do not show the frets that the song does not use
+
     bool showMeasures = true;
     bool showOctaves = true;
 

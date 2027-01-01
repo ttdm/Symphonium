@@ -12,3 +12,21 @@ SharedNotes readNotes(smf::MidiFile &midifile)
         }
     return notes;
 }
+
+int findTrack(smf::MidiFile &midifile, int firstProgram, int lastProgram)
+{
+    for (int i = 0; i < midifile.getTrackCount(); i++)
+    {
+        int programs[16] = {}; //of each channel
+        for (int j = 0; j < midifile[i].getEventCount(); j++)
+        {
+            const smf::MidiEvent &event = midifile[i][j];
+            if (event.isPatchChange()) programs[event.getChannel()] = event.getP1();
+            if (!event.isNoteOn()) continue;
+            if (event.getChannel() == 9) break; //percussions
+            const int program = programs[event.getChannel()];
+            if (program >= firstProgram && program <= lastProgram) return i;
+        }
+    }
+    return -1;
+}

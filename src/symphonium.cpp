@@ -1,5 +1,6 @@
 #include "symphonium.h"
 #include "ui_symphonium.h"
+#include "instrument.h"
 #include "librarypanel.h"
 #include "preferences.h"
 #include "theme.h"
@@ -361,6 +362,27 @@ QFrame *Symphonium::createSettingsPanel()
         grid->addWidget(widget, row, 1, Qt::AlignRight | Qt::AlignVCenter);
     };
 
+    QCheckBox *songFrets = new QCheckBox;
+    songFrets->setObjectName("onlySongFrets");
+    songFrets->setAccessibleName(tr("Only the frets of the song"));
+    songFrets->setChecked(options.onlySongFrets);
+    songFrets->setEnabled(Instrument::find(options.instrument).hasStrings());
+    connect(songFrets, &QCheckBox::toggled, this, [this](bool checked) {
+        manager.options.onlySongFrets = checked;
+        manager.options.isConfigModified = true;
+    });
+
+    QComboBox *instrument = new ComboBox;
+    instrument->setObjectName("instrument");
+    for (const Instrument &each : Instrument::all()) instrument->addItem(each.name(), each.id);
+    instrument->setCurrentIndex(instrument->findData(Instrument::find(options.instrument).id));
+    connect(instrument, &QComboBox::activated, this, [this, instrument, songFrets]() {
+        manager.options.instrument = instrument->currentData().toString();
+        manager.options.isConfigModified = true;
+        songFrets->setEnabled(Instrument::find(manager.options.instrument).hasStrings());
+        chooseTrack();
+    });
+
     QDoubleSpinBox *visibleTime = new QDoubleSpinBox;
     visibleTime->setObjectName("visibleTime");
     visibleTime->setRange(1, 20);
@@ -409,6 +431,8 @@ QFrame *Symphonium::createSettingsPanel()
 
     for (QAbstractSpinBox *spin : QList<QAbstractSpinBox *>{visibleTime, restartPause, transpose})
         spin->setFixedWidth(spin->fontMetrics().horizontalAdvance("60.0" + seconds) + 22);
+    addRow(tr("Instrument"), tr("How the notes are shown"), instrument);
+    addRow(tr("Only the frets of the song"), tr("Otherwise, %1 frets").arg(Instrument::maxFret), songFrets);
     addRow(tr("Visible time"), tr("How far ahead the notes are shown"), new Stepper(visibleTime, 5.));
     addRow(tr("Pause between repeats"), tr("Half before the song, half after"), new Stepper(restartPause, 5.));
     addRow(tr("Transpose"), tr("In semitones"), new Stepper(transpose, 0));
@@ -524,8 +548,7 @@ void Symphonium::selectSong(const QString &path)
     composer->setText(isValid ? LibraryPanel::songComposer(path) : QString());
     composer->setVisible(!composer->text().isEmpty());
     slider->setSong(isValid ? manager.songDuration : 0, &manager.measures);
-    manager.selectedTrack = 0;
-    fillTracks();
+    chooseTrack();
     if (!isValid) return;
     manager.isMIDIPlaying = wasPlaying;
 
@@ -568,6 +591,14 @@ void Symphonium::fillTracks()
     }
     tracks->setCurrentIndex(std::max(0, tracks->findData(selected)));
     tracks->setEnabled(tracks->count() > 1);
+}
+
+void Symphonium::chooseTrack()
+{
+    const Instrument &instrument = Instrument::find(manager.options.instrument);
+    const bool isSearched = manager.isMidiSelectedFileValid && instrument.hasStrings();
+    selectTrack(isSearched ? findTrack(manager.midifile, instrument.firstProgram, instrument.lastProgram) + 1 : 0); //0 : all of them
+    fillTracks();
 }
 
 void Symphonium::selectTrack(int track)

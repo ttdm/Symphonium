@@ -57,6 +57,8 @@ bool GameOptions::saveConfig()
 
     //save time B4 restart
     settings.setValue("timeB4Restart", timeB4Restart);
+    settings.setValue("instrument", instrument);
+    settings.setValue("onlySongFrets", onlySongFrets);
     settings.setValue("showMeasures", showMeasures);
     settings.setValue("showOctaves", showOctaves);
     settings.setValue("volume", volume);
@@ -130,6 +132,8 @@ bool GameOptions::loadConfig()
     if (settings.contains("timeB4Restart")) timeB4Restart = settings.value("timeB4Restart").toDouble();
 
     hiddenFiles = settings.value("hiddenFiles").toStringList();
+    instrument = settings.value("instrument", instrument).toString();
+    onlySongFrets = settings.value("onlySongFrets", onlySongFrets).toBool();
     showMeasures = settings.value("showMeasures", showMeasures).toBool();
     showOctaves = settings.value("showOctaves", showOctaves).toBool();
     volume = std::clamp(settings.value("volume", volume).toInt(), 0, 500);

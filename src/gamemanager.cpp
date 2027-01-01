@@ -231,7 +231,8 @@ void GameManager::findMeasures()
 {
     measures.clear();
 
-    std::map<int, double> signatures; //tick, length of a measure in ticks
+    struct Signature { double length; int beats; }; //length of a measure in ticks
+    std::map<int, Signature> signatures; //by tick
     std::set<int> noteTicks;
     for (int i = 0; i < midifile.getTrackCount(); i++)
     {
@@ -240,7 +241,7 @@ void GameManager::findMeasures()
             const smf::MidiEvent &event = midifile[i][j];
             if (event.isNoteOn()) noteTicks.insert(event.tick);
             if (event.isTimeSignature() && event.size() >= 5 && event[3] > 0 && event[4] < 8)
-                signatures[event.tick] = 4. * midifile.getTicksPerQuarterNote() * event[3] / (1 << event[4]);
+                signatures[event.tick] = {4. * midifile.getTicksPerQuarterNote() * event[3] / (1 << event[4]), event[3]};
         }
     }
     if (signatures.empty() || noteTicks.empty()) return; //guessing 4/4 would often be wrong
@@ -251,17 +252,17 @@ void GameManager::findMeasures()
     for (auto signature = signatures.begin(); signature != signatures.end(); ++signature)
     {
         const auto next = std::next(signature);
-        const double length = signature->second;
+        const double length = signature->second.length;
         const double end = next != signatures.end() ? next->first : *noteTicks.rbegin() + 1;
         if (length < 1) { measures.clear(); return; }
 
         //a single measure shorter than the following ones is a pickup, numbered 0 in the scores
-        if (signature == signatures.begin() && next != signatures.end() && end - signature->first <= length && length < next->second) number = 0;
+        if (signature == signatures.begin() && next != signatures.end() && end - signature->first <= length && length < next->second.length) number = 0;
 
         for (int i = 0; signature->first + i * length < end; i++)
         {
             const double tick = signature->first + i * length;
-            measures.push_back({midifile.getTimeInSeconds((int)std::lround(tick)), number++});
+            measures.push_back({midifile.getTimeInSeconds((int)std::lround(tick)), number++, signature->second.beats});
             const auto note = noteTicks.lower_bound((int)std::ceil(tick - tolerance));
             if (note != noteTicks.end() && *note <= tick + tolerance) measuresOnANote++;
         }
