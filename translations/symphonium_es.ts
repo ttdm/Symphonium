@@ -207,6 +207,14 @@
         <source>Unable to read this file.</source>
         <translation>No se puede leer este archivo.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>No se puede guardar lo que tocas en %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Esta sesión guardada está dañada y se ha ignorado: %1</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>

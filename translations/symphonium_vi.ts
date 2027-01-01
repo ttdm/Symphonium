@@ -207,6 +207,14 @@
         <source>Unable to read this file.</source>
         <translation>Không thể đọc tệp này.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>Không thể lưu phần chơi của bạn vào %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Phiên đã lưu này bị hỏng nên đã được bỏ qua: %1</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>

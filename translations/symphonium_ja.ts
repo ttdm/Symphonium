@@ -207,6 +207,14 @@
         <source>Unable to read this file.</source>
         <translation>このファイルを読み込めません。</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>演奏を %1 に保存できません</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>保存されたこの演奏記録は壊れているため、無視されました：%1</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>

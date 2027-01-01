@@ -207,6 +207,14 @@
         <source>Unable to read this file.</source>
         <translation>Nie można odczytać tego pliku.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>Nie można zapisać tego, co grasz, w %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Ta zapisana sesja jest uszkodzona i została pominięta: %1</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>

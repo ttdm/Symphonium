@@ -207,6 +207,14 @@
         <source>Unable to read this file.</source>
         <translation>Не удалось прочитать этот файл.</translation>
     </message>
+    <message>
+        <source>Unable to save what you play in %1</source>
+        <translation>Не удалось сохранить вашу игру в %1</translation>
+    </message>
+    <message>
+        <source>This saved session is damaged, it was ignored: %1</source>
+        <translation>Эта сохранённая запись повреждена и была пропущена: %1</translation>
+    </message>
 </context>
 <context>
     <name>SeekBar</name>

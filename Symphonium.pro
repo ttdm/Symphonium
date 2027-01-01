@@ -59,6 +59,7 @@ SOURCES += \
     src/preferences.cpp \
     src/recorder.cpp \
     src/review.cpp \
+    src/sessions.cpp \
     src/songnotes.cpp \
     src/symphonium.cpp \
     src/theme.cpp \
@@ -90,6 +91,7 @@ HEADERS += \
     src/recorder.h \
     src/review.h \
     src/reviewresult.h \
+    src/sessions.h \
     src/songnotes.h \
     src/soundoutput.h \
     src/symphonium.h \

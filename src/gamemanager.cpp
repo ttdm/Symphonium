@@ -2,7 +2,9 @@
 #include "guitarpro.h"
 
 #include <QRegularExpression>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QStringDecoder>
 
 #include <algorithm>
@@ -381,6 +383,7 @@ void GameManager::selectMIDIFile(QString path)
     silence();
     stopTake();
     reviewed = nullptr;
+    session = Session();
 
     //read selected MIDI file and deal with error
     //error should never happen since all files in library have already been opened by midifile but you never know.
@@ -396,6 +399,7 @@ void GameManager::selectMIDIFile(QString path)
 
     //change the selected file to VALID since it is read by the midifile reader :
     isMidiSelectedFileValid = true;
+    session = {Sessions::fingerprint(path), QFileInfo(path).completeBaseName(), QDateTime::currentDateTime(), {}};
 
     midifile.doTimeAnalysis(); //get time in second for all events
     midifile.linkNotePairs(); //get note durations
@@ -487,15 +491,23 @@ void GameManager::stopTake()
     reviewTakes();
 }
 
+static std::shared_ptr<const ReviewedTake> compare(const RecordedTake &recorded, const std::vector<Measure> &measures)
+{
+    std::vector<ReviewSummary::Bar> bars;
+    for (const Measure &measure : measures) bars.push_back({measure.time, measure.number});
+    const SharedReview review = reviewTake(recorded.take);
+    return std::make_shared<const ReviewedTake>(ReviewedTake{recorded.take, recorded.reason, review, summarize(recorded.take, *review, bars)});
+}
+
 void GameManager::reviewTakes()
 {
-    for (RecordedTake &recorded : recorder.takeFinished())
+    std::vector<RecordedTake> finished = recorder.takeFinished();
+    if (finished.empty()) return;
+    for (const RecordedTake &recorded : finished)
     {
-        std::vector<ReviewSummary::Bar> bars;
-        for (const Measure &measure : measures) bars.push_back({measure.time, measure.number});
-        worker.add([this, recorded = std::move(recorded), bars]() -> Worker::Result {
-            const SharedReview result = reviewTake(recorded.take);
-            const auto take = std::make_shared<const ReviewedTake>(ReviewedTake{recorded.take, recorded.reason, result, summarize(recorded.take, *result, bars)});
+        session.takes.push_back(recorded.take);
+        worker.add([this, recorded, measures = measures]() -> Worker::Result {
+            const auto take = compare(recorded, measures);
             return [this, take]() {
                 if (take->take.notes != songNotes) return; //another song was chosen
                 reviewed = take;
@@ -503,6 +515,38 @@ void GameManager::reviewTakes()
             };
         });
     }
+    worker.add([this, session = session]() -> Worker::Result {
+        if (Sessions::save(session)) return {};
+        return [this]() {
+            if (!saveFailed) notify(QObject::tr("Unable to save what you play in %1").arg(QDir::toNativeSeparators(Sessions::folder())));
+            saveFailed = true;
+        };
+    });
+}
+
+void GameManager::reviewPreviousSession()
+{
+    if (reviewed || isReviewing() || session.song.isEmpty()) return;
+    worker.add([this, song = session.song, notes = songNotes, measures = measures]() -> Worker::Result {
+        std::shared_ptr<const ReviewedTake> take;
+        QStringList damaged;
+        for (const QString &file : Sessions::files(song))
+        {
+            const std::optional<Session> previous = Sessions::load(file, notes);
+            if (!previous) damaged << QFileInfo(file).fileName();
+            else if (!previous->takes.empty())
+            {
+                take = compare({previous->takes.back(), TakeEnd::Stopped}, measures);
+                break;
+            }
+        }
+        return [this, take, damaged]() {
+            for (const QString &name : damaged) notify(QObject::tr("This saved session is damaged, it was ignored: %1").arg(name));
+            if (!take || reviewed || take->take.notes != songNotes) return;
+            reviewed = take;
+            takeReviewed();
+        };
+    });
 }
 
 void GameManager::waitForReviews() { worker.wait(); }

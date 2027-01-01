@@ -13,6 +13,7 @@
 #include "midiportoutput.h"
 #include "recorder.h"
 #include "review.h"
+#include "sessions.h"
 #include "songnotes.h"
 #include "worker.h"
 
@@ -77,6 +78,7 @@ public:
     std::function<void()> takeReviewed = []() {}; //"reviewed" is a new one. Called by update()
     bool isReviewing() { return worker.isBusy(); } //"reviewed" will soon change
     void waitForReviews();
+    void reviewPreviousSession(); //the last take of the last time this song was played, if nothing was played since. Then "reviewed" may still be null
     std::vector<Measure> measures; //empty if the file does not give them, or if the notes do not follow them
 
     //Game live and moving variables
@@ -134,6 +136,8 @@ private:
     void startTake();
     void stopTake();
     void reviewTakes(); //those that are finished
+    Session session; //everything that was played since the song was chosen
+    bool saveFailed = false;
     Worker worker;
 
     bool isInInterval(double time) const;
