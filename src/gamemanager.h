@@ -91,6 +91,9 @@ public:
 
 private:
     void findMeasures();
+    int channelVolume(int channel) const; //of the song, multiplied by the one of the user
+    void updateVolume();
+    int sentVolume[16]; //what the device knows, -1 if nothing
     void send(const std::vector<unsigned char> &message);
     void sendRaw(const std::vector<unsigned char> &message);
     bool isEcho(const std::vector<unsigned char> &message);

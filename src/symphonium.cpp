@@ -292,8 +292,7 @@ QWidget *Symphonium::createPlayBar()
         volumeSlider->setValue(value);
         manager.options.volume = value;
         manager.options.isConfigModified = true;
-        manager.userVolumeMultiplier = value / 100.;
-        manager.setVolume();
+        manager.userVolumeMultiplier = value / 100.; //sent by the next updates
     });
 
     playBar = new QFrame;

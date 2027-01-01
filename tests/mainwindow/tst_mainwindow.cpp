@@ -626,6 +626,29 @@ private slots:
         QCOMPARE(volume->value(), 450);
     }
 
+    void volumeSliderDoesNotFloodTheDevice()
+    {
+        launch({song({{0, 5, 9, 60}})});
+        QSlider *volume = child<QSlider>("volumeSlider");
+        const size_t before = sent().size();
+        int refreshes = 0;
+        for (int value = 100; value >= 20; value--, refreshes++) // dragged quickly
+        {
+            volume->setValue(value);
+            refresh();
+        }
+        QVERIFY(sent().size() - before <= size_t(refreshes)); // the notes have to go through the same cable
+        QCOMPARE(sent().back()[1], (unsigned char)7);
+        for (int i = 0; i < 20; i++) refresh();
+        std::map<int, int> last; // volume of each channel
+        for (const MidiMsg &m : sent()) if ((m[0] & 0xf0) == 0xb0 && m[1] == 7) last[m[0] & 0x0f] = m[2];
+        QCOMPARE(last.size(), size_t(16));
+        for (const auto &channel : last) QCOMPARE(channel.second, 64 * 20 / 100);
+        const size_t after = sent().size();
+        for (int i = 0; i < 20; i++) refresh();
+        QCOMPARE(sent().size(), after); // nothing left to say
+    }
+
     void shortcutsDoNotDisturbTheSearch()
     {
         launch({song({{0, 0, 10, 60}})});

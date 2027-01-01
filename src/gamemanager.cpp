@@ -28,6 +28,7 @@ GameManager::GameManager()
     for (int i = 0; i < 16; i++)
     {
         lastMIDIVolume[i] = 64;
+        sentVolume[i] = -1;
     }
 }
 
@@ -318,16 +319,8 @@ void GameManager::selectMIDIFile(QString path)
         }
 
         //set the volume back to Default * user defined volume choice.
-        std::vector<unsigned char> message(3);
-        message[1] = 7;
-        message[2] = std::min(int(64*userVolumeMultiplier), 127); //64 = default volume (according to MIDI documentation)
-        for (unsigned char i = 176; i <= 191; i++)
-        try {
-            message[0] = i;
-            midiout->sendMessage( &message );
-        } catch (...) {
-            qDebug() << "error while sending volume message to channel "  << i;
-        }
+        for (unsigned char &volume : lastMIDIVolume) volume = 64; //64 = default volume (according to MIDI documentation)
+        setVolume();
     }
 
     //reset game variables
@@ -354,6 +347,7 @@ void GameManager::update()
     if (isMIDIDeviceReady)
     {
         readMIDIin();
+        updateVolume();
     }
 
     if (!isMIDIPlaying)//Don't to anything else if no MIDIfile is currently played
@@ -423,7 +417,7 @@ void GameManager::sendEvent(const smf::MidiEvent &event)
     {
         const int channel = event[0] & 0x0f;
         lastMIDIVolume[channel] = event.getP2();
-        message[2] = std::min(int(lastMIDIVolume[channel]*userVolumeMultiplier),127); //127 is max acc to doc.
+        message[2] = sentVolume[channel] = channelVolume(channel);
     }
     send(message);
 }
@@ -534,20 +528,35 @@ void GameManager::advance(double elapsed)
 }
 
 
+int GameManager::channelVolume(int channel) const
+{
+    return std::min(int(lastMIDIVolume[channel]*userVolumeMultiplier), 127); //127 is max acc to doc.
+}
+
+//send the volume of every channel at once, to a device that was just connected
 void GameManager::setVolume()
 {
-    if (isMIDIDeviceReady)
+    for (int &volume : sentVolume) volume = -1;
+    for (int i = 0; i < 16; i++) updateVolume();
+}
+
+//Send one volume that changed, if there is one. It is called often : sending the 16 channels at each step of
+//the slider would fill the MIDI cable (3125 bytes/s) and delay the notes.
+void GameManager::updateVolume()
+{
+    if (!isMIDIDeviceReady) return;
+    for (int i = 0; i < 16; i++) //the notes are on the first channel
     {
-        std::vector<unsigned char> message(3);
-        message[1] = 7; //indicates that the contorl paramater changed is the volume.
-        for (int i = 0; i <= 15; i++)
+        const int volume = channelVolume(i);
+        if (sentVolume[i] == volume) continue;
+        sentVolume[i] = volume;
+        const std::vector<unsigned char> message = {(unsigned char)(176 + i), 7, (unsigned char)volume}; //7 = volume
         try {
-            message[0] = 176+i; //change a control parameter in the corresponding channel
-            message[2] = std::min(int(lastMIDIVolume[i]*userVolumeMultiplier),127); //set volume; 127 is max acc to doc.
             midiout->sendMessage( &message );
         } catch (...) {
             qDebug() << "error while sending volume message to channel "  << i;
         }
+        return;
     }
 }
 
