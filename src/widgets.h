@@ -58,6 +58,7 @@ public:
     explicit ComboBox(QWidget *parent = nullptr);
 protected:
     void paintEvent(QPaintEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
 };
 
 // Position in the song, with the part that is repeated

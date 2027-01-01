@@ -12,6 +12,7 @@
 #include <QStyledItemDelegate>
 #include <QTimeEdit>
 #include <QTimer>
+#include <QWheelEvent>
 #include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -116,6 +117,12 @@ void ComboBox::paintEvent(QPaintEvent *event)
     p.setPen(QPen(palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::Text), 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     const QPointF c(width() - 15, height() / 2. + 0.5);
     p.drawPolyline(QPolygonF({c + QPointF(-4, -2), c + QPointF(0, 2), c + QPointF(4, -2)}));
+}
+
+//scrolling the preferences must not change the list that passes under the mouse : the page gets the event
+void ComboBox::wheelEvent(QWheelEvent *event)
+{
+    event->ignore();
 }
 
 // ---- SeekBar ----
